@@ -1,0 +1,10 @@
+AddType application/wasm .wasm
+AddType text/javascript .js .mjs
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE application/wasm text/javascript text/html text/css
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType application/wasm "access plus 30 days"
+  ExpiresByType text/javascript "access plus 30 days"
+</IfModule>

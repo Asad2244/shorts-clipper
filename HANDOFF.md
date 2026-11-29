@@ -1,0 +1,20 @@
+# Shorts Clipper: handoff notes (2026-11-29)
+
+Owner: Asad (Roman Urdu, not a coder, impatient: keep replies short, simple Roman Urdu, step by step). Goal: free tool that turns long game videos (GTA 6 etc.) into HD 9:16 clips with captions, to attract traffic to his Hostinger Cloud site (AdSense). Accuracy and speed matter most. No paid services/API keys without asking; never ask for passwords/keys in chat.
+
+## Parts
+1. `clipper-site/` (+ `clipper-site.zip`): static site, Opus-Clip-style UI. ffmpeg.wasm in the browser (file upload mode only). Link tab opens the Windows app via `clipper://?url=`. `APP_URL` in index.html is empty: put the app download link there.
+2. `clipper-app/clipper.py` + `clipper_gui.py`: Python pipeline + tkinter GUI. Link -> audio only -> loudness peaks -> (light language check) -> parallel section downloads -> faster-whisper captions (small default, large-v3-turbo optional, greedy decoding) -> 720p (or `--hd` 1080p) render with light enhancer. Optional `--gemini-key` / `--rank` (UNTESTED with a real key).
+3. Windows build: PyInstaller spec at `C:\cb\w\ShortsClipper.spec`, build in `C:\cb` (short path, MAX_PATH). ffmpeg/ffprobe copied into `dist\ShortsClipper\ffmpeg`. Zip: `C:\cb\ShortsClipper-win.zip` (283 MB). CLI self-test: `ShortsClipper.exe --cli <url|file> --out <dir> ...` (log in `%USERPROFILE%\ShortsClipper-cli.log`).
+
+## Measured
+- 2 h video, link, 5 clips, 720p: ~14 min on i5-6300U laptop (YouTube section download ~170 KB/s aggregate is the main limit).
+- Whisper small greedy ~17 s per 25 s clip; small beam5 was ~95 s; turbo much slower. Urdu fine-tuned whisper-large-v3-urdu-ct2 was WORSE than turbo (hallucinated, 3.5x slower).
+- Language check: moments earlier called "cutscene" were actually Hindi commentary (lang hi, 0.95+). Unverified claims about wrong caption language were withdrawn.
+
+## Open items
+- User uploads `clipper-site.zip` to a Hostinger subdomain, then check it in Chrome.
+- Host the app zip somewhere (GitHub Releases) and set `APP_URL`.
+- Gemini ranking untested; AI upscalers (Real-ESRGAN/Video2X) need GPU, skipped; HotClip is AGPL (do not use).
+- Kaggle free notebooks (about 30 GPU h/week, 12 h sessions, ~16 GB GPU) were being considered as a free backend: check Kaggle ToS before relying on it; sessions are not meant for always-on serving.
+- Unsigned exe -> SmartScreen warning; yt-dlp needs updates over time; AdSense code slots `#ad1/#ad2`.

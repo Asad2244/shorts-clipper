@@ -1,0 +1,404 @@
+"""Auto Shorts Clipper: link or file -> best moments -> captions -> 9:16 clips.
+
+Usage:
+  python clipper.py <url-or-file> [--out clips] [--len 30] [--max 12] [--min-heat 0.55]
+                    [--model small] [--lang auto] [--task transcribe|translate]
+                    [--mode blur|crop] [--no-captions] [--start SEC --end SEC]
+"""
+import argparse, os, re, subprocess, sys, json, shutil
+import numpy as np
+
+os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
+SR = 8000
+# no flashing console windows when running as a packaged GUI app on Windows
+NOWIN = {"creationflags": 0x08000000} if os.name == "nt" else {}
+BASE = os.path.dirname(sys.executable) if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
+for _d in (os.path.join(BASE, "ffmpeg"), BASE):
+    if os.path.isdir(_d):
+        os.environ["PATH"] = _d + os.pathsep + os.environ.get("PATH", "")
+
+
+def run(cmd, **kw):
+    return subprocess.run(cmd, check=True, **NOWIN, **kw)
+
+
+def ffprobe_duration(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                          "-of", "csv=p=0", path], capture_output=True, text=True, check=True, **NOWIN).stdout
+    return float(out.strip())
+
+
+def audio_pcm(path, start=None, dur=None, sr=SR):
+    cmd = ["ffmpeg", "-v", "error"]
+    if start is not None: cmd += ["-ss", str(start)]
+    cmd += ["-i", path]
+    if dur is not None: cmd += ["-t", str(dur)]
+    cmd += ["-vn", "-ac", "1", "-ar", str(sr), "-f", "s16le", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True, **NOWIN).stdout
+    return np.frombuffer(raw, dtype=np.int16)
+
+
+# ---------------- moment detection ----------------
+def detect(pcm, L, max_clips, min_heat, total):
+    win = SR // 2
+    n = len(pcm) // win
+    if n < 4: return []
+    x = pcm[: n * win].astype(np.float32).reshape(n, win)
+    rms = np.sqrt((x * x).mean(axis=1))
+    k = np.ones(4) / 4
+    sm = np.convolve(rms, k, mode="same")
+    gate = np.sort(sm)[int(n * 0.6)]
+    score = np.zeros(n, dtype=np.float32)
+    H = 60
+    for i in range(n):
+        seg = sm[max(0, i - H): min(n, i + H + 1): 2]
+        base = np.median(seg)
+        if sm[i] >= gate:
+            score[i] = sm[i] / (base + 40)
+    order = [i for i in np.argsort(-score) if score[i] > 0]
+    if not order: return []
+    best = score[order[0]]
+    picked, gap = [], L / 0.5
+    for i in order:
+        if len(picked) >= max_clips: break
+        if score[i] / best < min_heat: break
+        if all(abs(p - i) >= gap for p in picked): picked.append(i)
+    out = []
+    for i in picked:
+        t = i * 0.5
+        end = min(total, max(0, t - L * 0.6) + L)
+        start = max(0, end - L)
+        out.append({"start": float(start), "end": float(end), "heat": float(score[i] / best)})
+    out.sort(key=lambda c: c["start"])
+    return out
+
+
+# ---------------- captions ----------------
+def ass_time(t):
+    h = int(t // 3600); m = int(t % 3600 // 60); s = t % 60
+    return f"{h}:{m:02d}:{s:05.2f}"
+
+
+def build_ass(words, path, w=720, h=1280):
+    """Word-by-word karaoke captions, 3-4 words per line."""
+    hdr = f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {w}
+PlayResY: {h}
+WrapStyle: 2
+
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Cap,Arial,{int(70*w/1080)},&H0000E6FF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,{max(3,int(6*w/1080))},2,2,{int(80*w/1080)},{int(80*w/1080)},{int(420*w/1080)},1
+
+[Events]
+Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
+"""
+    lines, i = [], 0
+    while i < len(words):
+        grp = words[i:i + 3]
+        # break group early on a long pause
+        for j in range(1, len(grp)):
+            if grp[j]["s"] - grp[j - 1]["e"] > 0.8:
+                grp = grp[:j]; break
+        i += len(grp)
+        st, en = grp[0]["s"], max(grp[-1]["e"], grp[0]["s"] + 0.3)
+        txt = ""
+        for k, wd in enumerate(grp):
+            nxt = grp[k + 1]["s"] if k + 1 < len(grp) else en
+            cs = max(1, int(round((nxt - wd["s"]) * 100)))
+            txt += "{\\k%d}%s " % (cs, wd["w"].strip().replace("{", "(").replace("}", ")"))
+        lines.append(f"Dialogue: 0,{ass_time(st)},{ass_time(en)},Cap,,0,0,0,,{txt.strip()}")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(hdr + "\n".join(lines) + "\n")
+
+
+HYPE = ["oh my god", "omg", "no way", "what the", "holy", "let's go", "lets go", "yes", "yesss", "wow", "bro", "crazy",
+        "insane", "dead", "run", "go go", "get him", "shoot", "watch out", "look out", "help", "no no", "damn", "shit",
+        "fuck", "kill", "win", "won", "finally", "unbelievable", "oh no", "yaar", "arre", "kya baat", "maar", "bhaag",
+        "ہاں", "واہ", "یار", "ارے", "अरे", "यार", "वाह"]
+
+
+def text_score(words, dur):
+    """0..1: how lively the speech is (talking speed + hype words)."""
+    if not words or dur <= 0: return 0.0
+    txt = " " + " ".join(w["w"].strip().lower() for w in words) + " "
+    rate = min(len(words) / dur / 3.0, 1.0)
+    hits = sum(txt.count(k) for k in HYPE)
+    return 0.5 * rate + 0.5 * min(hits / 3.0, 1.0)
+
+
+def youtube_heatmap(url):
+    """YouTube 'most replayed' graph when the video has one."""
+    try:
+        import yt_dlp
+        with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True}) as y:
+            return y.extract_info(url, download=False).get("heatmap")
+    except Exception:
+        return None
+
+
+def heat_at(heat, t):
+    for h in heat or []:
+        if h["start_time"] <= t <= h["end_time"]: return float(h["value"])
+    return 0.0
+
+
+_models = {}
+def transcribe_audio(audio, model_name, lang, task, words_on=True):
+    """audio: float32 mono 16 kHz numpy array."""
+    from faster_whisper import WhisperModel
+    if model_name not in _models:
+        _models[model_name] = WhisperModel(model_name, device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
+    segs, info = _models[model_name].transcribe(audio, language=None if lang == "auto" else lang, task=task,
+                                                vad_filter=True, word_timestamps=words_on, beam_size=1,
+                                                condition_on_previous_text=False)
+    words = []
+    for s in segs:
+        for wd in (s.words or []):
+            if wd.word.strip():
+                words.append({"w": wd.word, "s": wd.start, "e": wd.end})
+    return words, info.language
+
+
+def lang_of(audio):
+    """(language, confidence) of a short sample, using the small 'base' model (about 1-2 s)."""
+    try:
+        from faster_whisper import WhisperModel
+        if "base" not in _models:
+            _models["base"] = WhisperModel("base", device="cpu", compute_type="int8", cpu_threads=os.cpu_count() or 4)
+        res = _models["base"].detect_language(audio[: 16000 * 25])
+        return res[0], float(res[1])
+    except Exception:
+        return None, 0.0
+
+
+def main_language(pcm16, total_sec, n=12):
+    """The video's usual language = what most evenly spread samples say (the streamer talks most of the time)."""
+    from collections import Counter
+    votes = Counter()
+    span = len(pcm16) / 16000
+    if span < 60: return None
+    for i in range(n):
+        s = int((0.05 + 0.9 * i / max(1, n - 1)) * span - 12)
+        s = max(0, s) * 16000
+        lg, pr = lang_of(pcm16[s: s + 16000 * 25].astype(np.float32) / 32768.0)
+        if lg and pr >= 0.5: votes[lg] += pr
+    return votes.most_common(1)[0][0] if votes else None
+
+
+def transcribe(path, model_name, lang, task):
+    audio = audio_pcm(path, sr=16000).astype(np.float32) / 32768.0
+    return transcribe_audio(audio, model_name, lang, task)
+
+
+def gemini_scores(cands, key):
+    """Optional: ask Gemini (free-tier key supplied by the user) to rate each candidate 0-10.
+    Only short transcripts are sent. Returns {id: score} or {} on any problem."""
+    import urllib.request
+    lines = []
+    for c in cands:
+        t = " ".join(w["w"].strip() for w in c["words"])[:500] or "(no speech)"
+        lines.append(f'#{c["id"]} [{c["start"]:.0f}s-{c["end"]:.0f}s] {t}')
+    prompt = ("You pick moments for viral YouTube Shorts from a long gameplay/stream video. Rate each candidate transcript "
+              "from 0 to 10 for viral potential. Reward: the streamer's strong reactions, funny or shocking moments, action, "
+              "clear hook, self-contained story. Penalize: scripted game cutscene dialogue, menus/loading, silence, rambling. "
+              'Answer ONLY with JSON like [{"id":1,"score":7}].\n\n' + "\n".join(lines))
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
+                       "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}}).encode()
+    for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        try:
+            req = urllib.request.Request(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                data=body, headers={"Content-Type": "application/json", "x-goog-api-key": key})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                txt = json.loads(r.read())["candidates"][0]["content"]["parts"][0]["text"]
+            return {int(x["id"]): float(x["score"]) for x in json.loads(txt)}
+        except Exception as e:
+            print(f"      (Gemini {model} failed: {str(e)[:80]})", flush=True)
+    return {}
+
+
+# ---------------- rendering ----------------
+ENH = "unsharp=5:5:0.9:3:3:0.4,eq=contrast=1.06:saturation=1.15"  # sharpen + colour (light, keeps rendering fast)
+
+
+def render(src, ass, out, mode, vw, vh, enhance=True, hd=False):
+    """1080x1920 HD output, optional enhancer (denoise/sharpen/colour + loudness)."""
+    W, H = (1080, 1920) if hd else (720, 1280)
+    cap = f",subtitles={ass}" if ass else ""
+    en = ("," + ENH) if enhance else ""
+    if mode == "crop":
+        cw = int(vh * 9 / 16 // 2 * 2)
+        if vw > cw:
+            x = int((vw - cw) / 2 // 2 * 2)
+            fc = f"[0:v]crop={cw}:{vh}:{x}:0,scale={W}:{H}:flags=lanczos{en},setsar=1{cap}[v]"
+        else:
+            fc = f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,crop={W}:{H}{en},setsar=1{cap}[v]"
+    else:
+        fc = (f"[0:v]split[a][b];[a]scale={W//10}:{H//10}:force_original_aspect_ratio=increase,crop={W//10}:{H//10},"
+              f"scale={W}:{H}:flags=bilinear,eq=brightness=-0.08[bg];"
+              f"[b]scale={W}:-2:flags=bicubic{en}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1"
+              f"{cap}[v]")
+    af = []
+    run(["ffmpeg", "-v", "error", "-y", "-i", src, "-filter_complex", fc, "-map", "[v]", "-map", "0:a?",
+         "-c:v", "libx264", "-preset", "superfast", "-crf", "21", "-pix_fmt", "yuv420p"] + af +
+        ["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out])
+
+
+def video_size(path):
+    o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                        "stream=width,height", "-of", "csv=p=0", path], capture_output=True, text=True, **NOWIN).stdout.strip()
+    w, h = o.split(",")[:2]
+    return int(w), int(h)
+
+
+def ytdlp(args):
+    import yt_dlp  # called in-process so it also works inside the packaged .exe
+    try:
+        yt_dlp.main(["--no-warnings", "--no-playlist"] + args)
+    except SystemExit as e:
+        if e.code not in (0, None):
+            raise RuntimeError(f"Download failed (yt-dlp code {e.code}). Check the link or update the app.")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("input"); ap.add_argument("--out", default="clips")
+    ap.add_argument("--len", type=int, default=30); ap.add_argument("--max", type=int, default=5)
+    ap.add_argument("--min-heat", type=float, default=0.55)
+    ap.add_argument("--model", default="small", help="small = fast, large-v3-turbo = most accurate (slow on old PCs)"); ap.add_argument("--lang", default="auto")
+    ap.add_argument("--task", default="transcribe", choices=["transcribe", "translate"])
+    ap.add_argument("--mode", default="blur", choices=["blur", "crop"])
+    ap.add_argument("--no-captions", action="store_true")
+    ap.add_argument("--no-enhance", action="store_true")
+    ap.add_argument("--hd", action="store_true", help="1080x1920 output (slower). Default is fast 720x1280")
+    ap.add_argument("--rank", action="store_true", help="smarter picking: check what is said in extra candidates (slower)")
+    ap.add_argument("--no-rank", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--gemini-key", default=os.environ.get("GEMINI_API_KEY", ""), help="optional free Gemini key for smarter moment ranking")
+    ap.add_argument("--start", type=float, default=None); ap.add_argument("--end", type=float, default=None)
+    a = ap.parse_args(argv)
+    a.out = os.path.abspath(a.out)
+
+    os.makedirs(a.out, exist_ok=True)
+    work = os.path.join(a.out, "_work"); os.makedirs(work, exist_ok=True)
+    is_url = re.match(r"https?://", a.input) is not None
+
+    # 1) audio for analysis (audio only: a 2 h video is ~115 MB instead of several GB)
+    if is_url:
+        print("[1/4] Downloading audio only...", flush=True)
+        ap_path = os.path.join(work, "audio.m4a")
+        if not os.path.exists(ap_path):
+            ytdlp(["-N", "4", "-f", "ba[ext=m4a]/ba", "-o", os.path.join(work, "audio.%(ext)s"), a.input])
+            found = [f for f in os.listdir(work) if f.startswith("audio.")]
+            ap_path = os.path.join(work, found[0])
+        analysis_src = ap_path
+    else:
+        analysis_src = a.input
+    total = ffprobe_duration(analysis_src)
+    off = a.start or 0.0
+    span = (a.end - off) if a.end else None
+    print(f"[2/4] Finding best moments (video {total/60:.1f} min)...", flush=True)
+    pcm16 = audio_pcm(analysis_src, start=off if a.start else None, dur=span, sr=16000)   # decoded once, reused below
+    n2 = len(pcm16) // 2 * 2
+    pcm = ((pcm16[:n2:2].astype(np.int32) + pcm16[1:n2:2]) // 2).astype(np.int16)           # 8 kHz copy for loudness
+    rank = (a.rank or bool(a.gemini_key.strip())) and not a.no_rank
+    ncand = min(a.max * 2 + 2, 16) if rank else (a.max * 2 if a.max > 1 else 1)
+    moments = detect(pcm, a.len, ncand, 0.35 if rank else 0.45, (span or total - off))
+    for m in moments: m["start"] += off; m["end"] += off
+    print(f"      found {len(moments)} candidate moments", flush=True)
+    if not moments:
+        print("No clear moments found."); return
+
+    def cut(m, tag):
+        seg = os.path.join(work, tag + "_src.mp4")
+        if is_url:
+            ytdlp(["-N", "4", "-f", ("b[height<=1080]/bv*[height<=1080]+ba" if a.hd else "b[height<=720]/bv*[height<=720]+ba"), "--download-sections", f"*{m['start']:.1f}-{m['end']:.1f}",
+                   "--force-keyframes-at-cuts", "--merge-output-format", "mp4", "-o", seg, a.input])
+        else:
+            run(["ffmpeg", "-v", "error", "-y", "-ss", f"{m['start']:.2f}", "-i", a.input, "-t", f"{m['end']-m['start']:.2f}",
+                 "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", "-c:a", "aac", seg])
+        return seg
+
+    main_lang = None
+    if not rank and len(moments) > a.max and a.lang == "auto":
+        print("      checking languages to skip game cutscenes...", flush=True)
+        main_lang = main_language(pcm16, total)
+        for m in moments:
+            s0 = int((m["start"] - off) * 16000); s1 = int((m["end"] - off) * 16000)
+            m["lang"], m["lp"] = lang_of(pcm16[s0:s1].astype(np.float32) / 32768.0)
+            m["score"] = m["heat"] * (0.55 if (main_lang and m["lang"] and m["lang"] != main_lang and m["lp"] >= 0.6) else 1.0)
+        moments = sorted(moments, key=lambda x: -x["score"])[:a.max]
+        moments.sort(key=lambda x: x["start"])
+    else:
+        moments = moments[:a.max] if not rank else moments
+
+    # 2) re-rank candidates using what is actually said (no video download needed)
+    if rank and len(moments) > 1:
+        heat = youtube_heatmap(a.input) if is_url else None
+        if heat: print("      using YouTube 'most replayed' data", flush=True)
+        for n, m in enumerate(moments, 1):
+            m["id"] = n
+            print(f"[3/4] checking moment {n}/{len(moments)} ({m['start']:.0f}s)...", flush=True)
+            s0 = int((m["start"] - off) * 16000); s1 = int((m["end"] - off) * 16000)
+            m["words"], m["lang"] = [], None
+            try:
+                m["words"], m["lang"] = transcribe_audio(pcm16[s0:s1].astype(np.float32) / 32768.0, "base", a.lang, a.task, words_on=False)
+            except Exception as e:
+                print(f"      (speech check skipped: {e})", flush=True)
+            m["text"] = text_score(m["words"], m["end"] - m["start"])
+            m["hm"] = heat_at(heat, (m["start"] + m["end"]) / 2) if heat else None
+        # language consistency: the main voice of the video is usually the streamer. Off-language
+        # candidates are mostly game cutscenes / foreign dialogue, so they are pushed down.
+        from collections import Counter
+        langs = Counter(m["lang"] for m in moments if m["lang"] and m["words"])
+        main_lang = langs.most_common(1)[0][0] if langs else None
+        for m in moments:
+            base = (0.4 * m["heat"] + 0.25 * m["text"] + 0.35 * m["hm"]) if m["hm"] is not None else (0.55 * m["heat"] + 0.45 * m["text"])
+            if a.lang == "auto" and main_lang and m["lang"] and m["lang"] != main_lang: base *= 0.6
+            if not m["words"]: base *= 0.5
+            m["score"] = base
+            print(f"      moment {m['id']} @{m['start']:.0f}s: loudness {m['heat']:.2f}, speech {m['text']:.2f}, lang {m['lang']}, score {base:.2f}", flush=True)
+        if a.gemini_key:
+            print("      asking Gemini to rate moments...", flush=True)
+            gs = gemini_scores(moments, a.gemini_key.strip())
+            if gs:
+                for m in moments:
+                    if m["id"] in gs: m["score"] = 0.4 * m["score"] + 0.6 * (gs[m["id"]] / 10.0)
+        moments = sorted(moments, key=lambda x: -x["score"])[:a.max]
+        moments.sort(key=lambda x: x["start"])
+
+    # download all chosen clips at the same time, and work on each one as soon as it arrives
+    from concurrent.futures import ThreadPoolExecutor
+    tags = [f"clip{n:02d}" for n in range(1, len(moments) + 1)]
+    print(f"[3/4] Downloading {len(moments)} clips...", flush=True)
+    results = []
+    with ThreadPoolExecutor(max_workers=min(5, len(moments)) if is_url else 2) as ex:
+        futs = [ex.submit(cut, m, tg) for m, tg in zip(moments, tags)]
+        for n, (m, fut) in enumerate(zip(moments, futs), 1):
+            tag, seg = tags[n - 1], fut.result()
+            print(f"[3/4] {tag}: {m['start']:.0f}s-{m['end']:.0f}s (score {m.get('score', m['heat']):.2f})", flush=True)
+            ass_name, lang = None, None
+            if not a.no_captions:
+                print(f"      captions ({a.model})...", flush=True)
+                cl = a.lang
+                if cl == "auto" and m.get("lang") is not None:
+                    cl = m["lang"] if m.get("lp", 0) >= 0.75 else (main_lang or "en")
+                words, lang = transcribe(seg, a.model, cl, a.task)
+                if words:
+                    ass_name = tag + ".ass"
+                    build_ass(words, os.path.join(work, ass_name), *((1080, 1920) if a.hd else (720, 1280)))
+            vw, vh = video_size(seg)
+            out = os.path.abspath(os.path.join(a.out, tag + ".mp4"))
+            cwd = os.getcwd(); os.chdir(work)
+            try: render(os.path.basename(seg), ass_name, out, a.mode, vw, vh, enhance=not a.no_enhance, hd=a.hd)
+            finally: os.chdir(cwd)
+            results.append({"clip": out, "start": m["start"], "end": m["end"], "score": m.get("score"), "lang": lang})
+            print(f"      done -> {out}", flush=True)
+    with open(os.path.join(a.out, "clips.json"), "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=1)
+    print(f"[4/4] All done: {len(results)} clips in {a.out}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

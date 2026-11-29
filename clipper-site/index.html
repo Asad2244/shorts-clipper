@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Shorts Clipper – Turn Long Videos into HD 9:16 Clips (No Upload, No Watermark)</title>
+<meta name="description" content="Free tool that finds the most exciting moments in a long video and cuts them into HD vertical 9:16 clips for YouTube Shorts, Reels and TikTok. Runs in your browser: your video is never uploaded. No signup, no watermark.">
+<meta name="theme-color" content="#07080c">
+<style>
+  :root{--bg:#07080c;--panel:#10131a;--panel2:#161a23;--line:#232836;--text:#f2f4fa;--mute:#8e97aa;--p1:#7c5cff;--p2:#c04bff;--hot:#ff5d73;--ok:#34d399;--r:18px}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
+    background-image:radial-gradient(800px 420px at 50% -8%,#5b3df522,transparent 70%),radial-gradient(500px 300px at 100% 30%,#c04bff14,transparent 70%)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px 80px}
+  #topbar{position:fixed;left:0;right:0;top:0;height:3px;z-index:60}
+  #topfill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));transition:width .25s}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+  .logo{font-weight:800;font-size:19px;display:flex;gap:9px;align-items:center}
+  .logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;font-style:normal;font-size:15px}
+  .pill{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:6px 12px;border-radius:99px;background:#ffffff06}
+  /* hero */
+  .hero{text-align:center;padding:34px 0 10px}
+  .eyebrow{display:inline-block;font-size:12.5px;font-weight:600;color:#cdbfff;background:#7c5cff1f;border:1px solid #7c5cff44;padding:6px 12px;border-radius:99px}
+  h1{font-size:clamp(32px,7vw,62px);line-height:1.04;margin:16px 0 14px;letter-spacing:-1.5px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--mute);margin:0 auto 26px;max-width:620px;font-size:clamp(15px,2.4vw,18px)}
+  /* command box */
+  .cmd{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 20px 60px #00000066,0 0 0 1px #7c5cff11}
+  .seg{display:flex;gap:4px;background:#0a0c12;border-radius:14px;padding:4px;margin-bottom:10px}
+  .seg button{flex:1;background:transparent;color:var(--mute);border:0;border-radius:11px;padding:10px;font:600 14px system-ui;cursor:pointer}
+  .seg button.on{background:var(--panel2);color:#fff;box-shadow:inset 0 0 0 1px #2d3447}
+  .inrow{display:flex;gap:8px;align-items:stretch}
+  .inrow input[type=url]{flex:1;min-width:0;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:14px;padding:15px 16px;font:inherit;font-size:16px}
+  .inrow input:focus{outline:2px solid #7c5cff77;border-color:transparent}
+  .go{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:0;border-radius:14px;padding:0 26px;font:700 16px system-ui;cursor:pointer;white-space:nowrap;min-height:50px}
+  .go:hover{filter:brightness(1.1)}
+  .go:disabled{opacity:.5;cursor:not-allowed}
+  .drop{display:flex;align-items:center;gap:14px;border:2px dashed #34405a;border-radius:16px;padding:20px 18px;cursor:pointer;background:#0a0c12;text-align:left;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--p1);background:#7c5cff10}
+  .drop .ic{font-size:30px}
+  .drop b{display:block;font-size:16px;word-break:break-word}
+  .drop small{color:var(--mute)}
+  .hidden{display:none!important}
+  .trust{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:18px 0 0;color:var(--mute);font-size:13px}
+  /* options */
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{display:flex;align-items:center;gap:6px;background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 12px;font-size:12.5px;color:var(--mute)}
+  .chip select{background:transparent;color:var(--text);border:0;font:600 13.5px system-ui;padding:8px 4px;outline:0;cursor:pointer}
+  .chip select option{background:#10131a}
+  .chip.tg{padding:9px 12px;cursor:pointer;color:var(--text);font-weight:600}
+  .chip.tg input{accent-color:var(--p1);width:16px;height:16px}
+  .optnote{font-size:12.5px;color:var(--mute);margin-top:10px;text-align:left}
+  #status{color:var(--mute);font-size:14px;min-height:20px;margin-top:12px;text-align:left}
+  #status.err{color:#ff8e8e}
+  .bar{height:6px;background:#1b2030;border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));transition:width .2s}
+  .note{font-size:13px;color:var(--mute);background:#ffffff07;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;text-align:left}
+  .note b{color:var(--text)}
+  /* results */
+  #results{margin-top:40px}
+  .rhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .rhead h2{margin:0;font-size:24px;letter-spacing:-.5px}
+  .rhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+  .ghostbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font:600 14px system-ui;cursor:pointer}
+  .ghostbtn.solid{background:linear-gradient(135deg,var(--p1),var(--p2));border:0;color:#fff}
+  .ghostbtn:disabled{opacity:.5;cursor:not-allowed}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .clip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+  .frame{position:relative;aspect-ratio:9/16;background:#000 center/cover no-repeat;overflow:hidden}
+  .frame .bg{position:absolute;inset:-20px;background:center/cover;filter:blur(18px) brightness(.55)}
+  .frame .fg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:16/9;background:center/cover}
+  .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;border-radius:0;max-height:none}
+  .score{position:absolute;left:10px;top:10px;z-index:3;display:flex;align-items:baseline;gap:4px;background:#000000aa;backdrop-filter:blur(6px);border:1px solid #ffffff22;border-radius:12px;padding:5px 10px}
+  .score b{font-size:20px;line-height:1;background:linear-gradient(90deg,#ffb347,var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .score small{font-size:10px;color:#fff9;text-transform:uppercase;letter-spacing:.5px}
+  .dur{position:absolute;right:10px;top:10px;z-index:3;font-size:12px;font-weight:700;background:#000000aa;border-radius:8px;padding:4px 8px}
+  .play{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:linear-gradient(transparent 55%,#000000bb);border:0;cursor:pointer}
+  .play span{width:54px;height:54px;border-radius:50%;background:#ffffffee;color:#111;display:grid;place-items:center;font-size:20px;padding-left:3px;box-shadow:0 6px 24px #0008}
+  .meta{padding:12px 12px 14px;display:flex;flex-direction:column;gap:10px}
+  .meta .tt{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+  .meta .tt b{font-weight:700}
+  .meta .tt span{color:var(--mute);font-variant-numeric:tabular-nums}
+  .trim{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .trim label{font-size:11px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+  .trim input{background:#0a0c12;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:14px;width:100%}
+  .acts{display:grid;gap:8px}
+  .acts button,.acts a{border:0;border-radius:11px;padding:11px;font:700 14px system-ui;cursor:pointer;text-align:center;text-decoration:none}
+  .mk{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+  .mk:disabled{opacity:.5}
+  .dl{background:var(--ok);color:#052e1b}
+  .info{font-size:12px;color:var(--mute);text-align:center}
+  .srcwrap{margin-top:22px}
+  .srcwrap summary{cursor:pointer;color:var(--mute);font-size:14px}
+  .srcwrap video{max-width:560px;width:100%;border-radius:12px;background:#000;margin-top:10px;display:block}
+  /* app tab */
+  .applink{margin-top:4px}
+  .dlbtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-weight:700;border-radius:14px;padding:13px 20px;background:var(--panel2);border:1px solid var(--line);margin-top:12px}
+  ol.how{margin:12px 0 0;padding-left:20px;color:var(--mute);text-align:left;font-size:14px} ol.how b{color:var(--text)}
+  .mini{color:var(--mute);font-size:13px;margin-top:8px;text-align:left}
+  /* sections */
+  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:64px}
+  .feat div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+  .feat h3{margin:8px 0 4px;font-size:17px}.feat p{margin:0;color:var(--mute);font-size:14px}.feat .e{font-size:26px}
+  h2.sec{font-size:26px;margin:56px 0 12px;letter-spacing:-.5px}
+  .faq{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px 18px}
+  .faq details{border-bottom:1px solid var(--line);padding:14px 0}.faq details:last-child{border:0}
+  .faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--mute);margin:8px 0 0}
+  .ad{margin:20px 0;min-height:0}
+  footer{margin-top:50px;color:var(--mute);font-size:13px;text-align:center}
+  @media(max-width:560px){.go{padding:0 18px}.inrow{flex-direction:column}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.meta{padding:10px}.score b{font-size:17px}}
+</style>
+</head>
+<body>
+<div id="topbar"><i id="topfill"></i></div>
+<div class="wrap">
+
+  <nav><div class="logo"><i>✂</i>Shorts Clipper</div><div class="pill">Free · No signup · No watermark</div></nav>
+
+  <section class="hero">
+    <span class="eyebrow">✨ Auto-clip long videos into Shorts</span>
+    <h1>1 long video → <span>10 viral clips</span>, in minutes.</h1>
+    <p class="lead">Drop a gameplay, stream or podcast video. We find the hottest moments and cut them into HD vertical clips for YouTube Shorts, Reels and TikTok.</p>
+
+    <div class="cmd">
+      <div class="seg">
+        <button id="tabFile" class="on">📁 Upload video</button>
+        <button id="tabLink">🔗 Paste link</button>
+      </div>
+
+      <!-- UPLOAD -->
+      <div id="paneFile">
+        <div id="drop" class="drop" tabindex="0">
+          <div class="ic">📁</div>
+          <div><b id="dropTitle">Choose a video or drop it here</b><small>MP4, MOV, MKV, WEBM · stays on your device</small></div>
+          <input id="file" type="file" accept="video/*" class="hidden">
+        </div>
+        <div class="note hidden" id="mobNote">📱 <b>On a phone?</b> Pick a video under ~500 MB. For long videos use a computer or the Windows app.</div>
+        <div id="settings" class="hidden">
+          <div class="chips">
+            <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
+            <label class="chip">Clips<select id="count"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></label>
+            <label class="chip">Quality<select id="quality"><option value="hd" selected>HD 1080p</option><option value="sd">Fast 720p</option></select></label>
+            <label class="chip">Style<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
+            <label class="chip tg"><input type="checkbox" id="enh" checked> ✨ Enhancer</label>
+            <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
+          </div>
+          <button class="go" id="analyze" style="width:100%;margin-top:12px">Get clips ✨</button>
+        </div>
+        <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
+        <div id="status"></div>
+      </div>
+
+      <!-- LINK -->
+      <div id="paneLink" class="hidden">
+        <div class="inrow applink">
+          <input type="url" id="linkIn" placeholder="Paste a YouTube or Twitch link…">
+          <button class="go" id="openApp">Get clips ✨</button>
+        </div>
+        <p class="mini" id="linkMsg">Link clips run in the free Windows app: it downloads only the best parts, adds <b>captions</b>, makes <b>HD</b> clips and enhances them.</p>
+        <ol class="how">
+          <li><b>Download the app</b> once and unzip it.</li>
+          <li><b>Paste your link</b> here and press Get clips, or paste it inside the app.</li>
+          <li>Press <b>Start</b>. Clips with captions land in your Videos folder.</li>
+        </ol>
+        <div style="text-align:left"><a class="dlbtn" id="dlApp" href="#" download>⬇️ Download for Windows (free)</a></div>
+        <p class="mini">First run: Windows may show "unknown publisher". Press <b>More info → Run anyway</b>.</p>
+      </div>
+    </div>
+
+    <div class="trust"><span>⚡ Auto moment detection</span><span>🖥️ HD 1080×1920</span><span>✨ Video enhancer</span><span>💬 Auto captions (app)</span><span>🔒 100% private</span></div>
+  </section>
+
+  <div class="ad" id="ad1"><!-- AD SLOT 1: paste AdSense code here later --></div>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="rhead">
+      <div><h2 id="rtitle">Your clips</h2><p>Sorted by time. Hype score shows how exciting each moment sounds.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn solid" id="renderAll">⚙️ Make all clips</button></div>
+    </div>
+    <div class="grid" id="clips"></div>
+    <div class="note">💬 <b>Want captions?</b> Use the <a href="#" id="toApp" style="color:#c9b8ff">Windows app</a> (Paste link tab). It writes word-by-word captions in Urdu, Hindi, English and more.</div>
+    <details class="srcwrap"><summary>Show source video</summary><video id="player" controls playsinline></video></details>
+  </section>
+
+  <div class="feat">
+    <div><div class="e">🎯</div><h3>Finds the hype</h3><p>Listens for shouts, laughs and big reactions in any language, then cuts around them.</p></div>
+    <div><div class="e">📱</div><h3>Made for Shorts</h3><p>9:16 vertical clips in up to 1080×1920, ready for Shorts, Reels and TikTok.</p></div>
+    <div><div class="e">✨</div><h3>Auto enhance</h3><p>Sharper picture, richer colour and even volume with one switch.</p></div>
+    <div><div class="e">🔒</div><h3>Stays private</h3><p>In the browser your video never leaves your device. No signup, no watermark.</p></div>
+  </div>
+
+  <div class="ad" id="ad2"><!-- AD SLOT 2 --></div>
+
+  <h2 class="sec">FAQ</h2>
+  <div class="faq">
+    <details><summary>Is it really free?</summary><p>Yes. Your own device does the work, so there is no usage limit, no watermark and no account.</p></details>
+    <details><summary>Why does it take a few minutes?</summary><p>Paid tools use big servers. This one uses your computer. HD plus the enhancer is slower; choose "Fast 720p" if you are in a hurry.</p></details>
+    <details><summary>Does it add captions?</summary><p>Yes, in the Windows app (Paste link tab). The in-browser version makes clips without captions for now.</p></details>
+    <details><summary>Does it work on a phone?</summary><p>The browser version works with short videos. Long videos and captions need a computer.</p></details>
+    <details><summary>Which videos can I use?</summary><p>Only videos you own or have permission to clip.</p></details>
+  </div>
+
+  <footer>Free Shorts Clipper · runs on your device · powered by open-source FFmpeg and Whisper</footer>
+</div>
+
+<script type="module">
+import { FFmpeg } from './vendor/ffmpeg/index.js';
+
+const APP_URL = '';   // <- put the download link of ShortsClipper.zip here (e.g. GitHub Releases)
+
+const $ = s => document.querySelector(s);
+const ff = new FFmpeg();
+let loaded = false, file = null, srcUrl = null, inputPath = null, duration = 0, clips = [], busy = false, onProg = null, lastLog = [];
+ff.on('progress', ({ progress, time }) => { if (onProg) onProg(progress, time); });
+ff.on('log', ({ message }) => { lastLog.push(message); if (lastLog.length > 30) lastLog.shift(); });
+
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + String(r).padStart(2, '0'); };
+function status(t, err) { const e = $('#status'); e.textContent = t; e.className = err ? 'err' : ''; }
+function setBar(p) { const w = Math.round(Math.min(1, Math.max(0, p)) * 100) + '%'; $('#barWrap').classList.remove('hidden'); $('#bar').style.width = w; $('#topfill').style.width = w; }
+function hideBar() { $('#barWrap').classList.add('hidden'); $('#topfill').style.width = '0'; }
+
+/* ---------- tabs ---------- */
+function tab(which) {
+  $('#paneFile').classList.toggle('hidden', which !== 'file'); $('#paneLink').classList.toggle('hidden', which !== 'link');
+  $('#tabFile').classList.toggle('on', which === 'file'); $('#tabLink').classList.toggle('on', which === 'link');
+}
+$('#tabFile').onclick = () => tab('file'); $('#tabLink').onclick = () => tab('link');
+$('#toApp').onclick = e => { e.preventDefault(); tab('link'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) $('#mobNote').classList.remove('hidden');
+
+/* ---------- link / app ---------- */
+if (APP_URL) $('#dlApp').href = APP_URL;
+else $('#dlApp').onclick = e => { e.preventDefault(); $('#linkMsg').textContent = 'The app download link is coming soon.'; };
+$('#openApp').onclick = () => {
+  const u = $('#linkIn').value.trim();
+  if (!/^https?:\/\//i.test(u)) { $('#linkMsg').textContent = 'Paste a full link that starts with https://'; return; }
+  $('#linkMsg').textContent = 'Opening the app… if nothing happens, install the app first (button below), then paste the link inside it.';
+  location.href = 'clipper://?url=' + encodeURIComponent(u);
+};
+
+/* ---------- file picking ---------- */
+const drop = $('#drop'), fileInput = $('#file');
+drop.addEventListener('click', () => fileInput.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) pick(fileInput.files[0]); });
+$('#mode').addEventListener('change', () => $('#offWrap').classList.toggle('hidden', $('#mode').value !== 'crop'));
+
+function pick(f) {
+  if (busy) return;
+  file = f; clips = []; duration = 0;
+  $('#dropTitle').textContent = f.name + '  (' + (f.size / 1048576).toFixed(0) + ' MB)';
+  $('#settings').classList.remove('hidden');
+  $('#results').classList.add('hidden');
+  const p = $('#player');
+  if (srcUrl) URL.revokeObjectURL(srcUrl);
+  srcUrl = URL.createObjectURL(f); p.src = srcUrl;
+  p.onloadedmetadata = () => { duration = p.duration; };
+  status(f.size > 1.6 * 1073741824 ? 'Warning: very large file. If it fails, trim it first or try a smaller one.' : 'Ready. Choose options and press "Get clips".');
+}
+
+/* ---------- ffmpeg ---------- */
+async function ensureEngine() {
+  if (loaded) return;
+  status('Loading video engine (one-time download, then cached)…');
+  await ff.load({
+    coreURL: new URL('./vendor/core/ffmpeg-core.js', location.href).href,
+    wasmURL: new URL('./vendor/core/ffmpeg-core.wasm', location.href).href,
+  });
+  loaded = true;
+}
+
+async function mountInput() {
+  const ext = (file.name.match(/\.[a-z0-9]+$/i) || ['.mp4'])[0].toLowerCase();
+  const f2 = new File([file], 'source' + ext);
+  try { await ff.unmount('/in'); } catch (_) {}
+  try { await ff.deleteDir('/in'); } catch (_) {}
+  try {
+    await ff.createDir('/in');
+    await ff.mount('WORKERFS', { files: [f2] }, '/in');
+    inputPath = '/in/source' + ext;
+  } catch (e) {
+    inputPath = 'source' + ext;
+    await ff.writeFile(inputPath, new Uint8Array(await f2.arrayBuffer()));
+  }
+}
+
+/* ---------- find exciting moments ---------- */
+function detect(pcm, sr, L, K, total) {
+  const WIN = Math.floor(sr * 0.5), n = Math.floor(pcm.length / WIN);
+  if (n < 4) return [];
+  const rms = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; const o = i * WIN; for (let j = 0; j < WIN; j++) { const v = pcm[o + j]; s += v * v; } rms[i] = Math.sqrt(s / WIN); }
+  const sm = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -1; k <= 2; k++) { const q = i + k; if (q >= 0 && q < n) { s += rms[q]; c++; } } sm[i] = s / c; }
+  const sorted = Array.from(sm).sort((a, b) => a - b);
+  const gate = sorted[Math.floor(n * 0.6)];
+  const H = 60, score = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const w = []; for (let q = Math.max(0, i - H); q <= Math.min(n - 1, i + H); q += 2) w.push(sm[q]);
+    w.sort((a, b) => a - b); const base = w[w.length >> 1];
+    score[i] = sm[i] >= gate ? sm[i] / (base + 40) : 0;
+  }
+  const order = Array.from(score.keys()).filter(i => score[i] > 0).sort((a, b) => score[b] - score[a]);
+  const picked = [], minGap = L / 0.5;
+  for (const i of order) {
+    if (picked.length >= K) break;
+    if (picked.every(p => Math.abs(p - i) >= minGap)) picked.push(i);
+  }
+  const best = score[picked[0]] || 1;
+  return picked.map(i => {
+    const t = i * 0.5; let start = Math.max(0, t - L * 0.6); let end = Math.min(total, start + L); start = Math.max(0, end - L);
+    return { start, end, heat: Math.min(1, score[i] / best) };
+  }).sort((a, b) => a.start - b.start);
+}
+
+$('#analyze').addEventListener('click', async () => {
+  if (busy || !file) return;
+  busy = true; $('#analyze').disabled = true; $('#results').classList.add('hidden');
+  try {
+    await ensureEngine();
+    status('Opening your video…'); setBar(0.02);
+    await mountInput();
+    if (!duration) await new Promise(r => setTimeout(r, 500));
+    status('Listening for hype moments… (can take a few minutes for long videos)');
+    onProg = (p, t) => { const d = duration || 1; setBar(Math.min(0.95, t > 0 ? (t / 1e6) / d : p)); };
+    lastLog = [];
+    const code = await ff.exec(['-i', inputPath, '-vn', '-ac', '1', '-ar', '8000', '-f', 's16le', '-y', 'audio.raw']);
+    onProg = null;
+    if (code !== 0) throw new Error('Could not read audio from this file.');
+    const raw = await ff.readFile('audio.raw'); await ff.deleteFile('audio.raw');
+    if (raw.byteLength < 16000) throw new Error('This video seems to have no audio, so moments cannot be detected.');
+    const pcm = new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength >> 1);
+    const total = duration || pcm.length / 8000;
+    const L = +$('#len').value, K = +$('#count').value;
+    clips = detect(pcm, 8000, L, K, total).map(c => ({ ...c, url: null, thumb: null }));
+    if (!clips.length) throw new Error('No clear peaks found. Try a different video.');
+    setBar(1); setTimeout(hideBar, 600);
+    status('Found ' + clips.length + ' clips. Press play to preview, then Make clip.');
+    renderList(); makeThumbs();
+  } catch (e) {
+    console.error(e, lastLog.join('\n'));
+    status('Error: ' + (e.message || e), true); hideBar();
+  } finally { busy = false; $('#analyze').disabled = false; onProg = null; }
+});
+
+/* ---------- clip cards ---------- */
+const hype = c => Math.round(60 + c.heat * 39);
+
+function renderList() {
+  const box = $('#clips'); box.innerHTML = '';
+  $('#rtitle').textContent = clips.length + ' clips found';
+  clips.forEach((c, i) => {
+    const d = document.createElement('div'); d.className = 'clip'; d.id = 'clip' + i;
+    d.innerHTML = `
+      <div class="frame">
+        <div class="bg"></div><div class="fg"></div>
+        <div class="score"><b>${hype(c)}</b><small>hype</small></div>
+        <div class="dur">${Math.round(c.end - c.start)}s</div>
+        <button class="play" title="Preview"><span>▶</span></button>
+      </div>
+      <div class="meta">
+        <div class="tt"><b>Clip ${i + 1}</b><span class="t">${fmt(c.start)} – ${fmt(c.end)}</span></div>
+        <div class="trim">
+          <label>Start (s)<input type="number" step="0.5" min="0" value="${c.start.toFixed(1)}" data-k="start"></label>
+          <label>End (s)<input type="number" step="0.5" min="0" value="${c.end.toFixed(1)}" data-k="end"></label>
+        </div>
+        <div class="acts"><button class="mk" data-a="make">Make clip</button></div>
+        <div class="info"></div>
+      </div>`;
+    d.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+      c[inp.dataset.k] = Math.max(0, +inp.value || 0);
+      d.querySelector('.t').textContent = fmt(c.start) + ' – ' + fmt(c.end);
+      d.querySelector('.dur').textContent = Math.round(c.end - c.start) + 's';
+    }));
+    d.querySelector('.play').onclick = () => preview(i);
+    d.querySelector('[data-a=make]').onclick = () => makeClip(i);
+    box.appendChild(d);
+  });
+  $('#results').classList.remove('hidden');
+  $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* thumbnails: grab a frame from the source video for every card */
+async function makeThumbs() {
+  const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = srcUrl;
+  await new Promise(r => { v.onloadeddata = r; v.onerror = r; });
+  const cv = document.createElement('canvas'); cv.width = 480; cv.height = 270; const g = cv.getContext('2d');
+  for (let i = 0; i < clips.length; i++) {
+    try {
+      v.currentTime = clips[i].start + Math.min(3, (clips[i].end - clips[i].start) / 3);
+      await new Promise(r => { v.onseeked = r; setTimeout(r, 2500); });
+      g.drawImage(v, 0, 0, cv.width, cv.height);
+      const url = cv.toDataURL('image/jpeg', 0.8); clips[i].thumb = url;
+      const f = document.querySelector('#clip' + i + ' .frame');
+      if (f && !f.querySelector('video')) { f.querySelector('.bg').style.backgroundImage = `url(${url})`; f.querySelector('.fg').style.backgroundImage = `url(${url})`; }
+    } catch (_) {}
+  }
+}
+
+function showVideo(i, src, opts) {
+  const f = document.querySelector('#clip' + i + ' .frame');
+  f.querySelector('video')?.remove();
+  const v = document.createElement('video'); v.src = src; v.controls = true; v.playsInline = true; Object.assign(v, opts || {});
+  f.appendChild(v); f.querySelector('.play')?.classList.add('hidden');
+  return v;
+}
+
+function preview(i) {
+  const c = clips[i];
+  document.querySelectorAll('.frame video').forEach(v => { if (!v.dataset.done) v.pause(); });
+  const v = showVideo(i, srcUrl + '#t=' + c.start.toFixed(1) + ',' + c.end.toFixed(1));
+  v.muted = false; v.play().catch(() => {});
+}
+
+async function makeClip(i) {
+  if (busy) return; busy = true;
+  const c = clips[i], card = $('#clip' + i), info = card.querySelector('.info'), btn = card.querySelector('.mk');
+  btn.disabled = true;
+  try {
+    if (!(c.end > c.start + 0.5)) throw new Error('End must be after start.');
+    await ensureEngine();
+    const p = $('#player'), vw = p.videoWidth, vh = p.videoHeight, dur = c.end - c.start;
+    const hd = $('#quality').value === 'hd', W = hd ? 1080 : 720, H = hd ? 1920 : 1280, enh = $('#enh').checked;
+    const ENH = enh ? ',unsharp=5:5:0.9:3:3:0.4,eq=contrast=1.06:saturation=1.15' : '';
+    const args = ['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2)];
+    if ($('#mode').value === 'crop') {
+      const cw = Math.floor(vh * 9 / 16 / 2) * 2;
+      let vf;
+      if (vw > cw) { const x = Math.round((vw - cw) * ($('#off').value / 100) / 2) * 2; vf = `crop=${cw}:${vh}:${x}:0,scale=${W}:${H}:flags=lanczos${ENH},setsar=1`; }
+      else vf = `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}${ENH},setsar=1`;
+      args.push('-vf', vf);
+    } else {
+      args.push('-filter_complex',
+        `[0:v]split[a][b];[a]scale=${W / 10}:${H / 10}:force_original_aspect_ratio=increase,crop=${W / 10}:${H / 10},scale=${W}:${H}:flags=bilinear,eq=brightness=-0.08[bg];[b]scale=${W}:-2:flags=lanczos${ENH}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]`,
+        '-map', '[v]', '-map', '0:a?');
+    }
+    if (enh) args.push('-af', 'dynaudnorm');
+    args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', hd ? '24' : '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-y', 'clip.mp4');
+    const t0 = performance.now();
+    onProg = (pr, t) => { const f = Math.min(0.97, t > 0 ? (t / 1e6) / dur : pr); setBar(f); btn.textContent = 'Making… ' + Math.round(f * 100) + '%'; status('Making clip ' + (i + 1) + '… ' + Math.round(f * 100) + '%'); };
+    lastLog = [];
+    const code = await ff.exec(args);
+    onProg = null;
+    if (code !== 0) throw new Error('Could not make this clip.');
+    const data = await ff.readFile('clip.mp4'); await ff.deleteFile('clip.mp4');
+    if (c.url) URL.revokeObjectURL(c.url);
+    c.url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
+    const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40);
+    const v = showVideo(i, c.url, { muted: false }); v.dataset.done = '1';
+    card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${base}_clip${i + 1}.mp4">⬇ Download MP4</a>`;
+    info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · ${Math.round((performance.now() - t0) / 1000)}s`;
+    setBar(1); setTimeout(hideBar, 500); status('Clip ' + (i + 1) + ' is ready.');
+  } catch (e) {
+    console.error(e, lastLog.join('\n'));
+    status('Error: ' + (e.message || e), true); hideBar(); btn.textContent = 'Make clip';
+  } finally { busy = false; onProg = null; btn.disabled = false; }
+}
+
+$('#renderAll').addEventListener('click', async () => {
+  $('#renderAll').disabled = true;
+  for (let i = 0; i < clips.length; i++) { while (busy) await new Promise(r => setTimeout(r, 200)); if (!clips[i].url) await makeClip(i); }
+  $('#renderAll').disabled = false;
+});
+</script>
+</body>
+</html>
