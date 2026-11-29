@@ -128,14 +128,101 @@ def text_score(words, dur):
     return 0.5 * rate + 0.5 * min(hits / 3.0, 1.0)
 
 
-def youtube_heatmap(url):
-    """YouTube 'most replayed' graph when the video has one."""
+_INFO = {}
+def video_info(url):
+    """title / tags / 'most replayed' graph of a link (cached)."""
+    if url in _INFO: return _INFO[url]
     try:
         import yt_dlp
         with yt_dlp.YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True, "noplaylist": True}) as y:
-            return y.extract_info(url, download=False).get("heatmap")
+            i = y.extract_info(url, download=False)
+        _INFO[url] = {"title": i.get("title") or "", "tags": i.get("tags") or [], "heatmap": i.get("heatmap"), "channel": i.get("channel") or ""}
     except Exception:
-        return None
+        _INFO[url] = {"title": "", "tags": [], "heatmap": None, "channel": ""}
+    return _INFO[url]
+
+
+def youtube_heatmap(url):
+    return video_info(url).get("heatmap")
+
+
+# ---------------- SEO: title / description / hashtags ----------------
+_STOP = set("""the a an and or but if so to of in on at for with from by is are was were be been am it its this that these those i you he she we they
+me my your our their his her them us do does did done have has had not no yes just like really very can could would should will gonna gonna what when where who why how
+all some any more most so than then too out up down over into about back here there now one get got go going know think see look okay ok oh uh um yeah
+hai hain ka ki ke mein se ko aur yeh woh ye wo to toh bhi nahi nahin kya hum ham tum main mai ek par pe tha thi the raha rahi rahe kar kiya kuch koi jo abhi ab phir bas yaar bhai
+है हैं का की के में से को और यह वो तो भी नहीं क्या हम तुम मैं एक पर पे था थी थे रहा रही रहे कर किया कुछ कोई जो अब फिर बस यार भाई
+ہے ہیں کا کی کے میں سے کو اور یہ وہ تو بھی نہیں کیا ہم تم میں ایک پر پے تھا تھی تھے رہا رہی رہے کر کیا کچھ کوئی جو اب پھر بس یار بھائی""".split())
+_GENERIC_TITLE = set("gameplay walkthrough part full game no commentary 4k ps5 pro hd ultra uhd urdu hindi live stream episode ep official trailer new best funny moments video the of and in on a".split())
+
+
+def _sentences(words):
+    sents, cur = [], []
+    for i, w in enumerate(words):
+        if cur and (w["s"] - cur[-1]["e"] > 0.7): sents.append(cur); cur = []
+        cur.append(w)
+        if re.search(r"[.!?؟।]$", w["w"].strip()): sents.append(cur); cur = []
+    if cur: sents.append(cur)
+    return [" ".join(x["w"].strip() for x in s).strip() for s in sents if s]
+
+
+def _topic_tags(title):
+    t = re.sub(r"\b([A-Za-z]{2,5})\s*(\d{1,2})\b", r"\1\2", title or "")
+    toks = [x for x in re.findall(r"[A-Za-z0-9\u0900-\u097F\u0600-\u06FF]+", t) if x.lower() not in _GENERIC_TITLE and (len(x) >= 3 or any(c.isdigit() for c in x))]
+    out = []
+    for x in toks:
+        h = "#" + x.lower()
+        if h not in out: out.append(h)
+    return out[:3]
+
+
+def make_seo(words, lang, title, url, dur):
+    """Free, offline title/description/hashtags from the clip's own words. Gemini (optional) can replace it."""
+    sents = _sentences(words or [])
+    best, bs = "", -1
+    for s in sents:
+        n = len(s.split()); low = " " + s.lower() + " "
+        sc = sum(low.count(k) for k in HYPE) * 2 + (1 if 18 <= len(s) <= 60 else 0) + (1 if 4 <= n <= 10 else 0)
+        if sc > bs: best, bs = s, sc
+    hook = (best or (sents[0] if sents else "")).strip(" .,-")
+    if len(hook) > 60: hook = hook[:60].rsplit(" ", 1)[0]
+    topic = re.sub(r"\s+", " ", re.sub(r"[|\-–—].*$", "", title or "")).strip()
+    topic = " ".join(w for w in topic.split() if w.lower() not in _GENERIC_TITLE)[:40]
+    ttl = (hook + " 🔥") if hook else ((topic + " best moment 🔥") if topic else "Best moment 🔥")
+    if topic and hook and len(ttl) + len(topic) < 62: ttl = f"{hook} | {topic} 🔥"
+    # keywords
+    cnt = {}
+    for w in words or []:
+        for x in re.findall(r"[A-Za-z\u0900-\u097F\u0600-\u06FF]{4,}", w["w"]):
+            if x.lower() not in _STOP: cnt[x.lower()] = cnt.get(x.lower(), 0) + 1
+    kws = ["#" + k for k, _ in sorted(cnt.items(), key=lambda z: -z[1])[:5]]
+    lang_tag = {"hi": "#hindi", "ur": "#urdu", "roman": "#hinglish", "en": "#english"}.get(lang, "")
+    tags = []
+    for h in ["#shorts"] + _topic_tags(title) + kws + ([lang_tag] if lang_tag else []) + ["#viral", "#gaming"]:
+        if h and h not in tags: tags.append(h)
+    tags = tags[:10]
+    desc = (hook + ". " if hook else "") + (f"Best moment from {topic}. " if topic else "") + ("Full video: " + url + " " if url and url.startswith("http") else "") + "\n" + " ".join(tags)
+    return {"title": ttl[:70], "description": desc.strip(), "hashtags": " ".join(tags)}
+
+
+def gemini_seo(cands, title, key, lang_hint):
+    """Optional: nicer titles with a free Gemini key. cands: [{id, text}] -> {id: {title, description, hashtags}}"""
+    import urllib.request
+    prompt = ("Write YouTube Shorts / TikTok metadata for each clip. Video: \"%s\". For each clip give a catchy hook title (max 60 chars, "
+              "same language and script as the transcript, at most one emoji), a 2 sentence description, and 8 relevant hashtags "
+              "(include #shorts). Answer ONLY JSON like [{\"id\":1,\"title\":\"...\",\"description\":\"...\",\"hashtags\":\"#a #b\"}].\n\n" % title
+              + "\n".join(f'#{c["id"]}: {c["text"][:400]}' for c in cands))
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"responseMimeType": "application/json", "temperature": 0.7}}).encode()
+    for model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        try:
+            req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                         data=body, headers={"Content-Type": "application/json", "x-goog-api-key": key})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                txt = json.loads(r.read())["candidates"][0]["content"]["parts"][0]["text"]
+            return {int(x["id"]): {"title": str(x["title"])[:80], "description": str(x["description"]), "hashtags": str(x["hashtags"])} for x in json.loads(txt)}
+        except Exception as e:
+            print(f"      (Gemini SEO {model} failed: {str(e)[:80]})", flush=True)
+    return {}
 
 
 def heat_at(heat, t):
@@ -427,6 +514,8 @@ def main(argv=None):
     tags = [f"clip{n:02d}" for n in range(1, len(moments) + 1)]
     print(f"[3/4] Downloading {len(moments)} clips...", flush=True)
     results = []
+    vinfo = video_info(a.input) if is_url else {"title": os.path.splitext(os.path.basename(a.input))[0], "tags": [], "heatmap": None}
+    seos = {}
     with ThreadPoolExecutor(max_workers=min(5, len(moments)) if is_url else 2) as ex:
         futs = [ex.submit(cut, m, tg) for m, tg in zip(moments, tags)]
         for n, (m, fut) in enumerate(zip(moments, futs), 1):
@@ -456,6 +545,9 @@ def main(argv=None):
                 if words:
                     ass_name = tag + ".ass"
                     build_ass(words, os.path.join(work, ass_name), *((1080, 1920) if a.hd else (720, 1280)))
+            seo = make_seo(words if not a.no_captions else [], cl if not a.no_captions else "", vinfo.get("title"), a.input if is_url else "", m["end"] - m["start"])
+            seos[n] = {"seo": seo, "text": " ".join(x["w"].strip() for x in (words if not a.no_captions else []))}
+            with open(os.path.join(a.out, tag + ".seo.json"), "w", encoding="utf-8") as fh: json.dump(seo, fh, ensure_ascii=False)
             vw, vh = video_size(seg)
             out = os.path.abspath(os.path.join(a.out, tag + ".mp4"))
             cwd = os.getcwd(); os.chdir(work)
@@ -463,6 +555,20 @@ def main(argv=None):
             finally: os.chdir(cwd)
             results.append({"clip": out, "start": m["start"], "end": m["end"], "score": m.get("score"), "lang": lang})
             print(f"      done -> {out}", flush=True)
+    if a.gemini_key.strip() and seos:
+        print("      writing nicer titles with Gemini...", flush=True)
+        gs = gemini_seo([{"id": n, "text": v["text"]} for n, v in seos.items() if v["text"]], vinfo.get("title"), a.gemini_key.strip(), a.lang)
+        for n, g in gs.items():
+            if n in seos:
+                seos[n]["seo"] = g
+                with open(os.path.join(a.out, f"clip{n:02d}.seo.json"), "w", encoding="utf-8") as fh: json.dump(g, fh, ensure_ascii=False)
+    import csv
+    with open(os.path.join(a.out, "titles.csv"), "w", encoding="utf-8-sig", newline="") as fh:
+        wr = csv.writer(fh); wr.writerow(["clip", "title", "description", "hashtags"])
+        for n, v in sorted(seos.items()):
+            wr.writerow([f"clip{n:02d}.mp4", v["seo"]["title"], v["seo"]["description"], v["seo"]["hashtags"]])
+            with open(os.path.join(a.out, f"clip{n:02d}.txt"), "w", encoding="utf-8") as tf:
+                tf.write(v["seo"]["title"] + "\n\n" + v["seo"]["description"] + "\n")
     with open(os.path.join(a.out, "clips.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
     print(f"[4/4] All done: {len(results)} clips in {a.out}", flush=True)

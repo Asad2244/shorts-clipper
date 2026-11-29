@@ -122,7 +122,10 @@ def clips_list():
     except OSError: logtxt = ""
     for n in range(1, 40):
         f = os.path.join(d, f"clip{n:02d}.mp4")
-        if os.path.exists(f) and re.search(r"done -> .*clip%02d\.mp4" % n, logtxt): res.append({"name": f"clip{n:02d}.mp4", "mb": round(os.path.getsize(f) / 1048576, 1)})
+        if os.path.exists(f) and re.search(r"done -> .*clip%02d\.mp4" % n, logtxt):
+            res.append({"name": f"clip{n:02d}.mp4", "mb": round(os.path.getsize(f) / 1048576, 1)})
+            try: res[-1]["seo"] = json.load(open(os.path.join(d, f"clip{n:02d}.seo.json"), encoding="utf-8"))
+            except Exception: pass
     try:
         meta = json.load(open(os.path.join(d, "clips.json"), encoding="utf-8"))
         for r, c in zip(res, meta): r["start"] = c.get("start"); r["end"] = c.get("end")
@@ -194,6 +197,11 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/open":
             d = data.get("path") or STATE["out"]
             os.makedirs(d, exist_ok=True); os.startfile(d); return self._ok("{}")
+        if p == "/api/url":
+            u = data.get("url", "")
+            if u in ("https://studio.youtube.com", "https://www.tiktok.com/upload", "https://www.instagram.com/", "https://www.facebook.com/reels/create"):
+                webbrowser.open(u)
+            return self._ok("{}")
         if p == "/api/quit": threading.Thread(target=lambda: (time.sleep(0.3), os._exit(0)), daemon=True).start(); return self._ok("{}")
         self._ok("{}", code=404)
 
@@ -267,6 +275,7 @@ details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);
 .clip video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:contain}
 .clip .m{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}.clip .m div{display:flex;justify-content:space-between;color:var(--mute)}
 .clip a{background:var(--ok);color:#052e1b;text-decoration:none;font-weight:700;border-radius:10px;padding:9px;text-align:center}
+.seo{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.seo small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.seo .t{font-weight:700;font-size:13px;line-height:1.3}.seo .tg{color:#9fb0ff;font-size:12px;word-break:break-word}.cp{background:#232836;color:var(--text);padding:6px 9px;font-size:12px;border-radius:9px}.cps{display:flex;gap:6px;flex-wrap:wrap}.up{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.up button{font-size:13px;padding:9px 13px}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.hd h2{margin:0;font-size:20px}
 </style></head><body><div class="wrap">
 <div class="top"><div class="logo"><i>✂</i>Shorts Clipper</div><div class="pill">Free · No watermark</div></div>
@@ -295,7 +304,7 @@ details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);
  <div class="row" style="align-items:center"><div class="msg" id="msg" style="flex:1"></div><button id="cancel">Cancel</button></div>
  <div class="log" id="log"></div>
 </div>
-<div id="res" style="display:none"><div class="hd"><h2 id="rt">Your clips</h2><button id="open">📂 Open folder</button></div><div class="grid" id="grid"></div></div>
+<div id="res" style="display:none"><div class="hd"><h2 id="rt">Your clips</h2><button id="open">📂 Open folder</button></div><div class="up"><span style="color:var(--mute);align-self:center;font-size:13px">Upload helper:</span><button data-u="https://studio.youtube.com">▶ YouTube</button><button data-u="https://www.tiktok.com/upload">♪ TikTok</button><button data-u="https://www.instagram.com/">◎ Instagram</button><button id="csv">📄 Titles file</button></div><div class="grid" id="grid"></div></div>
 </div>
 <script>
 const T="__TOKEN__", $=s=>document.querySelector(s); $("#src").value=__PRESET__; $("#key").value=__KEY__; let OUT=__OUT__; $("#out").textContent=OUT;
@@ -310,6 +319,11 @@ $("#go").onclick=async()=>{
   if(r.error){alert(r.error);return}
   started=true;shown=0;$("#grid").innerHTML="";$("#res").style.display="none";$("#steps").classList.add("on");$("#go").disabled=true;$("#cancel").disabled=false;$("#msg").className="msg";$("#msg").textContent="Starting…";
 };
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function seoHtml(c){ if(!c.seo) return ""; const q=v=>esc(v).replace(/\n/g,"&#10;");
+  return `<div class="seo"><small>Title</small><div class="t">${esc(c.seo.title)}</div><small>Hashtags</small><div class="tg">${esc(c.seo.hashtags)}</div><div class="cps"><button class="cp" data-v="${q(c.seo.title)}">Copy title</button><button class="cp" data-v="${q(c.seo.description)}">Copy description</button><button class="cp" data-v="${q(c.seo.hashtags)}">Copy tags</button></div></div>`}
+document.addEventListener("click",e=>{const u=e.target.dataset&&e.target.dataset.u; if(u) api("/api/url",{url:u})});
+$("#csv").onclick=()=>api("/api/open",{path:OUT});
 function paint(s){
   const st=s.stage, n=s.total, d=s.done;
   [1,2,3].forEach(i=>{const e=$("#s"+i); e.className="st"+((st>i||s.finished)?" done":(st===i||(i===3&&st>=3))?" now":"")});
@@ -323,7 +337,8 @@ function paint(s){
   if(s.clips&&s.clips.length>shown){
     $("#res").style.display="block"; const g=$("#grid");
     for(let i=shown;i<s.clips.length;i++){const c=s.clips[i];const div=document.createElement("div");div.className="clip";
-      div.innerHTML=`<video controls playsinline preload="metadata" src="/clips/${c.name}?t=${T}"></video><div class="m"><div><b>${c.name.replace(".mp4","").replace("clip","Clip ")}</b><span>${c.mb} MB</span></div><a href="/clips/${c.name}?t=${T}&dl=1" download>⬇ Download</a></div>`;g.appendChild(div)}
+      div.innerHTML=`<video controls playsinline preload="metadata" src="/clips/${c.name}?t=${T}"></video><div class="m"><div><b>${c.name.replace(".mp4","").replace("clip","Clip ")}</b><span>${c.mb} MB</span></div><a href="/clips/${c.name}?t=${T}&dl=1" download>⬇ Download</a>${seoHtml(c)}</div>`;g.appendChild(div)}
+    g.querySelectorAll(".cp").forEach(b=>{if(!b.onclick)b.onclick=()=>{navigator.clipboard.writeText(b.dataset.v);const o=b.textContent;b.textContent="Copied ✓";setTimeout(()=>b.textContent=o,1200)}});
     shown=s.clips.length; $("#rt").textContent=shown+" clip"+(shown>1?"s":"")+" ready";
   }
 }

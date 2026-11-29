@@ -30,3 +30,7 @@ Owner: Asad (Roman Urdu, not a coder, impatient: keep replies short, simple Roma
 - Default model is now 'auto': small for English, large-v3-turbo for everything else (per-clip language detection). Lang option 'roman' = Whisper Hindi + built-in Devanagari->Roman transliteration (Hinglish/Roman Urdu). Urdu speech is usually detected as 'hi'; choose Urdu explicitly for Urdu script.
 - Reference used in tests was turbo beam5 itself (no human ground truth): similarity numbers are a proxy.
 
+
+## Update 2026-11-29 (SEO)
+- Each clip now gets clipNN.txt + clipNN.seo.json + titles.csv (title, description, hashtags), offline heuristics from the clip transcript + video title (+ Gemini if a key is set: untested). UI shows copy buttons and an upload helper (opens YouTube Studio / TikTok / Instagram pages).
+- Heuristic titles are okay-ish, not great; Gemini path untested.
