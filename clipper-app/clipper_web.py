@@ -65,7 +65,7 @@ def start(cfg):
     STATE["out"] = out
     args = [src, "--out", out, "--len", str(int(cfg.get("len", 30))), "--max", str(int(cfg.get("max", 5))),
             "--lang", cfg.get("lang", "auto"), "--mode", "crop" if cfg.get("mode") == "crop" else "blur",
-            "--model", cfg.get("model", "small")]
+            "--model", cfg.get("model", "auto")]
     if not cfg.get("enh", True): args += ["--no-enhance"]
     if cfg.get("rank"): args += ["--rank"]
     if cfg.get("hd"): args += ["--hd"]
@@ -274,8 +274,8 @@ details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);
 <div class="cmd">
  <div class="row"><input id="src" type="text" placeholder="Paste a YouTube or Twitch link…"><button id="file">📁 Choose file</button><button class="go" id="go">Get clips ✨</button></div>
  <div class="chips">
-  <label class="chip">Captions<select id="model"><option value="small" selected>Fast</option><option value="large-v3-turbo">Accurate (slow)</option></select></label>
-  <label class="chip">Language<select id="lang"><option value="auto" selected>Auto</option><option value="ur">Urdu</option><option value="hi">Hindi</option><option value="en">English</option></select></label>
+  <label class="chip">Captions<select id="model"><option value="auto" selected>Auto (best)</option><option value="small">Fast (English only)</option><option value="large-v3-turbo">Always accurate</option></select></label>
+  <label class="chip">Language<select id="lang"><option value="auto" selected>Auto detect</option><option value="ur">Urdu (اردو)</option><option value="hi">Hindi (हिन्दी)</option><option value="roman">Roman Urdu/Hindi (ABC)</option><option value="en">English</option></select></label>
   <label class="chip">Length<select id="len"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select>s</label>
   <label class="chip">Clips<select id="max"><option>3</option><option>4</option><option selected>5</option></select></label>
   <label class="chip">Quality<select id="hd"><option value="0" selected>Fast 720p</option><option value="1">HD 1080p</option></select></label>

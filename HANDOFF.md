@@ -24,3 +24,9 @@ Owner: Asad (Roman Urdu, not a coder, impatient: keep replies short, simple Roma
 - Friendly error messages (private/age-restricted/offline/etc.), Cancel button, progress steps, clip previews + download.
 - VC++ runtime DLLs are already bundled in _internal.
 - Still open: real-key Gemini test, yt-dlp updater, public app download link, clean-PC test, hosting test of the site.
+
+## Update 2026-11-29 (captions accuracy)
+- Tested on Urdu/Hindi clips: Whisper 'small' writes GARBAGE for Urdu (even beam 5) and hallucinated at beam 5; large-v3-turbo greedy (beam 1) ~= turbo beam 5 quality in ~half the time. initial_prompt and repetition_penalty made it worse.
+- Default model is now 'auto': small for English, large-v3-turbo for everything else (per-clip language detection). Lang option 'roman' = Whisper Hindi + built-in Devanagari->Roman transliteration (Hinglish/Roman Urdu). Urdu speech is usually detected as 'hi'; choose Urdu explicitly for Urdu script.
+- Reference used in tests was turbo beam5 itself (no human ground truth): similarity numbers are a proxy.
+

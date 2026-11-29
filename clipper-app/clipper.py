@@ -144,6 +144,58 @@ def heat_at(heat, t):
     return 0.0
 
 
+# ---- Devanagari -> Roman (Hinglish / Roman Urdu style) ----
+_IV = {"अ": "a", "आ": "a", "इ": "i", "ई": "ee", "उ": "u", "ऊ": "oo", "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au", "ऑ": "o"}
+_MV = {"ा": "a", "ि": "i", "ी": "ee", "ु": "u", "ू": "oo", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ॅ": "e", "ॉ": "o", "ृ": "ri"}
+_CN = {"क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "n", "ट": "t", "ठ": "th",
+       "ड": "d", "ढ": "dh", "ण": "n", "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n", "प": "p", "फ": "f", "ब": "b", "भ": "bh",
+       "म": "m", "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s", "ह": "h",
+       "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z", "ड़": "r", "ढ़": "rh", "फ़": "f"}
+
+
+_FIX = {"men": "mein", "hamen": "hamein", "tumhen": "tumhein", "yah": "yeh", "vah": "woh", "yoo": "you", "too": "tu", "bahut": "bohot", "aee": "aayi", "kyon": "kyun", "thaink": "thank", "yar": "yaar", "bhaee": "bhai", "ek": "ek"}
+
+
+def roman(text):
+    import unicodedata
+    text = unicodedata.normalize("NFC", text)
+    out = []
+    for word in re.split(r"(\s+)", text):
+        if not re.search("[\u0900-\u097F]", word):
+            out.append(word); continue
+        units = []   # [roman consonant or vowel, has_explicit_vowel, kind]
+        i = 0
+        while i < len(word):
+            ch = word[i]; two = word[i:i + 2]
+            if two in _CN: units.append(["C", _CN[two], None]); i += 2; continue
+            if ch in _CN:
+                base = _CN[ch]
+                if i + 1 < len(word) and word[i + 1] == "\u093c": i += 1; base = {"ज": "z", "फ": "f", "क": "q", "ख": "kh", "ग": "gh", "ड": "r", "ढ": "rh"}.get(ch, base)
+                units.append(["C", base, None]); i += 1; continue
+            if ch in _IV: units.append(["V", _IV[ch], True]); i += 1; continue
+            if ch in _MV and units and units[-1][0] == "C": units[-1][2] = _MV[ch]; i += 1; continue
+            if ch == "\u094d" and units and units[-1][0] == "C": units[-1][2] = ""; i += 1; continue     # halant
+            if ch in "\u0902\u0901": units.append(["N", "n", True]); i += 1; continue                    # anusvara
+            if ch == "\u0903": units.append(["N", "h", True]); i += 1; continue
+            if ch == "\u093c": i += 1; continue
+            units.append(["X", ch, True]); i += 1
+        res = []
+        for k, (kind, r, v) in enumerate(units):
+            if kind != "C": res.append(r); continue
+            if v is None:                                   # inherent 'a'
+                last = k == len(units) - 1 or all(u[0] == "N" for u in units[k + 1:])
+                nxt = units[k + 1] if k + 1 < len(units) else None
+                prev_has_vowel = k > 0
+                nxt_explicit = nxt is not None and nxt[0] == "C" and nxt[2]
+                v = "" if (last or (prev_has_vowel and nxt_explicit)) else "a"
+            res.append(r + v)
+        w_ = "".join(res)
+        if w_.endswith("ee") and len(w_) > 3: w_ = w_[:-2] + "i"          # bhee -> bhi, achchhee -> achchhi
+        out.append(_FIX.get(w_, w_))
+    s = "".join(out)
+    return s.replace("।", ".").replace("॥", ".")
+
+
 _models = {}
 def transcribe_audio(audio, model_name, lang, task, words_on=True):
     """audio: float32 mono 16 kHz numpy array."""
@@ -267,7 +319,7 @@ def main(argv=None):
     ap.add_argument("input"); ap.add_argument("--out", default="clips")
     ap.add_argument("--len", type=int, default=30); ap.add_argument("--max", type=int, default=5)
     ap.add_argument("--min-heat", type=float, default=0.55)
-    ap.add_argument("--model", default="small", help="small = fast, large-v3-turbo = most accurate (slow on old PCs)"); ap.add_argument("--lang", default="auto")
+    ap.add_argument("--model", default="auto", help="auto = small for English, large-v3-turbo for Urdu/Hindi/other (recommended); small; large-v3-turbo"); ap.add_argument("--lang", default="auto")
     ap.add_argument("--task", default="transcribe", choices=["transcribe", "translate"])
     ap.add_argument("--mode", default="blur", choices=["blur", "crop"])
     ap.add_argument("--no-captions", action="store_true")
@@ -382,11 +434,25 @@ def main(argv=None):
             print(f"[3/4] {tag}: {m['start']:.0f}s-{m['end']:.0f}s (score {m.get('score', m['heat']):.2f})", flush=True)
             ass_name, lang = None, None
             if not a.no_captions:
-                print(f"      captions ({a.model})...", flush=True)
                 cl = a.lang
-                if cl == "auto" and m.get("lang") is not None:
-                    cl = m["lang"] if m.get("lp", 0) >= 0.75 else (main_lang or "en")
-                words, lang = transcribe(seg, a.model, cl, a.task)
+                if cl == "roman":
+                    pass
+                elif cl == "auto":
+                    if m.get("lang") is not None and m.get("lp", 0) >= 0.75:
+                        cl = m["lang"]
+                    else:
+                        lg, pr = lang_of(audio_pcm(seg, sr=16000).astype(np.float32) / 32768.0)
+                        cl = lg if (lg and pr >= 0.6) else (main_lang or "en")
+                # English: the fast model is fine. Urdu/Hindi/others need the accurate model
+                # (tested: 'small' writes garbage for Urdu, 'large-v3-turbo' is accurate).
+                mdl = a.model if a.model != "auto" else ("small" if cl == "en" else "large-v3-turbo")
+                if cl == "roman" and a.model == "small": mdl = "large-v3-turbo"
+                if mdl == "small" and cl in ("ur", "hi", "pa", "bn", "ar", "fa"):
+                    print("      note: Fast captions are not accurate for this language. Use Accurate/Auto.", flush=True)
+                print(f"      captions: language {cl}, model {mdl}" + (" (first time downloads ~1.6 GB)" if mdl.startswith("large") and "large-v3-turbo" not in _models else "") + "...", flush=True)
+                words, lang = transcribe(seg, mdl, "hi" if cl == "roman" else cl, a.task)
+                if cl == "roman":
+                    for w_ in words: w_["w"] = roman(w_["w"])
                 if words:
                     ass_name = tag + ".ass"
                     build_ass(words, os.path.join(work, ass_name), *((1080, 1920) if a.hd else (720, 1280)))
