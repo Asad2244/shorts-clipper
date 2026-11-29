@@ -280,6 +280,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     a.out = os.path.abspath(a.out)
 
+    if not re.match(r"https?://", a.input) and not os.path.exists(a.input):
+        raise RuntimeError("That file was not found: " + a.input)
     os.makedirs(a.out, exist_ok=True)
     work = os.path.join(a.out, "_work"); os.makedirs(work, exist_ok=True)
     is_url = re.match(r"https?://", a.input) is not None

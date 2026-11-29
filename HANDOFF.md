@@ -18,3 +18,9 @@ Owner: Asad (Roman Urdu, not a coder, impatient: keep replies short, simple Roma
 - Gemini ranking untested; AI upscalers (Real-ESRGAN/Video2X) need GPU, skipped; HotClip is AGPL (do not use).
 - Kaggle free notebooks (about 30 GPU h/week, 12 h sessions, ~16 GB GPU) were being considered as a free backend: check Kaggle ToS before relying on it; sessions are not meant for always-on serving.
 - Unsigned exe -> SmartScreen warning; yt-dlp needs updates over time; AdSense code slots `#ad1/#ad2`.
+
+## Update 2026-11-29 (UI + robustness)
+- Desktop app UI is now a local web page in an Edge/Chrome app window (clipper_web.py, server on 127.0.0.1 with token). clipper_gui.py is only the entry (also --cli headless mode used by the UI as a subprocess so Cancel = kill process tree).
+- Friendly error messages (private/age-restricted/offline/etc.), Cancel button, progress steps, clip previews + download.
+- VC++ runtime DLLs are already bundled in _internal.
+- Still open: real-key Gemini test, yt-dlp updater, public app download link, clean-PC test, hosting test of the site.

@@ -1,0 +1,332 @@
+"""Shorts Clipper: modern local web UI (runs only on this PC, opens in an app-style window)."""
+import os, sys, json, time, threading, subprocess, secrets, re, webbrowser, shutil
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from urllib.parse import urlparse, parse_qs, unquote, quote
+
+HOME = os.path.expanduser("~")
+RUNLOG = os.path.join(HOME, "ShortsClipper-cli.log")
+KEYFILE = os.path.join(HOME, ".shorts_clipper_key")
+NOWIN = 0x08000000 if os.name == "nt" else 0
+TOKEN = secrets.token_urlsafe(16)
+STATE = {"proc": None, "out": os.path.join(HOME, "Videos", "ShortsClipper"), "cancelled": False,
+         "last_ping": time.time(), "pinged": False, "rc": None, "started": 0.0}
+
+FRIENDLY = [
+    ("private video", "This video is private. Use a public link or a file you own."),
+    ("sign in to confirm", "YouTube wants a sign-in for this video (age-restricted or blocked). Try another video, or download it and use the file option."),
+    ("confirm your age", "This video is age-restricted. Download it yourself and use the file option."),
+    ("video unavailable", "This video is unavailable or was removed."),
+    ("this live event", "This is a live stream that has not ended. Try again after it finishes."),
+    ("unsupported url", "That link is not supported. Use a YouTube or Twitch video link."),
+    ("getaddrinfo", "No internet connection. Check your internet and try again."),
+    ("urlopen error", "Internet problem. Check your connection and try again."),
+    ("http error 403", "The site refused the download. Try again later, or update the app."),
+    ("no space left", "Your disk is full. Free some space and try again."),
+    ("does not exist", "That video or file was not found. Check the link."),
+    ("unable to download webpage", "Could not open that page. Check the link and your internet."),
+    ("file was not found", "That file was not found."),
+]
+
+
+def friendly(text):
+    low = (text or "").lower()
+    for k, msg in FRIENDLY:
+        if k in low: return msg
+    errs = [l.strip() for l in (text or "").splitlines() if "ERROR" in l]
+    return "Something went wrong: " + ((errs[-1] if errs else "unknown error")[:220])
+
+
+def load_key():
+    try: return open(KEYFILE, encoding="utf-8").read().strip()
+    except OSError: return ""
+
+
+def powershell_pick(kind):
+    if kind == "file":
+        ps = ("Add-Type -AssemblyName System.Windows.Forms; $f=New-Object System.Windows.Forms.OpenFileDialog; "
+              "$f.Filter='Video|*.mp4;*.mov;*.mkv;*.webm;*.avi|All|*.*'; if($f.ShowDialog() -eq 'OK'){[Console]::Out.Write($f.FileName)}")
+    else:
+        ps = ("Add-Type -AssemblyName System.Windows.Forms; $f=New-Object System.Windows.Forms.FolderBrowserDialog; "
+              "if($f.ShowDialog() -eq 'OK'){[Console]::Out.Write($f.SelectedPath)}")
+    r = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps], capture_output=True, text=True, creationflags=NOWIN)
+    return r.stdout.strip()
+
+
+def running():
+    p = STATE["proc"]
+    return p is not None and p.poll() is None
+
+
+def start(cfg):
+    if running(): return {"error": "Already running"}
+    src = (cfg.get("src") or "").strip().strip('"')
+    if not src: return {"error": "Paste a link or choose a video file first."}
+    out = cfg.get("out") or STATE["out"]
+    STATE["out"] = out
+    args = [src, "--out", out, "--len", str(int(cfg.get("len", 30))), "--max", str(int(cfg.get("max", 5))),
+            "--lang", cfg.get("lang", "auto"), "--mode", "crop" if cfg.get("mode") == "crop" else "blur",
+            "--model", cfg.get("model", "small")]
+    if not cfg.get("enh", True): args += ["--no-enhance"]
+    if cfg.get("rank"): args += ["--rank"]
+    if cfg.get("hd"): args += ["--hd"]
+    key = (cfg.get("key") or "").strip()
+    if key:
+        args += ["--gemini-key", key]
+        try: open(KEYFILE, "w", encoding="utf-8").write(key)
+        except OSError: pass
+    cmd = [sys.executable, "--cli"] + args if getattr(sys, "frozen", False) else [sys.executable, os.path.abspath(sys.argv[0]), "--cli"] + args
+    try: os.remove(RUNLOG)
+    except OSError: pass
+    STATE.update(cancelled=False, rc=None, started=time.time())
+    STATE["proc"] = subprocess.Popen(cmd, creationflags=NOWIN)
+    return {"ok": True}
+
+
+def cancel():
+    if running():
+        STATE["cancelled"] = True
+        subprocess.run(["taskkill", "/PID", str(STATE["proc"].pid), "/T", "/F"], creationflags=NOWIN, capture_output=True)
+    return {"ok": True}
+
+
+def status():
+    try: txt = open(RUNLOG, encoding="utf-8", errors="replace").read()
+    except OSError: txt = ""
+    lines = [l for l in txt.replace("\r", "\n").splitlines() if l.strip() and not l.startswith("[download]")
+             and not l.startswith("[youtube]") and not l.startswith("[info]") and "Traceback" not in l and not l.startswith("  ")]
+    run = running()
+    st = {"running": run, "elapsed": int(time.time() - STATE["started"]) if STATE["started"] else 0, "stage": 0, "total": 0, "done": 0}
+    m = re.findall(r"\[(\d)/4\]", txt)
+    st["stage"] = int(m[-1]) if m else 0
+    dl = re.findall(r"Downloading (\d+) clips", txt)
+    st["total"] = int(dl[-1]) if dl else 0
+    st["done"] = len(re.findall(r"done -> ", txt))
+    st["lines"] = lines[-14:]
+    st["message"] = ""
+    st["finished"] = False
+    if STATE["proc"] is not None and not run:
+        rc = STATE["proc"].returncode
+        if STATE["cancelled"]: st["message"] = "Cancelled."
+        elif rc == 0: st["finished"] = True; st["message"] = "Done!"
+        else: st["message"] = friendly(txt)
+        st["clips"] = clips_list()
+    else:
+        st["clips"] = clips_list() if st["done"] else []
+    return st
+
+
+def clips_list():
+    d = STATE["out"]
+    res = []
+    try: logtxt = open(RUNLOG, encoding="utf-8", errors="replace").read()
+    except OSError: logtxt = ""
+    for n in range(1, 40):
+        f = os.path.join(d, f"clip{n:02d}.mp4")
+        if os.path.exists(f) and re.search(r"done -> .*clip%02d\.mp4" % n, logtxt): res.append({"name": f"clip{n:02d}.mp4", "mb": round(os.path.getsize(f) / 1048576, 1)})
+    try:
+        meta = json.load(open(os.path.join(d, "clips.json"), encoding="utf-8"))
+        for r, c in zip(res, meta): r["start"] = c.get("start"); r["end"] = c.get("end")
+    except Exception:
+        pass
+    return res
+
+
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+
+    def _ok(self, body, ctype="application/json", code=200, extra=None):
+        b = body if isinstance(body, bytes) else body.encode("utf-8")
+        self.send_response(code); self.send_header("Content-Type", ctype); self.send_header("Content-Length", str(len(b)))
+        self.send_header("Cache-Control", "no-store")
+        for k, v in (extra or {}).items(): self.send_header(k, v)
+        self.end_headers(); self.wfile.write(b)
+
+    def _guard(self):
+        host = self.headers.get("Host", "")
+        if not (host.startswith("127.0.0.1") or host.startswith("localhost")): self._ok("{}", code=403); return False
+        q = parse_qs(urlparse(self.path).query)
+        if q.get("t", [""])[0] != TOKEN and self.headers.get("X-Token") != TOKEN: self._ok("{}", code=403); return False
+        return True
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path == "/":
+            if parse_qs(u.query).get("t", [""])[0] != TOKEN: return self._ok("forbidden", "text/plain", 403)
+            html = PAGE.replace("__TOKEN__", TOKEN).replace("__PRESET__", json.dumps(PRESET)).replace(
+                "__KEY__", json.dumps(load_key())).replace("__OUT__", json.dumps(STATE["out"]))
+            return self._ok(html, "text/html; charset=utf-8")
+        if not self._guard(): return
+        if u.path == "/api/status": STATE["last_ping"] = time.time(); STATE["pinged"] = True; return self._ok(json.dumps(status()))
+        if u.path.startswith("/clips/"):
+            name = os.path.basename(unquote(u.path[7:]))
+            f = os.path.join(STATE["out"], name)
+            if not re.fullmatch(r"clip\d\d\.mp4", name) or not os.path.exists(f): return self._ok("{}", code=404)
+            size = os.path.getsize(f); rng = self.headers.get("Range"); start, end = 0, size - 1
+            m = re.match(r"bytes=(\d*)-(\d*)", rng or "")
+            if m:
+                if m.group(1): start = int(m.group(1))
+                if m.group(2): end = min(size - 1, int(m.group(2)))
+            self.send_response(206 if m else 200)
+            self.send_header("Content-Type", "video/mp4"); self.send_header("Accept-Ranges", "bytes")
+            self.send_header("Content-Length", str(end - start + 1))
+            if m: self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            if parse_qs(u.query).get("dl"): self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+            self.end_headers()
+            try:
+                with open(f, "rb") as fh:
+                    fh.seek(start); left = end - start + 1
+                    while left > 0:
+                        chunk = fh.read(min(1 << 20, left))
+                        if not chunk: break
+                        self.wfile.write(chunk); left -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError): pass
+            return
+        self._ok("{}", code=404)
+
+    def do_POST(self):
+        if not self._guard(): return
+        n = int(self.headers.get("Content-Length") or 0)
+        data = json.loads(self.rfile.read(n) or b"{}") if n else {}
+        p = urlparse(self.path).path
+        if p == "/api/start": return self._ok(json.dumps(start(data)))
+        if p == "/api/cancel": return self._ok(json.dumps(cancel()))
+        if p == "/api/pick": return self._ok(json.dumps({"path": powershell_pick(data.get("kind", "file"))}))
+        if p == "/api/open":
+            d = data.get("path") or STATE["out"]
+            os.makedirs(d, exist_ok=True); os.startfile(d); return self._ok("{}")
+        if p == "/api/quit": threading.Thread(target=lambda: (time.sleep(0.3), os._exit(0)), daemon=True).start(); return self._ok("{}")
+        self._ok("{}", code=404)
+
+
+PRESET = ""
+
+
+def open_window(url):
+    for exe in ("msedge", "chrome"):
+        path = shutil.which(exe) or {"msedge": r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                                      "chrome": r"C:\Program Files\Google\Chrome\Application\chrome.exe"}[exe]
+        if os.path.exists(path):
+            try:
+                subprocess.Popen([path, "--app=" + url, "--window-size=1000,820"]); return
+            except OSError: pass
+    webbrowser.open(url)
+
+
+def run(preset=""):
+    global PRESET
+    PRESET = preset
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    url = f"http://127.0.0.1:{srv.server_address[1]}/?t={TOKEN}"
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    open_window(url)
+    # close the program when the window is closed (the page pings every 2 s)
+    t0 = time.time()
+    while True:
+        time.sleep(2)
+        if not STATE["pinged"] and time.time() - t0 > 90: break
+        if STATE["pinged"] and time.time() - STATE["last_ping"] > 25 and not running(): break
+    srv.shutdown()
+
+
+PAGE = r'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shorts Clipper</title>
+<style>
+:root{--bg:#07080c;--panel:#10131a;--panel2:#161a23;--line:#232836;--text:#f2f4fa;--mute:#8e97aa;--p1:#7c5cff;--p2:#c04bff;--hot:#ff5d73;--ok:#34d399}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);
+background-image:radial-gradient(700px 380px at 50% -10%,#5b3df533,transparent 70%),radial-gradient(500px 300px at 100% 30%,#c04bff18,transparent 70%);min-height:100vh}
+.wrap{max-width:960px;margin:0 auto;padding:18px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.logo{font-weight:800;font-size:18px;display:flex;gap:9px;align-items:center}.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;font-style:normal}
+.pill{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:5px 11px;border-radius:99px}
+h1{font-size:34px;line-height:1.1;margin:18px 0 8px;text-align:center;letter-spacing:-1px}h1 span{background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);text-align:center;margin:0 0 20px}
+.cmd{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 20px 60px #0008}
+.row{display:flex;gap:8px}.row input[type=text]{flex:1;min-width:0;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:13px;padding:14px 15px;font:inherit;font-size:15px}
+.row input:focus{outline:2px solid #7c5cff77;border-color:transparent}
+button{font:600 14px "Segoe UI",system-ui;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;color:#fff;background:#232836}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}
+.go{background:linear-gradient(135deg,var(--p1),var(--p2));font-size:15px;padding:0 24px;min-height:48px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:flex;align-items:center;gap:6px;background:#0a0c12;border:1px solid var(--line);border-radius:11px;padding:3px 6px 3px 11px;font-size:12.5px;color:var(--mute)}
+.chip select{background:transparent;color:var(--text);border:0;font:600 13px system-ui;padding:7px 3px;outline:0;cursor:pointer}.chip select option{background:#10131a}
+.chip.tg{padding:8px 11px;color:var(--text);cursor:pointer}.chip input{accent-color:var(--p1)}
+.folder{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--mute);font-size:13px}.folder span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.small{padding:7px 12px;font-size:12.5px}
+details{margin-top:10px;color:var(--mute);font-size:13px}details summary{cursor:pointer}
+details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;width:100%;margin-top:6px}
+.steps{display:none;margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+.steps.on{display:block}
+.st{display:flex;gap:10px;align-items:center;padding:7px 0;color:var(--mute)}.st b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:12px;flex:none}
+.st.now{color:var(--text)}.st.now b{background:linear-gradient(135deg,var(--p1),var(--p2));border:0;animation:p 1.2s infinite}.st.done b{background:var(--ok);color:#052e1b;border:0}
+@keyframes p{50%{box-shadow:0 0 0 6px #7c5cff33}}
+.bar{height:7px;background:#1b2030;border-radius:99px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));transition:width .4s}
+.msg{margin-top:8px;font-size:13.5px;color:var(--mute)}.msg.err{color:#ff8e8e}.msg.ok{color:var(--ok)}
+.log{margin-top:10px;background:#090b10;border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 Consolas,monospace;color:#9aa3b8;max-height:130px;overflow:auto;white-space:pre-wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:18px}
+.clip{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.clip video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:contain}
+.clip .m{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}.clip .m div{display:flex;justify-content:space-between;color:var(--mute)}
+.clip a{background:var(--ok);color:#052e1b;text-decoration:none;font-weight:700;border-radius:10px;padding:9px;text-align:center}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.hd h2{margin:0;font-size:20px}
+</style></head><body><div class="wrap">
+<div class="top"><div class="logo"><i>✂</i>Shorts Clipper</div><div class="pill">Free · No watermark</div></div>
+<h1>Long video → <span>viral Shorts</span></h1><p class="sub">Paste a YouTube/Twitch link or choose a video. We find the best moments, add captions and make vertical clips.</p>
+<div class="cmd">
+ <div class="row"><input id="src" type="text" placeholder="Paste a YouTube or Twitch link…"><button id="file">📁 Choose file</button><button class="go" id="go">Get clips ✨</button></div>
+ <div class="chips">
+  <label class="chip">Captions<select id="model"><option value="small" selected>Fast</option><option value="large-v3-turbo">Accurate (slow)</option></select></label>
+  <label class="chip">Language<select id="lang"><option value="auto" selected>Auto</option><option value="ur">Urdu</option><option value="hi">Hindi</option><option value="en">English</option></select></label>
+  <label class="chip">Length<select id="len"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select>s</label>
+  <label class="chip">Clips<select id="max"><option>3</option><option>4</option><option selected>5</option></select></label>
+  <label class="chip">Quality<select id="hd"><option value="0" selected>Fast 720p</option><option value="1">HD 1080p</option></select></label>
+  <label class="chip">Style<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
+  <label class="chip tg"><input type="checkbox" id="enh" checked> ✨ Enhancer</label>
+ </div>
+ <div class="folder">📂 Save to: <span id="out"></span><button class="small" id="chg">Change</button></div>
+ <details><summary>Smarter picking (optional)</summary>
+  <label class="chip tg" style="margin-top:6px"><input type="checkbox" id="rank"> Check what is said (slower)</label>
+  <input id="key" type="password" placeholder="Free Gemini key from aistudio.google.com (optional)"></details>
+</div>
+<div class="steps" id="steps">
+ <div class="st" id="s1"><b>1</b><span>Getting the video audio</span></div>
+ <div class="st" id="s2"><b>2</b><span>Finding the best moments</span></div>
+ <div class="st" id="s3"><b>3</b><span id="s3t">Making clips with captions</span></div>
+ <div class="bar"><i id="bar"></i></div>
+ <div class="row" style="align-items:center"><div class="msg" id="msg" style="flex:1"></div><button id="cancel">Cancel</button></div>
+ <div class="log" id="log"></div>
+</div>
+<div id="res" style="display:none"><div class="hd"><h2 id="rt">Your clips</h2><button id="open">📂 Open folder</button></div><div class="grid" id="grid"></div></div>
+</div>
+<script>
+const T="__TOKEN__", $=s=>document.querySelector(s); $("#src").value=__PRESET__; $("#key").value=__KEY__; let OUT=__OUT__; $("#out").textContent=OUT;
+const api=(p,b)=>fetch(p+"?t="+T,b?{method:"POST",headers:{"X-Token":T,"Content-Type":"application/json"},body:JSON.stringify(b)}:{headers:{"X-Token":T}}).then(r=>r.json());
+$("#file").onclick=async()=>{const r=await api("/api/pick",{kind:"file"}); if(r.path) $("#src").value=r.path};
+$("#chg").onclick=async()=>{const r=await api("/api/pick",{kind:"folder"}); if(r.path){OUT=r.path;$("#out").textContent=OUT}};
+$("#open").onclick=()=>api("/api/open",{path:OUT});
+$("#cancel").onclick=()=>api("/api/cancel",{});
+let shown=0, started=false;
+$("#go").onclick=async()=>{
+  const r=await api("/api/start",{src:$("#src").value,out:OUT,len:+$("#len").value,max:+$("#max").value,lang:$("#lang").value,model:$("#model").value,mode:$("#mode").value,hd:$("#hd").value==="1",enh:$("#enh").checked,rank:$("#rank").checked,key:$("#key").value});
+  if(r.error){alert(r.error);return}
+  started=true;shown=0;$("#grid").innerHTML="";$("#res").style.display="none";$("#steps").classList.add("on");$("#go").disabled=true;$("#cancel").disabled=false;$("#msg").className="msg";$("#msg").textContent="Starting…";
+};
+function paint(s){
+  const st=s.stage, n=s.total, d=s.done;
+  [1,2,3].forEach(i=>{const e=$("#s"+i); e.className="st"+((st>i||s.finished)?" done":(st===i||(i===3&&st>=3))?" now":"")});
+  if(st===0&&s.running){$("#s1").className="st now"}
+  $("#s3t").textContent=n?`Making clips with captions (${d}/${n})`:"Making clips with captions";
+  let p=st<=1?0.05:st===2?0.2:(0.35+0.65*(n?d/n:0)); if(s.finished)p=1; $("#bar").style.width=Math.round(p*100)+"%";
+  const m=Math.floor(s.elapsed/60)+":"+String(s.elapsed%60).padStart(2,"0");
+  if(s.running) $("#msg").textContent="Working… "+m+" elapsed. You can keep using your PC."; else if(s.message){ $("#msg").textContent=s.message; $("#msg").className="msg "+(s.finished?"ok":"err")}
+  $("#log").textContent=s.lines.join("\n"); $("#log").scrollTop=1e9;
+  $("#go").disabled=s.running; $("#cancel").disabled=!s.running;
+  if(s.clips&&s.clips.length>shown){
+    $("#res").style.display="block"; const g=$("#grid");
+    for(let i=shown;i<s.clips.length;i++){const c=s.clips[i];const div=document.createElement("div");div.className="clip";
+      div.innerHTML=`<video controls playsinline preload="metadata" src="/clips/${c.name}?t=${T}"></video><div class="m"><div><b>${c.name.replace(".mp4","").replace("clip","Clip ")}</b><span>${c.mb} MB</span></div><a href="/clips/${c.name}?t=${T}&dl=1" download>⬇ Download</a></div>`;g.appendChild(div)}
+    shown=s.clips.length; $("#rt").textContent=shown+" clip"+(shown>1?"s":"")+" ready";
+  }
+}
+setInterval(async()=>{try{const s=await api("/api/status"); if(started||s.running){started=true;$("#steps").classList.add("on");paint(s)}}catch(e){}},1500);
+window.addEventListener("pagehide",()=>{});
+</script></body></html>'''
