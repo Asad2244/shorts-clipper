@@ -1,5 +1,6 @@
 """Shorts Clipper: modern local web UI (runs only on this PC, opens in an app-style window)."""
 import os, sys, json, time, threading, subprocess, secrets, re, webbrowser, shutil
+import youtube_upload as yt
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote, quote
 
@@ -50,6 +51,41 @@ def powershell_pick(kind):
               "if($f.ShowDialog() -eq 'OK'){[Console]::Out.Write($f.SelectedPath)}")
     r = subprocess.run(["powershell", "-NoProfile", "-STA", "-Command", ps], capture_output=True, text=True, creationflags=NOWIN)
     return r.stdout.strip()
+
+
+YTJOB = {"running": False, "progress": 0.0, "msg": "", "url": "", "name": ""}
+
+
+def yt_status():
+    st = yt.status(); st["job"] = dict(YTJOB); return st
+
+
+def yt_connect_bg():
+    def go():
+        YTJOB.update(running=True, msg="Waiting for Google sign-in in your browser…", url="", name="")
+        try: yt.connect(); YTJOB["msg"] = "Connected."
+        except Exception as e: YTJOB["msg"] = "Could not connect: " + str(e)[:200]
+        YTJOB["running"] = False
+    if not YTJOB["running"]: threading.Thread(target=go, daemon=True).start()
+
+
+def yt_upload_bg(name, privacy):
+    if YTJOB["running"]: return {"error": "Another upload is running."}
+    if not re.fullmatch(r"clip\d\d\.mp4", name or ""): return {"error": "Bad clip name."}
+    f = os.path.join(STATE["out"], name)
+    if not os.path.exists(f): return {"error": "Clip not found."}
+    try: seo = json.load(open(os.path.join(STATE["out"], name.replace(".mp4", ".seo.json")), encoding="utf-8"))
+    except Exception: seo = {"title": name, "description": "", "hashtags": "#shorts"}
+    def go():
+        YTJOB.update(running=True, progress=0.0, msg="Uploading " + name + "…", url="", name=name)
+        try:
+            r = yt.upload(f, seo.get("title"), seo.get("description"), seo.get("hashtags"), privacy, progress=lambda p: YTJOB.update(progress=p))
+            YTJOB.update(msg="Uploaded (" + r["privacy"] + "). Open it in YouTube Studio to check.", url=r["url"], progress=1.0)
+        except Exception as e:
+            YTJOB["msg"] = "Upload failed: " + str(e)[:250]
+        YTJOB["running"] = False
+    threading.Thread(target=go, daemon=True).start()
+    return {"ok": True}
 
 
 def running():
@@ -159,6 +195,7 @@ class H(BaseHTTPRequestHandler):
                 "__KEY__", json.dumps(load_key())).replace("__OUT__", json.dumps(STATE["out"]))
             return self._ok(html, "text/html; charset=utf-8")
         if not self._guard(): return
+        if u.path == "/api/yt/status": return self._ok(json.dumps(yt_status()))
         if u.path == "/api/status": STATE["last_ping"] = time.time(); STATE["pinged"] = True; return self._ok(json.dumps(status()))
         if u.path.startswith("/clips/"):
             name = os.path.basename(unquote(u.path[7:]))
@@ -197,6 +234,15 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/open":
             d = data.get("path") or STATE["out"]
             os.makedirs(d, exist_ok=True); os.startfile(d); return self._ok("{}")
+        if p == "/api/yt/client":
+            path = powershell_pick("file")
+            if path:
+                try: yt.set_client(path)
+                except Exception as e: return self._ok(json.dumps({"error": str(e)[:200]}))
+            return self._ok(json.dumps(yt_status()))
+        if p == "/api/yt/connect": yt_connect_bg(); return self._ok("{}")
+        if p == "/api/yt/disconnect": yt.disconnect(); return self._ok(json.dumps(yt_status()))
+        if p == "/api/yt/upload": return self._ok(json.dumps(yt_upload_bg(data.get("name"), data.get("privacy", "private"))))
         if p == "/api/url":
             u = data.get("url", "")
             if u in ("https://studio.youtube.com", "https://www.tiktok.com/upload", "https://www.instagram.com/", "https://www.facebook.com/reels/create"):
@@ -275,7 +321,7 @@ details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);
 .clip video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:contain}
 .clip .m{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}.clip .m div{display:flex;justify-content:space-between;color:var(--mute)}
 .clip a{background:var(--ok);color:#052e1b;text-decoration:none;font-weight:700;border-radius:10px;padding:9px;text-align:center}
-.seo{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.seo small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.seo .t{font-weight:700;font-size:13px;line-height:1.3}.seo .tg{color:#9fb0ff;font-size:12px;word-break:break-word}.cp{background:#232836;color:var(--text);padding:6px 9px;font-size:12px;border-radius:9px}.cps{display:flex;gap:6px;flex-wrap:wrap}.up{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.up button{font-size:13px;padding:9px 13px}
+.seo{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.seo small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.seo .t{font-weight:700;font-size:13px;line-height:1.3}.seo .tg{color:#9fb0ff;font-size:12px;word-break:break-word}.ytb{background:#c4302b;color:#fff;padding:6px 9px;font-size:12px;border-radius:9px}.ytb:disabled{opacity:.4}.cp{background:#232836;color:var(--text);padding:6px 9px;font-size:12px;border-radius:9px}.cps{display:flex;gap:6px;flex-wrap:wrap}.up{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.up button{font-size:13px;padding:9px 13px}
 .hd{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.hd h2{margin:0;font-size:20px}
 </style></head><body><div class="wrap">
 <div class="top"><div class="logo"><i>✂</i>Shorts Clipper</div><div class="pill">Free · No watermark</div></div>
@@ -292,6 +338,11 @@ details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);
   <label class="chip tg"><input type="checkbox" id="enh" checked> ✨ Enhancer</label>
  </div>
  <div class="folder">📂 Save to: <span id="out"></span><button class="small" id="chg">Change</button></div>
+ <details><summary>YouTube publishing (optional)</summary>
+  <div class="folder" style="flex-wrap:wrap"><span id="ytst" style="flex:1 1 100%;white-space:normal">Not connected.</span>
+   <button class="small" id="ytcl">1. Choose Google client file</button><button class="small" id="ytcon">2. Connect YouTube</button><button class="small" id="ytdis">Disconnect</button>
+   <label class="chip">Upload as<select id="ytpriv"><option value="private" selected>Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></label></div>
+  <div style="margin-top:6px">You sign in on Google's own page, and a clip is uploaded only when you press its button. Google may keep uploads private until this app passes its review.</div></details>
  <details><summary>Smarter picking (optional)</summary>
   <label class="chip tg" style="margin-top:6px"><input type="checkbox" id="rank"> Check what is said (slower)</label>
   <input id="key" type="password" placeholder="Free Gemini key from aistudio.google.com (optional)"></details>
@@ -321,9 +372,20 @@ $("#go").onclick=async()=>{
 };
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function seoHtml(c){ if(!c.seo) return ""; const q=v=>esc(v).replace(/\n/g,"&#10;");
-  return `<div class="seo"><small>Title</small><div class="t">${esc(c.seo.title)}</div><small>Hashtags</small><div class="tg">${esc(c.seo.hashtags)}</div><div class="cps"><button class="cp" data-v="${q(c.seo.title)}">Copy title</button><button class="cp" data-v="${q(c.seo.description)}">Copy description</button><button class="cp" data-v="${q(c.seo.hashtags)}">Copy tags</button></div></div>`}
+  return `<div class="seo"><small>Title</small><div class="t">${esc(c.seo.title)}</div><small>Hashtags</small><div class="tg">${esc(c.seo.hashtags)}</div><div class="cps"><button class="cp" data-v="${q(c.seo.title)}">Copy title</button><button class="cp" data-v="${q(c.seo.description)}">Copy description</button><button class="cp" data-v="${q(c.seo.hashtags)}">Copy tags</button><button class="ytb" data-n="${c.name}" disabled>▶ Upload to YouTube</button></div></div>`}
 document.addEventListener("click",e=>{const u=e.target.dataset&&e.target.dataset.u; if(u) api("/api/url",{url:u})});
 $("#csv").onclick=()=>api("/api/open",{path:OUT});
+let YT={};
+$("#ytcl").onclick=async()=>{const r=await api("/api/yt/client",{}); if(r.error)alert(r.error)};
+$("#ytcon").onclick=()=>api("/api/yt/connect",{});
+$("#ytdis").onclick=()=>api("/api/yt/disconnect",{});
+document.addEventListener("click",async e=>{const n=e.target.dataset&&e.target.dataset.n; if(!n||!e.target.classList.contains("ytb"))return;
+  if(!confirm("Upload "+n.replace(".mp4","")+" to your YouTube channel as "+$("#ytpriv").value+"?"))return;
+  const r=await api("/api/yt/upload",{name:n,privacy:$("#ytpriv").value}); if(r.error)alert(r.error)});
+setInterval(async()=>{try{YT=await api("/api/yt/status"); const j=YT.job||{};
+  $("#ytst").textContent=(YT.connected?"✅ Connected to YouTube. ":(YT.client?"Client file loaded. Press Connect. ":"Not connected. "))+(j.msg||"")+(j.running&&j.progress?" "+Math.round(j.progress*100)+"%":"");
+  document.querySelectorAll(".ytb").forEach(b=>b.disabled=!YT.connected||j.running);
+}catch(e){}},2000);
 function paint(s){
   const st=s.stage, n=s.total, d=s.done;
   [1,2,3].forEach(i=>{const e=$("#s"+i); e.className="st"+((st>i||s.finished)?" done":(st===i||(i===3&&st>=3))?" now":"")});
