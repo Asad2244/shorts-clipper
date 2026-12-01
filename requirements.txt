@@ -1,0 +1,9 @@
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+yt-dlp
+numpy
+onnxruntime
+tokenizers
+av
+huggingface_hub
+pyinstaller

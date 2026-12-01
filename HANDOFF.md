@@ -42,3 +42,5 @@ Owner: Asad (Roman Urdu, not a coder, impatient: keep replies short, simple Roma
 - Next: (1) clean-PC test of the release zip on the Lahore PC, (2) wire YouTube Connect/Upload buttons into clipper_web.py, (3) site privacy.html + deploy site to Hostinger subdomain, (4) yt-dlp update path, (5) public download link.
 
 - 2026-12-01: YouTube Connect/Upload buttons wired into clipper_web.py (tested only against a local mock of Google through the real UI). clipper-site/privacy.html added and linked in the footer (add a contact email in it before submitting to Google).
+
+- 2026-12-01: added tools/setup_dev.ps1, tools/build_windows.ps1 (build script validated on the home laptop: produced a 279 MB zip), requirements.txt, CLAUDE.md for new-PC sessions.
