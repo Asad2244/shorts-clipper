@@ -34,3 +34,9 @@ Owner: Asad (Roman Urdu, not a coder, impatient: keep replies short, simple Roma
 ## Update 2026-11-29 (SEO)
 - Each clip now gets clipNN.txt + clipNN.seo.json + titles.csv (title, description, hashtags), offline heuristics from the clip transcript + video title (+ Gemini if a key is set: untested). UI shows copy buttons and an upload helper (opens YouTube Studio / TikTok / Instagram pages).
 - Heuristic titles are okay-ish, not great; Gemini path untested.
+
+## Update 2026-12-01 (moved to Lahore PC)
+- Full chat export: chat-export/chat-2026-12-01.zip (transcript .jsonl inside). To continue on another PC: install Claude Code, sign in, clone this repo, tell Claude: "read HANDOFF.md and the chat export, continue from there".
+- clipper-app/youtube_upload.py: optional YouTube upload via official Data API (OAuth loopback+PKCE, stdlib only). Tested only against a local MOCK of Google (token + resumable upload flow OK). NOT tested against real Google; not yet wired into the web UI (clipper_web.py) and no privacy-policy page on the site yet.
+- Needed from Asad for real test: a Google Cloud project (free) with YouTube Data API v3 + OAuth client type 'Desktop app'; he picks the downloaded client_secret*.json in the app (never send it in chat). Unverified projects upload as private; audit needed for public + quota (10,000 units/day, upload = 1600).
+- Next: (1) clean-PC test of the release zip on the Lahore PC, (2) wire YouTube Connect/Upload buttons into clipper_web.py, (3) site privacy.html + deploy site to Hostinger subdomain, (4) yt-dlp update path, (5) public download link.
