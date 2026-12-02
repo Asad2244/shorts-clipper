@@ -606,6 +606,9 @@ def main(argv=None):
                     else:
                         lg, pr = lang_of(audio_pcm(seg, sr=16000).astype(np.float32) / 32768.0)
                         cl = lg if (lg and pr >= 0.6) else (main_lang or "en")
+                    # Whisper calls spoken Urdu "Hindi" too. Roman letters are readable by both audiences,
+                    # so in Auto mode we write Roman; pick "Hindi" or "Urdu" yourself for that script.
+                    if cl == "hi": cl = "roman"
                 # English: the fast model is fine. Urdu/Hindi/others need the accurate model
                 # (tested: 'small' writes garbage for Urdu, 'large-v3-turbo' is accurate).
                 mdl = a.model if a.model != "auto" else ("small" if cl == "en" else "large-v3-turbo")
