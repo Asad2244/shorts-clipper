@@ -239,7 +239,7 @@ def _topic_tags(title):
     return out[:3]
 
 
-def make_seo(words, lang, title, url, dur):
+def make_seo(words, lang, title, url, dur, idx=0):
     """Free, offline title/description/hashtags from the clip's own words. Gemini (optional) can replace it."""
     sents = _sentences(words or [])
     best, bs = "", -1
@@ -250,12 +250,17 @@ def make_seo(words, lang, title, url, dur):
     hook = (best or (sents[0] if sents else "")).strip(" .,-")
     if len(hook) > 60: hook = hook[:60].rsplit(" ", 1)[0]
     topic = re.sub(r"\s+", " ", re.sub(r"[|\-–—].*$", "", title or "")).strip()
-    topic = " ".join(w for w in topic.split() if w.lower() not in _GENERIC_TITLE)[:40]
-    ttl = (hook + " 🔥") if hook else ((topic + " best moment 🔥") if topic else "Best moment 🔥")
+    topic = " ".join(w for w in topic.split() if w.lower() not in _GENERIC_TITLE)
+    if len(topic) > 40: topic = topic[:40].rsplit(" ", 1)[0]
+    # Roman/Urdu/Hindi transcripts are the least reliable text we produce, so when the video has a real title we
+    # build the clip title from it (plus the clip number) instead of from the guessed words.
+    weak = lang in ("roman", "hi", "ur") and bool(topic)
+    if weak: hook = ""
+    ttl = (hook + " 🔥") if hook else ((topic + (f" | Best Moment {idx} 🔥" if idx else " best moment 🔥")) if topic else "Best moment 🔥")
     if topic and hook and len(ttl) + len(topic) < 62: ttl = f"{hook} | {topic} 🔥"
     # keywords
     cnt = {}
-    for w in words or []:
+    for w in ([] if weak else (words or [])):
         for x in re.findall(r"[A-Za-z\u0900-\u097F\u0600-\u06FF]{4,}", w["w"]):
             if x.lower() not in _STOP: cnt[x.lower()] = cnt.get(x.lower(), 0) + 1
     kws = ["#" + k for k, _ in sorted(cnt.items(), key=lambda z: -z[1])[:5]]
@@ -622,7 +627,7 @@ def main(argv=None):
                 if words:
                     ass_name = tag + ".ass"
                     build_ass(words, os.path.join(work, ass_name), *((1080, 1920) if a.hd else (720, 1280)))
-            seo = make_seo(words if not a.no_captions else [], cl if not a.no_captions else "", vinfo.get("title"), a.input if is_url else "", m["end"] - m["start"])
+            seo = make_seo(words if not a.no_captions else [], cl if not a.no_captions else "", vinfo.get("title"), a.input if is_url else "", m["end"] - m["start"], n)
             seos[n] = {"seo": seo, "text": " ".join(x["w"].strip() for x in (words if not a.no_captions else []))}
             with open(os.path.join(a.out, tag + ".seo.json"), "w", encoding="utf-8") as fh: json.dump(seo, fh, ensure_ascii=False)
             vw, vh = video_size(seg)
