@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free YouTube Thumbnail Downloader – HD Thumbnail from Any Video or Shorts Link</title>
+<meta name="description" content="Paste a YouTube or Shorts link and get its thumbnail in up to 1280x720. Free, no signup, works on phone and PC. For your own videos or with permission.">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://clipper.goodmoneysource.com/tools/thumbnail-downloader.html">
+<meta property="og:title" content="Free YouTube Thumbnail Downloader – HD Thumbnail from Any Video or Shorts Link"><meta property="og:description" content="Paste a YouTube or Shorts link and get its thumbnail in up to 1280x720. Free, no signup, works on phone and PC. For your own videos or with permission."><meta property="og:type" content="website"><meta property="og:url" content="https://clipper.goodmoneysource.com/tools/thumbnail-downloader.html">
+<link rel="stylesheet" href="tools.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "YouTube Thumbnail Downloader", "url": "https://clipper.goodmoneysource.com/tools/thumbnail-downloader.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Paste a YouTube or Shorts link and get its thumbnail in up to 1280x720. Free, no signup, works on phone and PC. For your own videos or with permission."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I download the video itself here?", "acceptedAnswer": {"@type": "Answer", "text": "No. This site does not download YouTube videos. To make Shorts from a long video, use the free Shorts Clipper: it takes only the best moments for you."}}, {"@type": "Question", "name": "Which sizes are available?", "acceptedAnswer": {"@type": "Answer", "text": "Up to 1280x720 when the video has a high-resolution thumbnail. Older or small videos may only have a smaller size."}}, {"@type": "Question", "name": "Is it free to reuse thumbnails?", "acceptedAnswer": {"@type": "Answer", "text": "Thumbnails belong to the video's creator. Use your own, or get permission."}}]}]}</script>
+</head><body><div class="wrap">
+<nav><a class="logo" href="../"><i>✂</i>Shorts Clipper</a><div class="navlinks"><a href="../">Clipper</a><a href="./">Free tools</a><a href="../privacy.html">Privacy</a></div></nav>
+<h1>YouTube <span>Thumbnail Downloader</span></h1><p class="lead">Paste a video link, see its thumbnail, and save it in the size you need.</p>
+<div class="card">
+<label for="u">YouTube video or Shorts link</label><input type="text" id="u" placeholder="https://www.youtube.com/watch?v=... or youtu.be/... or /shorts/..." autocomplete="off">
+<button class="btn" id="go">Get thumbnail</button>
+<div id="out" hidden><div class="out"><small id="info"></small><img id="img" alt="Video thumbnail" style="width:100%;border-radius:12px;display:block;background:#000"></div>
+<div class="tags" id="sizes"></div>
+<div class="count">Tip: on a phone, press and hold the image and choose Save image.</div></div>
+<div class="note">Thumbnails belong to their creators. Use them only for your own videos, or where you have permission (for example a reaction or review that credits the source). This tool just shows the public image YouTube already serves.</div></div>
+<div class="ad" id="ad1"><!-- AdSense slot 1: paste your ad unit here after approval --></div>
+<div class="cta"><b>Have a long video?</b> Turn it into ready-to-post vertical clips for free. <a href="../">Open Shorts Clipper →</a></div>
+<h2>FAQ</h2><details><summary>Can I download the video itself here?</summary><p>No. This site does not download YouTube videos. To make Shorts from a long video, use the free Shorts Clipper: it takes only the best moments for you.</p></details><details><summary>Which sizes are available?</summary><p>Up to 1280x720 when the video has a high-resolution thumbnail. Older or small videos may only have a smaller size.</p></details><details><summary>Is it free to reuse thumbnails?</summary><p>Thumbnails belong to the video's creator. Use your own, or get permission.</p></details>
+<div class="ad" id="ad2"><!-- AdSense slot 2 --></div>
+<footer><a href="../privacy.html">Privacy Policy</a> · <a href="./">More free tools</a> · Everything runs in your browser; nothing you type is sent anywhere.</footer>
+</div><script src="tools.js"></script><script>function vid(s){s=(s||'').trim();var m=s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([A-Za-z0-9_-]{11})/)||s.match(/^([A-Za-z0-9_-]{11})$/);return m?m[1]:null}
+var SIZES=[['maxresdefault','Max (1280x720)'],['sddefault','HD (640x480)'],['hqdefault','High (480x360)'],['mqdefault','Medium (320x180)']];
+var cur='';
+function show(q){var img=document.getElementById('img');cur=q;img.onload=function(){if(q==='maxresdefault'&&img.naturalWidth<=120){show('sddefault');return}
+document.getElementById('info').textContent=img.naturalWidth+' x '+img.naturalHeight+' px'};img.onerror=function(){if(q!=='hqdefault')show('hqdefault')};img.src='https://i.ytimg.com/vi/'+window._id+'/'+q+'.jpg'}
+function run(){var id=vid(document.getElementById('u').value);if(!id){ST.toast('Paste a valid YouTube link');return}window._id=id;document.getElementById('out').hidden=false;
+var box=document.getElementById('sizes');box.innerHTML='';SIZES.forEach(function(x){var b=document.createElement('button');b.className='ghost';b.textContent=x[1];b.onclick=function(){show(x[0])};box.appendChild(b)});
+var d=document.createElement('a');d.className='ghost';d.style.textDecoration='none';d.textContent='Open full image';d.target='_blank';d.rel='noopener';d.onclick=function(){d.href=document.getElementById('img').src};box.appendChild(d);show('maxresdefault')}
+document.getElementById('go').onclick=run;document.getElementById('u').addEventListener('keydown',function(e){if(e.key==='Enter')run()});</script></body></html>
