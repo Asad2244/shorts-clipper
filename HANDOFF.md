@@ -44,3 +44,12 @@ Owner: Asad (Roman Urdu, not a coder, impatient: keep replies short, simple Roma
 - 2026-12-01: YouTube Connect/Upload buttons wired into clipper_web.py (tested only against a local mock of Google through the real UI). clipper-site/privacy.html added and linked in the footer (add a contact email in it before submitting to Google).
 
 - 2026-12-01: added tools/setup_dev.ps1, tools/build_windows.ps1 (build script validated on the home laptop: produced a 279 MB zip), requirements.txt, CLAUDE.md for new-PC sessions.
+
+## Update 2026-12-02 (smarter moments + automation)
+- clipper.py: link input now mixes loudness with YouTube's "Most replayed" graph (merge_heat) so quiet-but-funny moments can win; clip start/end snap to the nearest pause (snap_bounds). Flags: --no-heat, --no-snap. Tested: unit test on synthetic audio + fake graph; live run on a CC video (Big Buck Bunny): clips matched the replay peaks. NOT tested: a video with real talking/funny content, other channels (small channels often have no replay graph).
+- clipper_batch.py (new): `python clipper_batch.py links.txt --out batch [--per-day 3 --times 12:00,16:00,20:00]` -> clips for many links, done.json (failed links retried), queue_report.csv with suggested publish times. Does NOT upload. Tested with local files only (one good, one missing path).
+- SEO: `#gaming` only added when the title looks like a game (was hard-coded). Titles are still generic when the clip has no speech.
+- Site live at https://clipper.goodmoneysource.com (Hostinger, static, .wasm MIME OK, tested with an 8 s clip). APP_URL still empty (repo is private).
+- New exe zip built (v1.1, 285 MB) but NOT run: the build PC blocks unsigned exes (Windows Application Control). Clean-PC test on Lahore PC still pending.
+- Hardware seen: build PC = i5-13400F, RTX 3080 10 GB, 32 GB RAM (user said another PC has RTX 3090). Local text-to-video (ComfyUI + LTX-Video / Wan 1.3B) was proposed, not installed. User cannot keep the 3090 PC on all the time.
+- Ideas not built yet: VidIQ-like free tools on the site (title score, hashtag/keyword ideas via autocomplete, outlier finder via yt-dlp search), laughter detection, local LLM titles (Ollama), GPU whisper/upscale.

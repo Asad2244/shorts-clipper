@@ -39,10 +39,11 @@ def audio_pcm(path, start=None, dur=None, sr=SR):
 
 
 # ---------------- moment detection ----------------
-def detect(pcm, L, max_clips, min_heat, total):
+def loud_scores(pcm):
+    """Per half-second 'how much louder than its surroundings' score (None if audio is too short)."""
     win = SR // 2
     n = len(pcm) // win
-    if n < 4: return []
+    if n < 4: return None
     x = pcm[: n * win].astype(np.float32).reshape(n, win)
     rms = np.sqrt((x * x).mean(axis=1))
     k = np.ones(4) / 4
@@ -55,6 +56,66 @@ def detect(pcm, L, max_clips, min_heat, total):
         base = np.median(seg)
         if sm[i] >= gate:
             score[i] = sm[i] / (base + 40)
+    return score
+
+
+def merge_heat(moments, heat, pcm, L, n, total):
+    """Mix loudness with YouTube's 'Most replayed' graph (what real viewers rewatched).
+    Funny / quiet-but-great moments that are not loud still win if viewers replayed them."""
+    score = loud_scores(pcm)
+    if score is None or not heat: return moments
+    best = float(score.max()) or 1.0
+    hv = [float(h["value"]) for h in heat]
+    hbest = max(hv) or 1.0
+    cands = [dict(m) for m in moments]
+    for m in cands: m["peak"] = m["start"] + 0.6 * L
+    for i in sorted(range(len(heat)), key=lambda k: -hv[k])[:n]:       # extra candidates: top replayed spots
+        a0 = int(heat[i]["start_time"] / 0.5)
+        a1 = min(len(score), max(a0 + 1, int(heat[i]["end_time"] / 0.5)))
+        if a0 >= a1: continue
+        peak = (a0 + int(np.argmax(score[a0:a1]))) * 0.5                  # loudest spot inside that replayed stretch
+        end = min(total, max(0.0, peak - L * 0.6) + L)
+        cands.append({"start": max(0.0, end - L), "end": float(end), "peak": float(peak), "heat": 0.0})
+    for m in cands:
+        j = min(len(score) - 1, max(0, int(m["peak"] / 0.5)))
+        m["loud"] = min(1.0, float(score[j]) / best)
+        m["hm"] = heat_at(heat, m["peak"]) / hbest
+        m["heat"] = 0.45 * m["loud"] + 0.55 * m["hm"]
+    cands.sort(key=lambda m: -m["heat"])
+    out = []
+    for m in cands:
+        if all(abs(m["peak"] - o["peak"]) >= L * 0.8 for o in out): out.append(m)
+        if len(out) >= n: break
+    top = max(m["heat"] for m in out) or 1.0
+    for m in out: m["heat"] = m["heat"] / top
+    out.sort(key=lambda m: m["start"])
+    return out
+
+
+def snap_bounds(pcm, m, L, total):
+    """Move the clip start/end to the nearest pause so it does not begin or stop in the middle of a sentence."""
+    fr = SR // 10
+    n = len(pcm) // fr
+    if n < 20: return
+    x = pcm[: n * fr].astype(np.float32).reshape(n, fr)
+    rms = np.convolve(np.sqrt((x * x).mean(axis=1)), np.ones(3) / 3, mode="same")
+
+    def quiet(lo_s, hi_s, ref):
+        lo, hi = max(0, int(lo_s * 10)), min(n - 1, int(hi_s * 10))
+        if hi <= lo: return ref
+        seg = rms[lo:hi + 1]
+        ok = np.where(seg <= seg.min() * 1.15 + 1)[0]                    # quietest frames, nearest one to the old cut wins
+        return (lo + int(ok[np.argmin(np.abs((lo + ok) / 10.0 - ref))])) / 10.0
+
+    s = quiet(m["start"] - 2.5, m["start"] + 1.0, m["start"])
+    e = quiet(m["end"] - 1.0, m["end"] + 2.5, m["end"])
+    if L * 0.6 <= e - s <= L + 5 and s < m.get("peak", s + 1) < e:
+        m["start"], m["end"] = float(max(0.0, s)), float(min(total, e))
+
+
+def detect(pcm, L, max_clips, min_heat, total):
+    score = loud_scores(pcm)
+    if score is None: return []
     order = [i for i in np.argsort(-score) if score[i] > 0]
     if not order: return []
     best = score[order[0]]
@@ -198,7 +259,8 @@ def make_seo(words, lang, title, url, dur):
     kws = ["#" + k for k, _ in sorted(cnt.items(), key=lambda z: -z[1])[:5]]
     lang_tag = {"hi": "#hindi", "ur": "#urdu", "roman": "#hinglish", "en": "#english"}.get(lang, "")
     tags = []
-    for h in ["#shorts"] + _topic_tags(title) + kws + ([lang_tag] if lang_tag else []) + ["#viral", "#gaming"]:
+    is_game = bool(re.search(r"\b(gta|game|games|gaming|gameplay|walkthrough|pubg|minecraft|fortnite|valorant|roblox|ps[45]|xbox|stream|streamer|cod|fifa|cyberpunk|zelda)\b", (title or "").lower()))
+    for h in ["#shorts"] + _topic_tags(title) + kws + ([lang_tag] if lang_tag else []) + (["#viral", "#gaming"] if is_game else ["#viral"]):
         if h and h not in tags: tags.append(h)
     tags = tags[:10]
     desc = (hook + ". " if hook else "") + (f"Best moment from {topic}. " if topic else "") + ("Full video: " + url + " " if url and url.startswith("http") else "") + "\n" + " ".join(tags)
@@ -414,6 +476,8 @@ def main(argv=None):
     ap.add_argument("--hd", action="store_true", help="1080x1920 output (slower). Default is fast 720x1280")
     ap.add_argument("--rank", action="store_true", help="smarter picking: check what is said in extra candidates (slower)")
     ap.add_argument("--no-rank", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--no-heat", action="store_true", help="do not use YouTube's 'most replayed' graph")
+    ap.add_argument("--no-snap", action="store_true", help="do not move clip start/end to the nearest pause")
     ap.add_argument("--gemini-key", default=os.environ.get("GEMINI_API_KEY", ""), help="optional free Gemini key for smarter moment ranking")
     ap.add_argument("--start", type=float, default=None); ap.add_argument("--end", type=float, default=None)
     a = ap.parse_args(argv)
@@ -445,7 +509,16 @@ def main(argv=None):
     pcm = ((pcm16[:n2:2].astype(np.int32) + pcm16[1:n2:2]) // 2).astype(np.int16)           # 8 kHz copy for loudness
     rank = (a.rank or bool(a.gemini_key.strip())) and not a.no_rank
     ncand = min(a.max * 2 + 2, 16) if rank else (a.max * 2 if a.max > 1 else 1)
-    moments = detect(pcm, a.len, ncand, 0.35 if rank else 0.45, (span or total - off))
+    dur_total = span or total - off
+    moments = detect(pcm, a.len, ncand, 0.35 if rank else 0.45, dur_total)
+    heat = None
+    if is_url and not a.no_heat and not a.start and not a.end:           # most-replayed data lines up only with the whole video
+        heat = youtube_heatmap(a.input)
+        if heat:
+            print("      using YouTube 'most replayed' data", flush=True)
+            moments = merge_heat(moments, heat, pcm, a.len, max(ncand, 2), dur_total)
+    if not a.no_snap:
+        for m in moments: snap_bounds(pcm, m, a.len, dur_total)
     for m in moments: m["start"] += off; m["end"] += off
     print(f"      found {len(moments)} candidate moments", flush=True)
     if not moments:
@@ -476,8 +549,7 @@ def main(argv=None):
 
     # 2) re-rank candidates using what is actually said (no video download needed)
     if rank and len(moments) > 1:
-        heat = youtube_heatmap(a.input) if is_url else None
-        if heat: print("      using YouTube 'most replayed' data", flush=True)
+        if heat is None and is_url and not a.no_heat: heat = youtube_heatmap(a.input)
         for n, m in enumerate(moments, 1):
             m["id"] = n
             print(f"[3/4] checking moment {n}/{len(moments)} ({m['start']:.0f}s)...", flush=True)
