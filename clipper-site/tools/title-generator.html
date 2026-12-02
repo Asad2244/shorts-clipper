@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Viral Title Generator for Shorts, Reels and TikTok (English and Roman Urdu)</title>
+<meta name="description" content="Generate 8 catchy video title ideas in seconds in English or Roman Urdu/Hindi. Funny, shocking, curiosity, how-to and story styles. Free, no signup.">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://clipper.goodmoneysource.com/tools/title-generator.html">
+<meta property="og:title" content="Free Viral Title Generator for Shorts, Reels and TikTok (English and Roman Urdu)"><meta property="og:description" content="Generate 8 catchy video title ideas in seconds in English or Roman Urdu/Hindi. Funny, shocking, curiosity, how-to and story styles. Free, no signup."><meta property="og:type" content="website"><meta property="og:url" content="https://clipper.goodmoneysource.com/tools/title-generator.html">
+<link rel="stylesheet" href="tools.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Viral Title Generator", "url": "https://clipper.goodmoneysource.com/tools/title-generator.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Generate 8 catchy video title ideas in seconds in English or Roman Urdu/Hindi. Funny, shocking, curiosity, how-to and story styles. Free, no signup."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I use these titles for TikTok and Reels?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. They are plain text, and the Shorts and Reels tips (short, clear hook, one emoji) apply to all vertical platforms."}}, {"@type": "Question", "name": "Why do some titles repeat?", "acceptedAnswer": {"@type": "Answer", "text": "The generator uses a fixed set of proven patterns and shuffles them. Click Generate again for a different mix."}}, {"@type": "Question", "name": "Do you store my topic?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything happens in your browser."}}]}]}</script>
+</head><body><div class="wrap">
+<nav><a class="logo" href="../"><i>✂</i>Shorts Clipper</a><div class="navlinks"><a href="../">Clipper</a><a href="./">Free tools</a><a href="../privacy.html">Privacy</a></div></nav>
+<h1>Viral <span>Title Generator</span></h1><p class="lead">Type a topic, pick a style, get title ideas you can copy in one click.</p>
+<div class="card">
+<label for="topic">What is your video about?</label><input type="text" id="topic" maxlength="80" placeholder="e.g. GTA 5 car stunt" autocomplete="off">
+<div class="row"><div><label for="style">Style</label><select id="style"><option value="all">Mix of everything</option><option value="funny">Funny</option><option value="shock">Shocking / viral</option><option value="curiosity">Curiosity</option><option value="howto">How-to / tips</option><option value="story">Story</option></select></div>
+<div><label for="lang">Language</label><select id="lang"><option value="en">English</option><option value="roman">Roman Urdu / Hindi</option></select></div></div>
+<button class="btn" id="go">Generate titles</button>
+<div class="list" id="list"></div>
+<div class="note">Titles are built from proven patterns, not from live trend data. Pick one and tweak it to sound like you.</div></div>
+<div class="ad" id="ad1"><!-- AdSense slot 1: paste your ad unit here after approval --></div>
+<div class="cta"><b>Have a long video?</b> Turn it into ready-to-post vertical clips for free. <a href="../">Open Shorts Clipper →</a></div>
+<h2>FAQ</h2><details><summary>Can I use these titles for TikTok and Reels?</summary><p>Yes. They are plain text, and the Shorts and Reels tips (short, clear hook, one emoji) apply to all vertical platforms.</p></details><details><summary>Why do some titles repeat?</summary><p>The generator uses a fixed set of proven patterns and shuffles them. Click Generate again for a different mix.</p></details><details><summary>Do you store my topic?</summary><p>No. Everything happens in your browser.</p></details>
+<div class="ad" id="ad2"><!-- AdSense slot 2 --></div>
+<footer><a href="../privacy.html">Privacy Policy</a> · <a href="./">More free tools</a> · Everything runs in your browser; nothing you type is sent anywhere.</footer>
+</div><script src="tools.js"></script><script>var seed=Date.now()%100000;
+function show(){var topic=document.getElementById('topic').value;var l=document.getElementById('list');
+if(!topic.trim()){l.innerHTML='<div class="note">Type a topic first.</div>';return}
+var a=ST.genTitles(topic,document.getElementById('style').value,document.getElementById('lang').value,8,seed++);
+l.innerHTML='';a.forEach(function(x){var d=document.createElement('div');d.className='item';var s=document.createElement('span');s.textContent=x+'  ('+x.length+')';
+var b=document.createElement('button');b.className='ghost';b.textContent='Copy';b.onclick=function(){ST.copy(x)};d.appendChild(s);d.appendChild(b);l.appendChild(d)})}
+document.getElementById('go').onclick=show;document.getElementById('topic').addEventListener('keydown',function(e){if(e.key==='Enter')show()});</script></body></html>

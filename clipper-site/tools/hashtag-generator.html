@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Hashtag Generator for YouTube Shorts, TikTok and Instagram Reels</title>
+<meta name="description" content="Get relevant hashtags for your short video from your keywords, niche and platform. Copy 3 to 5 recommended tags in one click. Free and private.">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://clipper.goodmoneysource.com/tools/hashtag-generator.html">
+<meta property="og:title" content="Free Hashtag Generator for YouTube Shorts, TikTok and Instagram Reels"><meta property="og:description" content="Get relevant hashtags for your short video from your keywords, niche and platform. Copy 3 to 5 recommended tags in one click. Free and private."><meta property="og:type" content="website"><meta property="og:url" content="https://clipper.goodmoneysource.com/tools/hashtag-generator.html">
+<link rel="stylesheet" href="tools.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Hashtag Generator", "url": "https://clipper.goodmoneysource.com/tools/hashtag-generator.html", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Get relevant hashtags for your short video from your keywords, niche and platform. Copy 3 to 5 recommended tags in one click. Free and private."}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many hashtags should I use on Shorts?", "acceptedAnswer": {"@type": "Answer", "text": "Three to five relevant hashtags is a good range. YouTube ignores all hashtags if you add too many (over 15), so avoid stuffing."}}, {"@type": "Question", "name": "Should I include #shorts?", "acceptedAnswer": {"@type": "Answer", "text": "Yes for YouTube Shorts. It is included automatically in the recommended list for that platform."}}, {"@type": "Question", "name": "Are these trending hashtags?", "acceptedAnswer": {"@type": "Answer", "text": "No. They are relevant tags built from your keywords and common niche tags. We do not have live trend data."}}]}]}</script>
+</head><body><div class="wrap">
+<nav><a class="logo" href="../"><i>✂</i>Shorts Clipper</a><div class="navlinks"><a href="../">Clipper</a><a href="./">Free tools</a><a href="../privacy.html">Privacy</a></div></nav>
+<h1>Hashtag <span>Generator</span></h1><p class="lead">Enter your topic and get a ready-to-paste hashtag set for your platform.</p>
+<div class="card">
+<label for="kw">Topic or keywords (comma separated)</label><input type="text" id="kw" maxlength="120" placeholder="e.g. GTA 5, car stunts, funny moments" autocomplete="off">
+<div class="row"><div><label for="niche">Niche</label><select id="niche"><option value="gaming">Gaming</option><option value="funny">Funny / memes</option><option value="education">Education / facts</option><option value="vlog">Vlog / lifestyle</option><option value="music">Music</option><option value="sports">Sports / fitness</option><option value="tech">Tech</option><option value="news">News</option><option value="food">Food</option></select></div>
+<div><label for="plat">Platform</label><select id="plat"><option value="youtube">YouTube Shorts</option><option value="tiktok">TikTok</option><option value="instagram">Instagram Reels</option></select></div></div>
+<label for="hl">Audience language</label><select id="hl"><option value="english">English</option><option value="urdu">Urdu</option><option value="hindi">Hindi</option><option value="roman">Roman Urdu / Hindi</option></select>
+<button class="btn" id="go">Generate hashtags</button>
+<div id="out" hidden><h2 style="margin-top:22px">Recommended (3 to 5)</h2><div class="tags" id="rec"></div><button class="ghost" id="c1" style="margin-top:10px">Copy recommended</button>
+<h2>More options</h2><div class="tags" id="all"></div><button class="ghost" id="c2" style="margin-top:10px">Copy all</button></div>
+<div class="note">Hashtags come from your keywords plus curated sets for the niche and platform. This tool has no live trend data. Using 3 to 5 relevant tags usually works better than stuffing many.</div></div>
+<div class="ad" id="ad1"><!-- AdSense slot 1: paste your ad unit here after approval --></div>
+<div class="cta"><b>Have a long video?</b> Turn it into ready-to-post vertical clips for free. <a href="../">Open Shorts Clipper →</a></div>
+<h2>FAQ</h2><details><summary>How many hashtags should I use on Shorts?</summary><p>Three to five relevant hashtags is a good range. YouTube ignores all hashtags if you add too many (over 15), so avoid stuffing.</p></details><details><summary>Should I include #shorts?</summary><p>Yes for YouTube Shorts. It is included automatically in the recommended list for that platform.</p></details><details><summary>Are these trending hashtags?</summary><p>No. They are relevant tags built from your keywords and common niche tags. We do not have live trend data.</p></details>
+<div class="ad" id="ad2"><!-- AdSense slot 2 --></div>
+<footer><a href="../privacy.html">Privacy Policy</a> · <a href="./">More free tools</a> · Everything runs in your browser; nothing you type is sent anywhere.</footer>
+</div><script src="tools.js"></script><script>function tags(el,a){el.innerHTML='';a.forEach(function(x){var s=document.createElement('span');s.className='tag';s.textContent=x;s.style.cursor='pointer';s.onclick=function(){ST.copy(x)};el.appendChild(s)})}
+var cur={recommended:[],all:[]};
+function run(){var kw=document.getElementById('kw').value;if(!kw.trim()){ST.toast('Type a topic first');return}
+cur=ST.genHashtags({topic:kw,niche:document.getElementById('niche').value,platform:document.getElementById('plat').value,lang:document.getElementById('hl').value});
+document.getElementById('out').hidden=false;tags(document.getElementById('rec'),cur.recommended);tags(document.getElementById('all'),cur.all)}
+document.getElementById('go').onclick=run;document.getElementById('kw').addEventListener('keydown',function(e){if(e.key==='Enter')run()});
+document.getElementById('c1').onclick=function(){ST.copy(cur.recommended.join(' '))};document.getElementById('c2').onclick=function(){ST.copy(cur.all.join(' '))};</script></body></html>
