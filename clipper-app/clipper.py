@@ -213,7 +213,9 @@ me my your our their his her them us do does did done have has had not no yes ju
 all some any more most so than then too out up down over into about back here there now one get got go going know think see look okay ok oh uh um yeah
 hai hain ka ki ke mein se ko aur yeh woh ye wo to toh bhi nahi nahin kya hum ham tum main mai ek par pe tha thi the raha rahi rahe kar kiya kuch koi jo abhi ab phir bas yaar bhai
 है हैं का की के में से को और यह वो तो भी नहीं क्या हम तुम मैं एक पर पे था थी थे रहा रही रहे कर किया कुछ कोई जो अब फिर बस यार भाई
-ہے ہیں کا کی کے میں سے کو اور یہ وہ تو بھی نہیں کیا ہم تم میں ایک پر پے تھا تھی تھے رہا رہی رہے کر کیا کچھ کوئی جو اب پھر بس یار بھائی""".split())
+ہے ہیں کا کی کے میں سے کو اور یہ وہ تو بھی نہیں کیا ہم تم میں ایک پر پے تھا تھی تھے رہا رہی رہے کر کیا کچھ کوئی جو اب پھر بس یار بھائی
+मे में मैं ने कि तक लिए लिये इस उस इन उन किसी किसने किसको सकते सकता सकती गया गए गई गयी होगा होगी होंगे हो हूँ हूं थीं वाला वाली वाले ही भी तुम्हारा तुम्हारी मेरा मेरी मेरे हमारा अपना अपने कैसे कहाँ क्यों कब जब तब यहाँ वहाँ""".split())
+_STOP |= {__import__("unicodedata").normalize("NFC", w) for w in _STOP}
 _GENERIC_TITLE = set("gameplay walkthrough part full game no commentary 4k ps5 pro hd ultra uhd urdu hindi live stream episode ep official trailer new best funny moments video the of and in on a".split())
 
 
@@ -229,7 +231,7 @@ def _sentences(words):
 
 def _topic_tags(title):
     t = re.sub(r"\b([A-Za-z]{2,5})\s*(\d{1,2})\b", r"\1\2", title or "")
-    toks = [x for x in re.findall(r"[A-Za-z0-9\u0900-\u097F\u0600-\u06FF]+", t) if x.lower() not in _GENERIC_TITLE and (len(x) >= 3 or any(c.isdigit() for c in x))]
+    toks = [x for x in re.findall(r"[A-Za-z0-9\u0900-\u097F\u0600-\u06FF]+", t) if x.lower() not in _GENERIC_TITLE and x.lower() not in _STOP and (len(x) >= 3 or any(c.isdigit() for c in x))]
     out = []
     for x in toks:
         h = "#" + x.lower()
