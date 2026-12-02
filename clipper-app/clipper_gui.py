@@ -13,7 +13,11 @@ if __name__ == "__main__":
         sys.stdout = sys.stderr = _log
         import clipper
         try:
-            clipper.main(sys.argv[2:]); sys.exit(0)
+            if sys.argv[2] == "--batch":
+                import clipper_batch; clipper_batch.main(sys.argv[3:])
+            else:
+                clipper.main(sys.argv[2:])
+            sys.exit(0)
         except SystemExit:
             raise
         except BaseException as _e:

@@ -95,11 +95,20 @@ def running():
 
 def start(cfg):
     if running(): return {"error": "Already running"}
-    src = (cfg.get("src") or "").strip().strip('"')
-    if not src: return {"error": "Paste a link or choose a video file first."}
     out = cfg.get("out") or STATE["out"]
+    links = [l.strip().strip('"') for l in (cfg.get("links") or "").splitlines() if l.strip() and not l.strip().startswith("#")]
+    STATE["batch"] = bool(links)
+    if links:
+        os.makedirs(out, exist_ok=True)
+        lf = os.path.join(out, "links.txt")
+        open(lf, "w", encoding="utf-8").write("\n".join(links) + "\n")
+        src_args = ["--batch", lf, "--out", out, "--per-day", str(max(1, min(10, int(cfg.get("perday", 3)))))]
+    else:
+        src = (cfg.get("src") or "").strip().strip('"')
+        if not src: return {"error": "Paste a link or choose a video file first."}
+        src_args = [src, "--out", out]
     STATE["out"] = out
-    args = [src, "--out", out, "--len", str(int(cfg.get("len", 30))), "--max", str(int(cfg.get("max", 5))),
+    args = src_args + ["--len", str(int(cfg.get("len", 30))), "--max", str(int(cfg.get("max", 5))),
             "--lang", cfg.get("lang", "auto"), "--mode", "crop" if cfg.get("mode") == "crop" else "blur",
             "--model", cfg.get("model", "auto")]
     if not cfg.get("enh", True): args += ["--no-enhance"]
@@ -140,6 +149,19 @@ def status():
     st["lines"] = lines[-14:]
     st["message"] = ""
     st["finished"] = False
+    st["batch"] = bool(STATE.get("batch"))
+    if st["batch"]:
+        bm = re.findall(r"=== \[(\d+)/(\d+)\]", txt)
+        st["bn"], st["bt"] = (int(bm[-1][0]), int(bm[-1][1])) if bm else (0, 0)
+        if STATE["proc"] is not None and not run:
+            rc = STATE["proc"].returncode
+            if STATE["cancelled"]: st["message"] = "Cancelled."
+            elif rc == 0:
+                st["finished"] = True
+                st["message"] = "Done! Press 'Open folder': queue_report.csv has every clip's title, description, tags and suggested time. " + (" ".join(re.findall(r"\d+ link\(s\) failed[^\n]*", txt)[-1:]))
+            else: st["message"] = friendly(txt)
+        st["clips"] = []
+        return st
     if STATE["proc"] is not None and not run:
         rc = STATE["proc"].returncode
         if STATE["cancelled"]: st["message"] = "Cancelled."
@@ -343,6 +365,10 @@ details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);
    <button class="small" id="ytcl">1. Choose Google client file</button><button class="small" id="ytcon">2. Connect YouTube</button><button class="small" id="ytdis">Disconnect</button>
    <label class="chip">Upload as<select id="ytpriv"><option value="private" selected>Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></label></div>
   <div style="margin-top:6px">You sign in on Google's own page, and a clip is uploaded only when you press its button. Google may keep uploads private until this app passes its review.</div></details>
+ <details><summary>Many links at once: automation (optional)</summary>
+  <textarea id="links" rows="5" placeholder="One YouTube link per line. Use this instead of the box above, then press Get clips." style="width:100%;margin-top:6px;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font:inherit"></textarea>
+  <label class="chip" style="margin-top:6px;display:inline-flex">Posts per day<select id="perday"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+  <div style="margin-top:6px">Each link gets its own folder, bad links are skipped, and a posting schedule (queue_report.csv) is made. Nothing is posted automatically. Clear this box to go back to one link.</div></details>
  <details><summary>Smarter picking (optional)</summary>
   <label class="chip tg" style="margin-top:6px"><input type="checkbox" id="rank"> Check what is said (slower)</label>
   <input id="key" type="password" placeholder="Free Gemini key from aistudio.google.com (optional)"></details>
@@ -366,7 +392,7 @@ $("#open").onclick=()=>api("/api/open",{path:OUT});
 $("#cancel").onclick=()=>api("/api/cancel",{});
 let shown=0, started=false;
 $("#go").onclick=async()=>{
-  const r=await api("/api/start",{src:$("#src").value,out:OUT,len:+$("#len").value,max:+$("#max").value,lang:$("#lang").value,model:$("#model").value,mode:$("#mode").value,hd:$("#hd").value==="1",enh:$("#enh").checked,rank:$("#rank").checked,key:$("#key").value});
+  const r=await api("/api/start",{src:$("#src").value,out:OUT,len:+$("#len").value,max:+$("#max").value,lang:$("#lang").value,model:$("#model").value,mode:$("#mode").value,hd:$("#hd").value==="1",enh:$("#enh").checked,rank:$("#rank").checked,key:$("#key").value,links:$("#links").value,perday:+$("#perday").value});
   if(r.error){alert(r.error);return}
   started=true;shown=0;$("#grid").innerHTML="";$("#res").style.display="none";$("#steps").classList.add("on");$("#go").disabled=true;$("#cancel").disabled=false;$("#msg").className="msg";$("#msg").textContent="Starting…";
 };
@@ -391,7 +417,8 @@ function paint(s){
   [1,2,3].forEach(i=>{const e=$("#s"+i); e.className="st"+((st>i||s.finished)?" done":(st===i||(i===3&&st>=3))?" now":"")});
   if(st===0&&s.running){$("#s1").className="st now"}
   $("#s3t").textContent=n?`Making clips with captions (${d}/${n})`:"Making clips with captions";
-  let p=st<=1?0.05:st===2?0.2:(0.35+0.65*(n?d/n:0)); if(s.finished)p=1; $("#bar").style.width=Math.round(p*100)+"%";
+  let p=st<=1?0.05:st===2?0.2:(0.35+0.65*(n?d/n:0)); if(s.finished)p=1;
+  if(s.batch){p=s.bt?Math.min(0.97,((s.bn-1)+st*0.25)/s.bt):0.03; if(s.finished)p=1; $("#s3t").textContent=s.bt?`Link ${s.bn} of ${s.bt}`:"Starting…"} $("#bar").style.width=Math.round(p*100)+"%";
   const m=Math.floor(s.elapsed/60)+":"+String(s.elapsed%60).padStart(2,"0");
   if(s.running) $("#msg").textContent="Working… "+m+" elapsed. You can keep using your PC."; else if(s.message){ $("#msg").textContent=s.message; $("#msg").className="msg "+(s.finished?"ok":"err")}
   $("#log").textContent=s.lines.join("\n"); $("#log").scrollTop=1e9;
