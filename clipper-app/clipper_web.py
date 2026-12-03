@@ -115,6 +115,7 @@ def start(cfg):
     if not cfg.get("enh", True): args += ["--no-enhance"]
     if cfg.get("rank"): args += ["--rank"]
     if cfg.get("hd"): args += ["--hd"]
+    if cfg.get("tighten"): args += ["--tighten"]
     key = (cfg.get("key") or "").strip()
     if key:
         args += ["--gemini-key", key]
@@ -359,6 +360,7 @@ details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);
   <label class="chip">Quality<select id="hd"><option value="0" selected>Fast 720p</option><option value="1">HD 1080p</option></select></label>
   <label class="chip">Style<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
   <label class="chip tg"><input type="checkbox" id="enh" checked> ✨ Enhancer</label>
+  <label class="chip tg"><input type="checkbox" id="tight"> ✂ Cut silent gaps</label>
  </div>
  <div class="folder">📂 Save to: <span id="out"></span><button class="small" id="chg">Change</button></div>
  <details><summary>YouTube publishing (optional)</summary>
@@ -394,7 +396,7 @@ $("#open").onclick=()=>api("/api/open",{path:OUT});
 $("#cancel").onclick=()=>api("/api/cancel",{});
 let shown=0, started=false;
 $("#go").onclick=async()=>{
-  const r=await api("/api/start",{src:$("#src").value,out:OUT,len:+$("#len").value,max:+$("#max").value,lang:$("#lang").value,model:$("#model").value,mode:$("#mode").value,hd:$("#hd").value==="1",enh:$("#enh").checked,rank:$("#rank").checked,key:$("#key").value,links:$("#links").value,perday:+$("#perday").value,upload:$("#autoup").checked});
+  const r=await api("/api/start",{src:$("#src").value,out:OUT,len:+$("#len").value,max:+$("#max").value,lang:$("#lang").value,model:$("#model").value,mode:$("#mode").value,hd:$("#hd").value==="1",enh:$("#enh").checked,tighten:$("#tight").checked,rank:$("#rank").checked,key:$("#key").value,links:$("#links").value,perday:+$("#perday").value,upload:$("#autoup").checked});
   if(r.error){alert(r.error);return}
   started=true;shown=0;$("#grid").innerHTML="";$("#res").style.display="none";$("#steps").classList.add("on");$("#go").disabled=true;$("#cancel").disabled=false;$("#msg").className="msg";$("#msg").textContent="Starting…";
 };

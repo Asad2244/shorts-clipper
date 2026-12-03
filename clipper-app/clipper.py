@@ -454,6 +454,35 @@ def render(src, ass, out, mode, vw, vh, enhance=True, hd=False):
         ["-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", out])
 
 
+def tighten_plan(words, total, min_gap=0.9, pad=0.12):
+    """Cut long silent gaps between spoken words. Returns (keep_intervals, new_words) or None
+    when nothing is long enough to cut. Each cut leaves ~2*pad seconds so speech still sounds natural."""
+    cuts = []
+    for p, q in zip(words, words[1:]):
+        if q["s"] - p["e"] > min_gap:
+            cuts.append((p["e"] + pad, q["s"] - pad))
+    if not cuts: return None
+    keep, t = [], 0.0
+    for a_, b_ in cuts:
+        keep.append((t, a_)); t = b_
+    keep.append((t, total))
+    def shift(x):
+        d = 0.0
+        for a_, b_ in cuts:
+            if x >= b_: d += b_ - a_
+            elif x > a_: d += x - a_
+        return x - d
+    nw = [{"w": w["w"], "s": shift(w["s"]), "e": shift(w["e"])} for w in words]
+    return keep, nw
+
+
+def apply_tighten(seg, keep, out):
+    sel = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in keep)
+    run(["ffmpeg", "-v", "error", "-y", "-i", seg, "-filter_complex",
+         f"[0:v]select='{sel}',setpts=N/FRAME_RATE/TB[v];[0:a]aselect='{sel}',asetpts=N/SR/TB[a]",
+         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", "-c:a", "aac", out])
+
+
 def video_size(path):
     o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
                         "stream=width,height", "-of", "csv=p=0", path], capture_output=True, text=True, **NOWIN).stdout.strip()
@@ -485,6 +514,7 @@ def main(argv=None):
     ap.add_argument("--no-rank", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--no-heat", action="store_true", help="do not use YouTube's 'most replayed' graph")
     ap.add_argument("--no-snap", action="store_true", help="do not move clip start/end to the nearest pause")
+    ap.add_argument("--tighten", action="store_true", help="cut long silent gaps inside each clip (needs captions on)")
     ap.add_argument("--gemini-key", default=os.environ.get("GEMINI_API_KEY", ""), help="optional free Gemini key for smarter moment ranking")
     ap.add_argument("--start", type=float, default=None); ap.add_argument("--end", type=float, default=None)
     a = ap.parse_args(argv)
@@ -624,6 +654,16 @@ def main(argv=None):
                 words, lang = transcribe(seg, mdl, "hi" if cl == "roman" else cl, a.task)
                 if cl == "roman":
                     for w_ in words: w_["w"] = roman(w_["w"])
+                if words and a.tighten:
+                    tp = tighten_plan(words, ffprobe_duration(seg))
+                    if tp:
+                        tseg = os.path.join(work, tag + "_tight.mp4")
+                        try:
+                            apply_tighten(seg, tp[0], tseg)
+                            seg, words = tseg, tp[1]
+                            print(f"      removed dead air: {len(tp[0]) - 1} gap(s) cut", flush=True)
+                        except Exception as e:
+                            print(f"      (dead-air cut skipped: {e})", flush=True)
                 if words:
                     ass_name = tag + ".ass"
                     build_ass(words, os.path.join(work, ass_name), *((1080, 1920) if a.hd else (720, 1280)))
