@@ -11,9 +11,9 @@ Push-Location $Work
 python -m PyInstaller ShortsClipper.spec --noconfirm --distpath "$Work\dist" --workpath "$Work\build"
 Pop-Location
 $app = "$Work\dist\ShortsClipper"
-$ff = Get-Command ffmpeg -ErrorAction Stop; $fp = Get-Command ffprobe -ErrorAction Stop
+$ff = Get-Command ffmpeg -ErrorAction Stop   # ffprobe is not shipped: the app reads file info with ffmpeg itself
 New-Item -ItemType Directory "$app\ffmpeg" -Force | Out-Null
-Copy-Item $ff.Source "$app\ffmpeg\ffmpeg.exe" -Force; Copy-Item $fp.Source "$app\ffmpeg\ffprobe.exe" -Force
+Copy-Item $ff.Source "$app\ffmpeg\ffmpeg.exe" -Force
 if (Test-Path "$repo\README-app.txt") { Copy-Item "$repo\README-app.txt" "$app\README.txt" -Force }
 $zip = "$Work\ShortsClipper-win.zip"; if (Test-Path $zip) { Remove-Item $zip }
 Compress-Archive -Path $app -DestinationPath $zip -CompressionLevel Optimal

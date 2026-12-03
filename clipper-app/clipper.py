@@ -22,10 +22,17 @@ def run(cmd, **kw):
     return subprocess.run(cmd, check=True, **NOWIN, **kw)
 
 
+def _ffinfo(path):
+    """Read file info from ffmpeg's own banner, so we ship only ffmpeg (no ffprobe: saves ~220 MB)."""
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", path], capture_output=True, **NOWIN)
+    return r.stderr.decode("utf-8", "ignore")
+
+
 def ffprobe_duration(path):
-    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                          "-of", "csv=p=0", path], capture_output=True, text=True, check=True, **NOWIN).stdout
-    return float(out.strip())
+    import re
+    m = re.search(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)", _ffinfo(path))
+    if not m: raise RuntimeError("Could not read the video length.")
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
 
 
 def audio_pcm(path, start=None, dur=None, sr=SR):
@@ -484,10 +491,12 @@ def apply_tighten(seg, keep, out):
 
 
 def video_size(path):
-    o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                        "stream=width,height", "-of", "csv=p=0", path], capture_output=True, text=True, **NOWIN).stdout.strip()
-    w, h = o.split(",")[:2]
-    return int(w), int(h)
+    import re
+    info = _ffinfo(path)
+    v = next((l for l in info.splitlines() if "Video:" in l), "")
+    m = re.search(r",\s*(\d{2,5})x(\d{2,5})[\s,\[]", v)
+    if not m: raise RuntimeError("Could not read the video size.")
+    return int(m.group(1)), int(m.group(2))
 
 
 def ytdlp(args):
