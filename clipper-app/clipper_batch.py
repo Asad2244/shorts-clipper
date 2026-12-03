@@ -43,6 +43,8 @@ def main(argv=None):
     ap.add_argument("--per-day", type=int, default=3)
     ap.add_argument("--times", default="12:00,16:00,20:00")
     ap.add_argument("--days-from", type=int, default=1, help="first posting day = today + this many days")
+    ap.add_argument("--upload", action="store_true", help="upload every new clip to your connected YouTube channel as PRIVATE")
+    ap.add_argument("--upload-max", type=int, default=6, help="max uploads per run (Google daily quota is small)")
     a, rest = ap.parse_known_args(argv)       # everything else goes straight to clipper.py
     import clipper
 
@@ -75,8 +77,31 @@ def main(argv=None):
         with open(csv_path, encoding="utf-8-sig", newline="") as fh:
             for r in csv.DictReader(fh):
                 rows.append([link, os.path.join(d["folder"], r["clip"]), r["title"], r["description"], r["hashtags"], next(gen).strftime("%Y-%m-%d %H:%M")])
+    # optional: upload to YOUR YouTube channel as PRIVATE (you make them public in YouTube Studio).
+    # Already uploaded clips are remembered in uploaded.json, so running again never uploads twice.
+    up_path = os.path.join(out, "uploaded.json")
+    uploaded = json.load(open(up_path, encoding="utf-8")) if os.path.exists(up_path) else {}
+    if a.upload:
+        import youtube_upload as yt
+        if not yt.status().get("connected"):
+            print("UPLOAD SKIPPED: connect YouTube first (app window > YouTube publishing).", flush=True)
+        else:
+            n_up = 0
+            for r in rows:
+                if r[1] in uploaded: continue
+                if n_up >= a.upload_max:
+                    print(f"Upload limit reached ({a.upload_max} per run). Run again tomorrow for the rest.", flush=True); break
+                try:
+                    res = yt.upload(r[1], r[2], r[3], r[4], "private")
+                    uploaded[r[1]] = res["url"]; n_up += 1
+                    print(f"uploaded (private): {res['url']}", flush=True)
+                except Exception as e:
+                    print("UPLOAD FAILED:", e, flush=True)
+                    if "quota" in str(e).lower(): break
+                json.dump(uploaded, open(up_path, "w", encoding="utf-8"), indent=1)
+    for r in rows: r.append(uploaded.get(r[1], ""))
     with open(os.path.join(out, "queue_report.csv"), "w", encoding="utf-8-sig", newline="") as fh:
-        w = csv.writer(fh); w.writerow(["source_link", "clip_file", "title", "description", "hashtags", "suggested_publish"]); w.writerows(rows)
+        w = csv.writer(fh); w.writerow(["source_link", "clip_file", "title", "description", "hashtags", "suggested_publish", "youtube_url"]); w.writerows(rows)
     bad = [l for l, d in done.items() if not d.get("ok")]
     print(f"\nDone. {len(rows)} clip(s) in the queue -> {os.path.join(out, 'queue_report.csv')}" + (f"; {len(bad)} link(s) failed (see done.json)" if bad else ""), flush=True)
 

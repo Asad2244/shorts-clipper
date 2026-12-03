@@ -103,6 +103,7 @@ def start(cfg):
         lf = os.path.join(out, "links.txt")
         open(lf, "w", encoding="utf-8").write("\n".join(links) + "\n")
         src_args = ["--batch", lf, "--out", out, "--per-day", str(max(1, min(10, int(cfg.get("perday", 3)))))]
+        if cfg.get("upload"): src_args += ["--upload"]
     else:
         src = (cfg.get("src") or "").strip().strip('"')
         if not src: return {"error": "Paste a link or choose a video file first."}
@@ -368,6 +369,7 @@ details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);
  <details><summary>Many links at once: automation (optional)</summary>
   <textarea id="links" rows="5" placeholder="One YouTube link per line. Use this instead of the box above, then press Get clips." style="width:100%;margin-top:6px;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font:inherit"></textarea>
   <label class="chip" style="margin-top:6px;display:inline-flex">Posts per day<select id="perday"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+  <label class="chip tg" style="margin-top:6px;display:inline-flex"><input type="checkbox" id="autoup"> ⬆ Also upload to my YouTube (private, max 6)</label>
   <div style="margin-top:6px">Each link gets its own folder, bad links are skipped, and a posting schedule (queue_report.csv) is made. Nothing is posted automatically. Clear this box to go back to one link.</div></details>
  <details><summary>Smarter picking (optional)</summary>
   <label class="chip tg" style="margin-top:6px"><input type="checkbox" id="rank"> Check what is said (slower)</label>
@@ -392,7 +394,7 @@ $("#open").onclick=()=>api("/api/open",{path:OUT});
 $("#cancel").onclick=()=>api("/api/cancel",{});
 let shown=0, started=false;
 $("#go").onclick=async()=>{
-  const r=await api("/api/start",{src:$("#src").value,out:OUT,len:+$("#len").value,max:+$("#max").value,lang:$("#lang").value,model:$("#model").value,mode:$("#mode").value,hd:$("#hd").value==="1",enh:$("#enh").checked,rank:$("#rank").checked,key:$("#key").value,links:$("#links").value,perday:+$("#perday").value});
+  const r=await api("/api/start",{src:$("#src").value,out:OUT,len:+$("#len").value,max:+$("#max").value,lang:$("#lang").value,model:$("#model").value,mode:$("#mode").value,hd:$("#hd").value==="1",enh:$("#enh").checked,rank:$("#rank").checked,key:$("#key").value,links:$("#links").value,perday:+$("#perday").value,upload:$("#autoup").checked});
   if(r.error){alert(r.error);return}
   started=true;shown=0;$("#grid").innerHTML="";$("#res").style.display="none";$("#steps").classList.add("on");$("#go").disabled=true;$("#cancel").disabled=false;$("#msg").className="msg";$("#msg").textContent="Starting…";
 };
