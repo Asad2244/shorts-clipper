@@ -127,6 +127,7 @@
   .ad{margin:20px 0;min-height:0}
   footer{margin-top:50px;color:var(--mute);font-size:13px;text-align:center}
   @media(max-width:560px){nav{gap:8px}nav .pill{display:none}nav .logo{white-space:nowrap;font-size:17px}nav a[href="tools/"]{background:#7c5cff22;border:1px solid #7c5cff55;color:#d8ccff!important;padding:10px 14px;border-radius:99px;font-weight:600;white-space:nowrap}footer a{display:inline-block;padding:10px 4px}}
+  @media(max-width:560px){.feat,.who{grid-template-columns:repeat(2,1fr);gap:10px}.feat div,.who div{padding:14px}.feat h3{font-size:15px}.feat p{font-size:13px}.steps{grid-template-columns:1fr}}
   @media(max-width:560px){.go{padding:0 18px}.inrow{flex-direction:column}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.meta{padding:10px}.score b{font-size:17px}}
 </style>
 </head>
@@ -185,7 +186,7 @@
           <li><b>Paste your link</b> here and press Get clips, or paste it inside the app.</li>
           <li>Press <b>Start</b>. Clips with captions land in your Videos folder.</li>
         </ol>
-        <div style="text-align:left"><a class="dlbtn" id="dlApp" href="#" download>⬇️ Download for Windows (free)</a><p class="mini" style="margin-top:8px">~285 MB zip. <b>Right-click the zip and choose "Extract all" first</b> (do not run it from inside the zip), then open ShortsClipper.exe in the new folder. If Windows shows a warning, choose "More info" then "Run anyway" (the app is new and not yet signed). The code is open source on GitHub.</p></div>
+        <div style="text-align:left"><a class="dlbtn" id="dlApp" href="#" download>⬇️ Download for Windows (free)</a><p class="mini" style="margin-top:8px">~105 MB. <b>Open the downloaded Setup file and click Next</b>. No unzipping needed. It adds a Shorts Clipper icon to your desktop. If Windows shows a warning, choose "More info" then "Run anyway" (the app is new and not yet signed). The code is open source on GitHub.</p></div>
         <p class="mini">First run: Windows may show "unknown publisher". Press <b>More info → Run anyway</b>.</p>
       </div>
     </div>
@@ -243,7 +244,7 @@
   <div class="faq">
     <details><summary>Is it really free?</summary><p>Yes. Your own device does the work, so there is no usage limit, no watermark and no account.</p></details>
     <details><summary>Why does it take a few minutes?</summary><p>Paid tools use big servers. This one uses your computer. HD plus the enhancer is slower; choose "Fast 720p" if you are in a hurry.</p></details>
-    <details><summary>Does it add captions?</summary><p>Yes, in the Windows app (Paste link tab). The in-browser version makes clips without captions for now.</p></details>
+    <details><summary>Does it add captions?</summary><p>Yes. In the browser, press "Add captions" on a clip (works on phone too, Urdu/Hindi accuracy is better in the Windows app). The Windows app adds captions automatically and can also use links.</p></details>
     <details><summary>Does it work on a phone?</summary><p>The browser version works with short videos. Long videos and captions need a computer.</p></details>
     <details><summary>Which videos can I use?</summary><p>Only videos you own or have permission to clip.</p></details>
   </div>
@@ -254,7 +255,7 @@
 <script type="module">
 import { FFmpeg } from './vendor/ffmpeg/index.js';
 
-const APP_URL = 'https://github.com/Asad2244/shorts-clipper/releases/latest/download/ShortsClipper-win.zip';
+const APP_URL = 'https://github.com/Asad2244/shorts-clipper/releases/latest/download/ShortsClipper-Setup.exe';
 
 const $ = s => document.querySelector(s);
 const ff = new FFmpeg();
