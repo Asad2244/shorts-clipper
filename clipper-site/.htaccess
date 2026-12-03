@@ -8,3 +8,5 @@ AddType text/javascript .js .mjs
   ExpiresByType application/wasm "access plus 30 days"
   ExpiresByType text/javascript "access plus 30 days"
 </IfModule>
+
+AddType application/manifest+json .webmanifest
