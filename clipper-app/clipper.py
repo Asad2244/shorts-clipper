@@ -524,6 +524,12 @@ def main(argv=None):
         raise RuntimeError("That file was not found: " + a.input)
     os.makedirs(a.out, exist_ok=True)
     work = os.path.join(a.out, "_work"); os.makedirs(work, exist_ok=True)
+    # remove clips left over from earlier runs in this folder, so the results list only shows this run
+    import re as _re
+    for _f in os.listdir(a.out):
+        if _re.fullmatch(r"clip\d\d\.(mp4|txt|seo\.json)", _f) or _f in ("titles.csv", "clips.json"):
+            try: os.remove(os.path.join(a.out, _f))
+            except OSError: pass
     is_url = re.match(r"https?://", a.input) is not None
 
     # 1) audio for analysis (audio only: a 2 h video is ~115 MB instead of several GB)
@@ -628,7 +634,12 @@ def main(argv=None):
     with ThreadPoolExecutor(max_workers=min(5, len(moments)) if is_url else 2) as ex:
         futs = [ex.submit(cut, m, tg) for m, tg in zip(moments, tags)]
         for n, (m, fut) in enumerate(zip(moments, futs), 1):
-            tag, seg = tags[n - 1], fut.result()
+            tag = tags[n - 1]
+            try:
+                seg = fut.result()
+            except Exception as e:          # one bad download must not throw away the clips that worked
+                print(f"      {tag} skipped (download failed): {str(e)[:120]}", flush=True)
+                continue
             print(f"[3/4] {tag}: {m['start']:.0f}s-{m['end']:.0f}s (score {m.get('score', m['heat']):.2f})", flush=True)
             ass_name, lang = None, None
             if not a.no_captions:
@@ -684,6 +695,8 @@ def main(argv=None):
             if n in seos:
                 seos[n]["seo"] = g
                 with open(os.path.join(a.out, f"clip{n:02d}.seo.json"), "w", encoding="utf-8") as fh: json.dump(g, fh, ensure_ascii=False)
+    if not results:
+        raise RuntimeError("No clip could be downloaded. Check the link, or update the app (YouTube changes often).")
     import csv
     with open(os.path.join(a.out, "titles.csv"), "w", encoding="utf-8-sig", newline="") as fh:
         wr = csv.writer(fh); wr.writerow(["clip", "title", "description", "hashtags"])
