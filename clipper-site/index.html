@@ -158,7 +158,7 @@
           <div><b id="dropTitle">Choose a video or drop it here</b><small>MP4, MOV, MKV, WEBM · stays on your device</small></div>
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
-        <div class="note hidden" id="mobNote">📱 <b>On a phone?</b> Pick a video under ~500 MB. For long videos use a computer or the Windows app.</div>
+        <div class="note hidden" id="mobNote">📱 <b>On a phone?</b> Pick a video under ~500 MB (Fast 720p is selected for speed). Tip on Android: tap <b>⋮ → Install app</b> once, then you can <b>Share</b> any video from your gallery straight to Shorts Clipper. Links like YouTube cannot be downloaded by a phone, so download the video first.</div>
         <div id="settings" class="hidden">
           <div class="chips">
             <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
@@ -275,7 +275,29 @@ function tab(which) {
 }
 $('#tabFile').onclick = () => tab('file'); $('#tabLink').onclick = () => tab('link');
 $('#toApp').onclick = e => { e.preventDefault(); tab('link'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-if (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)) $('#mobNote').classList.remove('hidden');
+const IS_MOBILE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+if (IS_MOBILE) { $('#mobNote').classList.remove('hidden'); $('#quality').value = 'sd'; }   // phones: Fast 720p by default
+
+/* Share a video straight into the installed app (Android) */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+(async () => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('shared') && 'caches' in window) {
+    try {
+      const c = await caches.open('shared-video'), r = await c.match('shared');
+      if (r) {
+        const blob = await r.blob(), name = decodeURIComponent(r.headers.get('X-Name') || 'video.mp4');
+        await c.delete('shared');
+        history.replaceState(null, '', location.pathname);
+        const wait = setInterval(() => { if (typeof pick === 'function') { clearInterval(wait); pick(new File([blob], name, { type: blob.type || 'video/mp4' })); } }, 100);
+      }
+    } catch (e) {}
+  } else if (q.get('sharedlink')) {
+    history.replaceState(null, '', location.pathname);
+    $('#tabLink').click(); $('#linkIn').value = q.get('sharedlink');
+    $('#linkMsg').innerHTML = 'A phone cannot download YouTube links. <b>Download the video first</b> (YouTube app, Download), then share the <b>video file</b> to Shorts Clipper, or upload it here.';
+  }
+})();
 
 /* ---------- link / app ---------- */
 if (APP_URL) $('#dlApp').href = APP_URL;

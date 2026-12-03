@@ -285,7 +285,7 @@ def open_window(url):
                                       "chrome": r"C:\Program Files\Google\Chrome\Application\chrome.exe"}[exe]
         if os.path.exists(path):
             try:
-                subprocess.Popen([path, "--app=" + url, "--window-size=1000,820"]); return
+                subprocess.Popen([path, "--app=" + url, "--window-size=1180,800"]); return
             except OSError: pass
     webbrowser.open(url)
 
@@ -310,83 +310,108 @@ PAGE = r'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name
 <title>Shorts Clipper</title>
 <style>
 :root{--bg:#07080c;--panel:#10131a;--panel2:#161a23;--line:#232836;--text:#f2f4fa;--mute:#8e97aa;--p1:#7c5cff;--p2:#c04bff;--hot:#ff5d73;--ok:#34d399}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);
-background-image:radial-gradient(700px 380px at 50% -10%,#5b3df533,transparent 70%),radial-gradient(500px 300px at 100% 30%,#c04bff18,transparent 70%);min-height:100vh}
-.wrap{max-width:960px;margin:0 auto;padding:18px 18px 60px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.logo{font-weight:800;font-size:18px;display:flex;gap:9px;align-items:center}.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;font-style:normal}
-.pill{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:5px 11px;border-radius:99px}
-h1{font-size:34px;line-height:1.1;margin:18px 0 8px;text-align:center;letter-spacing:-1px}h1 span{background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
-.sub{color:var(--mute);text-align:center;margin:0 0 20px}
-.cmd{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:12px;box-shadow:0 20px 60px #0008}
-.row{display:flex;gap:8px}.row input[type=text]{flex:1;min-width:0;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:13px;padding:14px 15px;font:inherit;font-size:15px}
-.row input:focus{outline:2px solid #7c5cff77;border-color:transparent}
-button{font:600 14px "Segoe UI",system-ui;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;color:#fff;background:#232836}
-button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:not-allowed}
-.go{background:linear-gradient(135deg,var(--p1),var(--p2));font-size:15px;padding:0 24px;min-height:48px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.chip{display:flex;align-items:center;gap:6px;background:#0a0c12;border:1px solid var(--line);border-radius:11px;padding:3px 6px 3px 11px;font-size:12.5px;color:var(--mute)}
-.chip select{background:transparent;color:var(--text);border:0;font:600 13px system-ui;padding:7px 3px;outline:0;cursor:pointer}.chip select option{background:#10131a}
-.chip.tg{padding:8px 11px;color:var(--text);cursor:pointer}.chip input{accent-color:var(--p1)}
-.folder{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--mute);font-size:13px}.folder span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.small{padding:7px 12px;font-size:12.5px}
-details{margin-top:10px;color:var(--mute);font-size:13px}details summary{cursor:pointer}
-details input{background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;width:100%;margin-top:6px}
-.steps{display:none;margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
-.steps.on{display:block}
-.st{display:flex;gap:10px;align-items:center;padding:7px 0;color:var(--mute)}.st b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:12px;flex:none}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);
+background-image:radial-gradient(800px 420px at 20% -10%,#5b3df530,transparent 70%),radial-gradient(600px 360px at 100% 10%,#c04bff14,transparent 70%);background-attachment:fixed}
+.app{max-width:1240px;margin:0 auto;padding:14px 20px 34px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 14px}
+.logo{font-weight:800;font-size:17px;display:flex;gap:10px;align-items:center}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;font-style:normal;font-size:15px}
+.tag{color:var(--mute);font-size:13px}.pill{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:5px 12px;border-radius:99px}
+.layout{display:grid;grid-template-columns:410px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:920px){.layout{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 40px #0006}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.9px;color:var(--mute);margin:0 0 10px;font-weight:700}
+.sticky{position:sticky;top:14px}
+label.l{display:block;font-size:12px;color:var(--mute);margin:0 0 5px}
+input[type=text],input[type=password],textarea,select{width:100%;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit}
+select{padding:9px 10px;cursor:pointer;font-weight:600}select option{background:#10131a}
+input:focus,select:focus,textarea:focus{outline:2px solid #7c5cff66;border-color:transparent}
+.srcrow{display:flex;gap:8px}.srcrow input{flex:1;min-width:0;padding:13px 13px;font-size:14.5px}
+button{font:600 13.5px "Segoe UI",system-ui;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;color:#fff;background:#232836;white-space:nowrap}
+button:hover{filter:brightness(1.18)}button:disabled{opacity:.5;cursor:not-allowed}
+.go{width:100%;margin-top:14px;background:linear-gradient(135deg,var(--p1),var(--p2));font-size:15.5px;padding:14px;border-radius:12px;box-shadow:0 8px 24px #7c5cff40}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin-top:14px}
+.sw{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px}
+.sw label{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;background:#0a0c12;border:1px solid var(--line);border-radius:10px;padding:8px 11px}
+.sw input{accent-color:var(--p1);width:15px;height:15px;margin:0}
+.folder{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--mute);font-size:12.5px;border-top:1px solid var(--line);padding-top:12px}
+.folder span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:var(--text);direction:rtl;text-align:left}
+.small{padding:7px 11px;font-size:12px}
+details{margin-top:10px;color:var(--mute);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}details summary{cursor:pointer;font-weight:600;color:var(--text);font-size:13px}
+details>*:not(summary){margin-top:8px}
+.rowf{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.steps{display:none}.steps.on{display:block}
+.st{display:flex;gap:10px;align-items:center;padding:6px 0;color:var(--mute)}.st b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:12px;flex:none}
 .st.now{color:var(--text)}.st.now b{background:linear-gradient(135deg,var(--p1),var(--p2));border:0;animation:p 1.2s infinite}.st.done b{background:var(--ok);color:#052e1b;border:0}
 @keyframes p{50%{box-shadow:0 0 0 6px #7c5cff33}}
-.bar{height:7px;background:#1b2030;border-radius:99px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));transition:width .4s}
-.msg{margin-top:8px;font-size:13.5px;color:var(--mute)}.msg.err{color:#ff8e8e}.msg.ok{color:var(--ok)}
-.log{margin-top:10px;background:#090b10;border:1px solid var(--line);border-radius:12px;padding:10px;font:12px/1.5 Consolas,monospace;color:#9aa3b8;max-height:130px;overflow:auto;white-space:pre-wrap}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:18px}
-.clip{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
-.clip video{width:100%;aspect-ratio:9/16;background:#000;display:block;object-fit:contain}
-.clip .m{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}.clip .m div{display:flex;justify-content:space-between;color:var(--mute)}
-.clip a{background:var(--ok);color:#052e1b;text-decoration:none;font-weight:700;border-radius:10px;padding:9px;text-align:center}
-.seo{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:6px}.seo small{color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.5px}.seo .t{font-weight:700;font-size:13px;line-height:1.3}.seo .tg{color:#9fb0ff;font-size:12px;word-break:break-word}.ytb{background:#c4302b;color:#fff;padding:6px 9px;font-size:12px;border-radius:9px}.ytb:disabled{opacity:.4}.cp{background:#232836;color:var(--text);padding:6px 9px;font-size:12px;border-radius:9px}.cps{display:flex;gap:6px;flex-wrap:wrap}.up{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.up button{font-size:13px;padding:9px 13px}
-.hd{display:flex;justify-content:space-between;align-items:center;margin-top:22px}.hd h2{margin:0;font-size:20px}
-</style></head><body><div class="wrap">
-<div class="top"><div class="logo"><i>✂</i>Shorts Clipper</div><div class="pill">Free · No watermark</div></div>
-<h1>Long video → <span>viral Shorts</span></h1><p class="sub">Paste a YouTube/Twitch link or choose a video. We find the best moments, add captions and make vertical clips.</p>
-<div class="cmd">
- <div class="row"><input id="src" type="text" placeholder="Paste a YouTube or Twitch link…"><button id="file">📁 Choose file</button><button class="go" id="go">Get clips ✨</button></div>
- <div class="chips">
-  <label class="chip">Captions<select id="model"><option value="auto" selected>Auto (best)</option><option value="small">Fast (English only)</option><option value="large-v3-turbo">Always accurate</option></select></label>
-  <label class="chip">Language<select id="lang"><option value="auto" selected>Auto detect</option><option value="ur">Urdu (اردو)</option><option value="hi">Hindi (हिन्दी)</option><option value="roman">Roman Urdu/Hindi (ABC)</option><option value="en">English</option></select></label>
-  <label class="chip">Length<select id="len"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option></select>s</label>
-  <label class="chip">Clips<select id="max"><option>3</option><option>4</option><option selected>5</option></select></label>
-  <label class="chip">Quality<select id="hd"><option value="0" selected>Fast 720p</option><option value="1">HD 1080p</option></select></label>
-  <label class="chip">Style<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
-  <label class="chip tg"><input type="checkbox" id="enh" checked> ✨ Enhancer</label>
-  <label class="chip tg"><input type="checkbox" id="tight"> ✂ Cut silent gaps</label>
+.bar{height:7px;background:#1b2030;border-radius:99px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));transition:width .4s}
+.msg{font-size:13px;color:var(--mute)}.msg.err{color:#ff8e8e}.msg.ok{color:var(--ok)}
+.log{margin-top:10px;background:#090b10;border:1px solid var(--line);border-radius:10px;padding:9px;font:11.5px/1.5 Consolas,monospace;color:#9aa3b8;max-height:110px;overflow:auto;white-space:pre-wrap}
+.empty{text-align:center;padding:34px 18px 26px}
+.empty h3{margin:0 0 6px;font-size:20px;letter-spacing:-.3px}.empty p{margin:0 auto 20px;color:var(--mute);max-width:420px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+@media(max-width:1100px){.how{grid-template-columns:1fr}}
+.how div{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:12px}
+.how b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));font-size:12px;margin-bottom:6px}
+.how span{display:block;font-weight:700;margin-bottom:2px}.how small{color:var(--mute);font-size:12.5px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:0 0 4px}.hd h2{margin:0;font-size:18px;text-transform:none;letter-spacing:0;color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.clip{background:var(--panel2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.clip video{width:100%;aspect-ratio:9/16;max-height:360px;background:#000;display:block;object-fit:contain}
+.clip .m{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px}.clip .m>div:first-child{display:flex;justify-content:space-between;color:var(--mute)}
+.clip a{background:var(--ok);color:#052e1b;text-decoration:none;font-weight:700;border-radius:9px;padding:9px;text-align:center}
+.seo{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:5px}.seo small{color:var(--mute);font-size:10.5px;text-transform:uppercase;letter-spacing:.6px}.seo .t{font-weight:700;font-size:13px;line-height:1.3}.seo .tg{color:#9fb0ff;font-size:12px;word-break:break-word}
+.ytb{background:#c4302b;color:#fff;padding:6px 9px;font-size:12px;border-radius:8px}.ytb:disabled{opacity:.4}.cp{background:#232836;color:var(--text);padding:6px 9px;font-size:12px;border-radius:8px}.cps{display:flex;gap:6px;flex-wrap:wrap}
+.up{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.up button{font-size:12.5px;padding:8px 12px}.up span{color:var(--mute);font-size:12.5px}
+</style></head><body><div class="app">
+<div class="top"><div class="logo"><i>✂</i>Shorts Clipper</div><div class="tag">Long video in. Vertical Shorts out.</div><div class="pill">Free · No watermark</div></div>
+<div class="layout">
+<div class="card sticky">
+ <h2>1 · Add your video</h2>
+ <div class="srcrow"><input id="src" type="text" placeholder="Paste a YouTube or Twitch link…"><button id="file">📁 File</button></div>
+ <div class="set">
+  <div><label class="l">Captions</label><select id="model"><option value="auto" selected>Auto (best)</option><option value="small">Fast (English only)</option><option value="large-v3-turbo">Always accurate</option></select></div>
+  <div><label class="l">Language</label><select id="lang"><option value="auto" selected>Auto detect</option><option value="ur">Urdu (اردو)</option><option value="hi">Hindi (हिन्दी)</option><option value="roman">Roman Urdu/Hindi (ABC)</option><option value="en">English</option></select></div>
+  <div><label class="l">Clip length</label><select id="len"><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30" selected>30 seconds</option><option value="45">45 seconds</option><option value="60">60 seconds</option></select></div>
+  <div><label class="l">Number of clips</label><select id="max"><option>3</option><option>4</option><option selected>5</option></select></div>
+  <div><label class="l">Quality</label><select id="hd"><option value="0" selected>Fast 720p</option><option value="1">HD 1080p</option></select></div>
+  <div><label class="l">Style</label><select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></div>
  </div>
- <div class="folder">📂 Save to: <span id="out"></span><button class="small" id="chg">Change</button></div>
+ <div class="sw"><label><input type="checkbox" id="enh" checked> ✨ Enhancer</label><label><input type="checkbox" id="tight"> ✂ Cut silent gaps</label></div>
+ <button class="go" id="go">Get clips ✨</button>
+ <div class="folder">📂 <span id="out"></span><button class="small" id="chg">Change</button></div>
  <details><summary>YouTube publishing (optional)</summary>
-  <div class="folder" style="flex-wrap:wrap"><span id="ytst" style="flex:1 1 100%;white-space:normal">Not connected.</span>
-   <button class="small" id="ytcl">1. Choose Google client file</button><button class="small" id="ytcon">2. Connect YouTube</button><button class="small" id="ytdis">Disconnect</button>
-   <label class="chip">Upload as<select id="ytpriv"><option value="private" selected>Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></label></div>
-  <div style="margin-top:6px">You sign in on Google's own page, and a clip is uploaded only when you press its button. Google may keep uploads private until this app passes its review.</div></details>
- <details><summary>Many links at once: automation (optional)</summary>
-  <textarea id="links" rows="5" placeholder="One YouTube link per line. Use this instead of the box above, then press Get clips." style="width:100%;margin-top:6px;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px;font:inherit"></textarea>
-  <label class="chip" style="margin-top:6px;display:inline-flex">Posts per day<select id="perday"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
-  <label class="chip tg" style="margin-top:6px;display:inline-flex"><input type="checkbox" id="autoup"> ⬆ Also upload to my YouTube (private, max 6)</label>
-  <div style="margin-top:6px">Each link gets its own folder, bad links are skipped, and a posting schedule (queue_report.csv) is made. Nothing is posted automatically. Clear this box to go back to one link.</div></details>
+  <div id="ytst">Not connected.</div>
+  <div class="rowf"><button class="small" id="ytcl">1. Choose Google client file</button><button class="small" id="ytcon">2. Connect YouTube</button><button class="small" id="ytdis">Disconnect</button></div>
+  <div><label class="l">Upload as</label><select id="ytpriv"><option value="private" selected>Private</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></div>
+  <div>You sign in on Google's own page, and a clip is uploaded only when you press its button. Google may keep uploads private until this app passes its review.</div></details>
+ <details><summary>Many links at once (optional)</summary>
+  <textarea id="links" rows="4" placeholder="One YouTube link per line. Use this instead of the box above, then press Get clips."></textarea>
+  <div class="rowf"><div style="flex:1"><label class="l">Posts per day</label><select id="perday"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+  <div class="sw" style="margin:0;flex:2"><label><input type="checkbox" id="autoup"> ⬆ Also upload to my YouTube (private, max 6)</label></div></div>
+  <div>Each link gets its own folder, bad links are skipped, and a posting schedule (queue_report.csv) is made. Nothing is posted automatically. Clear this box to go back to one link.</div></details>
  <details><summary>Smarter picking (optional)</summary>
-  <label class="chip tg" style="margin-top:6px"><input type="checkbox" id="rank"> Check what is said (slower)</label>
+  <div class="sw" style="margin:0"><label><input type="checkbox" id="rank"> Check what is said (slower)</label></div>
   <input id="key" type="password" placeholder="Free Gemini key from aistudio.google.com (optional)"></details>
 </div>
-<div class="steps" id="steps">
- <div class="st" id="s1"><b>1</b><span>Getting the video audio</span></div>
- <div class="st" id="s2"><b>2</b><span>Finding the best moments</span></div>
- <div class="st" id="s3"><b>3</b><span id="s3t">Making clips with captions</span></div>
- <div class="bar"><i id="bar"></i></div>
- <div class="row" style="align-items:center"><div class="msg" id="msg" style="flex:1"></div><button id="cancel">Cancel</button></div>
- <div class="log" id="log"></div>
+<div>
+ <div class="card empty" id="empty"><h3>Your clips will show up here</h3><p>Paste a link or choose a video on the left, then press <b>Get clips</b>. You can keep using your PC while it works.</p>
+  <div class="how"><div><b>1</b><span>We find the moments</span><small>Shouts, laughs and big reactions are scored.</small></div><div><b>2</b><span>Captions are added</span><small>Urdu, Hindi, Roman or English, word by word.</small></div><div><b>3</b><span>Copy, post, done</span><small>Each clip has a title, description and hashtags.</small></div></div></div>
+ <div class="card steps" id="steps">
+  <h2>Working on it</h2>
+  <div class="st" id="s1"><b>1</b><span>Getting the video audio</span></div>
+  <div class="st" id="s2"><b>2</b><span>Finding the best moments</span></div>
+  <div class="st" id="s3"><b>3</b><span id="s3t">Making clips with captions</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="rowf" style="justify-content:space-between"><div class="msg" id="msg" style="flex:1"></div><button id="cancel">Cancel</button></div>
+  <div class="log" id="log"></div>
+ </div>
+ <div class="card" id="res" style="display:none;margin-top:16px"><div class="hd"><h2 id="rt">Your clips</h2><button id="open">📂 Open folder</button></div>
+  <div class="up"><span>Upload helper:</span><button data-u="https://studio.youtube.com">▶ YouTube</button><button data-u="https://www.tiktok.com/upload">♪ TikTok</button><button data-u="https://www.instagram.com/">◎ Instagram</button><button id="csv">📄 Titles file</button></div>
+  <div class="grid" id="grid"></div></div>
 </div>
-<div id="res" style="display:none"><div class="hd"><h2 id="rt">Your clips</h2><button id="open">📂 Open folder</button></div><div class="up"><span style="color:var(--mute);align-self:center;font-size:13px">Upload helper:</span><button data-u="https://studio.youtube.com">▶ YouTube</button><button data-u="https://www.tiktok.com/upload">♪ TikTok</button><button data-u="https://www.instagram.com/">◎ Instagram</button><button id="csv">📄 Titles file</button></div><div class="grid" id="grid"></div></div>
-</div>
+</div></div>
 <script>
 const T="__TOKEN__", $=s=>document.querySelector(s); $("#src").value=__PRESET__; $("#key").value=__KEY__; let OUT=__OUT__; $("#out").textContent=OUT;
 const api=(p,b)=>fetch(p+"?t="+T,b?{method:"POST",headers:{"X-Token":T,"Content-Type":"application/json"},body:JSON.stringify(b)}:{headers:{"X-Token":T}}).then(r=>r.json());
@@ -398,7 +423,7 @@ let shown=0, started=false;
 $("#go").onclick=async()=>{
   const r=await api("/api/start",{src:$("#src").value,out:OUT,len:+$("#len").value,max:+$("#max").value,lang:$("#lang").value,model:$("#model").value,mode:$("#mode").value,hd:$("#hd").value==="1",enh:$("#enh").checked,tighten:$("#tight").checked,rank:$("#rank").checked,key:$("#key").value,links:$("#links").value,perday:+$("#perday").value,upload:$("#autoup").checked});
   if(r.error){alert(r.error);return}
-  started=true;shown=0;$("#grid").innerHTML="";$("#res").style.display="none";$("#steps").classList.add("on");$("#go").disabled=true;$("#cancel").disabled=false;$("#msg").className="msg";$("#msg").textContent="Starting…";
+  started=true;shown=0;$("#grid").innerHTML="";$("#res").style.display="none";$("#steps").classList.add("on");$("#empty").style.display="none";$("#go").disabled=true;$("#cancel").disabled=false;$("#msg").className="msg";$("#msg").textContent="Starting…";
 };
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function seoHtml(c){ if(!c.seo) return ""; const q=v=>esc(v).replace(/\n/g,"&#10;");
@@ -435,6 +460,6 @@ function paint(s){
     shown=s.clips.length; $("#rt").textContent=shown+" clip"+(shown>1?"s":"")+" ready";
   }
 }
-setInterval(async()=>{try{const s=await api("/api/status"); if(started||s.running){started=true;$("#steps").classList.add("on");paint(s)}}catch(e){}},1500);
+setInterval(async()=>{try{const s=await api("/api/status"); if(started||s.running){started=true;$("#steps").classList.add("on");$("#empty").style.display="none";paint(s)}}catch(e){}},1500);
 window.addEventListener("pagehide",()=>{});
 </script></body></html>'''
