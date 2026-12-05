@@ -571,7 +571,7 @@ async function makeClip(i) {
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
-const capLib = async () => capMod || (capMod = await import('./captions.js'));
+const capLib = async () => capMod || (capMod = await import('./captions.js?v=2'));
 function capUI(i) {
   const c = clips[i], card = $('#clip' + i), box = card.querySelector('.info');
   const wrap = document.createElement('div'); wrap.className = 'capbox';

@@ -72,9 +72,10 @@ export function drawCaption(ctx, W, H, g, t) {
   fit(); const sp = () => ctx.measureText(' ').width;
   const total = () => g.words.reduce((a, w) => a + ctx.measureText(w.w).width, 0) + sp() * (g.words.length - 1);
   while (total() > W * 0.9 && size > 12) { size -= 2; fit(); }
+  const rtl = /[֐-ࣿיִ-﻿]/.test(g.words.map(w => w.w).join(''));   // Urdu / Arabic: first word on the right
   let x = (W - total()) / 2; const y = Math.round(H * 0.78);
   ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(4, size * 0.16); ctx.strokeStyle = '#000';
-  for (const w of g.words) {
+  for (const w of (rtl ? [...g.words].reverse() : g.words)) {
     const on = t >= w.s - 0.02 && t <= w.e + 0.05;
     ctx.fillStyle = on ? '#ffe600' : '#ffffff';
     ctx.strokeText(w.w, x, y); ctx.fillText(w.w, x, y);
