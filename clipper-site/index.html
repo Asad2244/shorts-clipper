@@ -198,7 +198,7 @@
       </div>
     </div>
 
-    <div class="trust"><span>⚡ Auto moment detection</span><span>🖥️ HD 1080×1920</span><span>✨ Video enhancer</span><span>💬 Auto captions (app)</span><span>🔒 100% private</span></div>
+    <div class="trust"><span>⚡ Auto moment detection</span><span>🖥️ HD 1080×1920</span><span>✨ Video enhancer</span><span>💬 Auto captions (app)</span><span>🔒 Your video stays on your device</span></div>
   </section>
 
   <div class="ad" id="ad1"><!-- AD SLOT 1: paste AdSense code here later --></div>
@@ -227,7 +227,7 @@
     <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><h3>Posting schedule</h3><p>Gets a suggested publish time for every clip, a few per day.</p></div>
     <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg><h3>Upload to your YouTube</h3><p>Optional: connect your own channel and clips upload as private, ready for you to make public.</p></div>
     <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><h3>Free creator tools</h3><p>Title checker, title generator, hashtag generator and thumbnail downloader. Free, in your browser.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h3>Private and free</h3><p>In the browser your video never leaves your device. No signup, no watermark.</p></div>
+    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h3>Private and free</h3><p>Your video never leaves your device. For HD captions only the short sound of each clip is sent to our caption server and not stored. No signup, no watermark.</p></div>
   </div>
 
   <h2 class="sec">How it works</h2>
@@ -363,8 +363,11 @@ function speechNote(t) { const n = $('#speechNote'); if (n) { n.textContent = t;
 function preloadSpeech() {
   if (speechReady || speechLoading || $('#capLang').value === 'off') return;
   speechLoading = true; speechNote('🎙️ Getting the caption engine ready…');
-  capLib().then(l => l.loadAsr(t => speechNote('🎙️ ' + t.replace('Downloading speech model', 'Caption engine download'))))
-    .then(() => { speechReady = true; speechNote('🎙️ Caption engine ready ✓ (saved for next time)'); })
+  capLib().then(async l => {
+      if (await l.cloudReady()) { speechReady = true; speechNote('🎙️ HD captions ready ✓'); return; }
+      await l.loadAsr(t => speechNote('🎙️ ' + t.replace('Downloading speech model', 'Caption engine download')));
+      speechReady = true; speechNote('🎙️ Caption engine ready ✓ (saved for next time)');
+    })
     .catch(() => speechNote('🎙️ Caption engine will load when the first clip is made.'))
     .finally(() => { speechLoading = false; });
 }
@@ -543,11 +546,11 @@ async function makeClip(i, langOverride) {
     if (lang !== 'off') {
       const tag = 'Clip ' + (i + 1) + ' of ' + clips.length + ' · '; status(tag + 'Step 1/3: listening to the speech…'); btn.textContent = 'Listening…';
       lastLog = [];
-      const rc = await ff.exec(['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-y', 'a.wav']);
+      const rc = await ff.exec(['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'aac', '-b:a', '48k', '-y', 'a.m4a']);
       if (rc === 0) {
-        const wav = await ff.readFile('a.wav'); await ff.deleteFile('a.wav');
+        const wav = await ff.readFile('a.m4a'); await ff.deleteFile('a.m4a');
         const lib = await capLib();
-        const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/wav' }), lang, t => status(tag + 'Step 2/3: ' + t.replace('Writing captions… (this can take a minute)', 'writing captions…')));
+        const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/mp4' }), lang, t => status(tag + 'Step 2/3: ' + t.replace('Writing captions… (this can take a minute)', 'writing captions…')));
         if (words.length) {
           c.caps = lib.groups(words); c.capLang = lang;
           const tr = await lib.capTrack(c.caps, W, H);
@@ -610,7 +613,7 @@ async function makeClip(i, langOverride) {
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
-const capLib = async () => capMod || (capMod = await import('./captions.js?v=4'));
+const capLib = async () => capMod || (capMod = await import('./captions.js?v=5'));
 /* per clip: change caption language (remakes the clip) and download the .srt file */
 function capUI(i) {
   const c = clips[i], card = $('#clip' + i), box = card.querySelector('.info');

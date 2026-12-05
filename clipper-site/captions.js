@@ -36,7 +36,31 @@ export async function decode16k(blob) {
   return (await off.startRendering()).getChannelData(0);
 }
 
+// HD captions: the site's own server forwards the clip audio to Whisper large-v3 (much better Urdu/Hindi).
+// If it is not set up, busy, or fails, we quietly use the in-browser model instead.
+let cloudOk = null;
+export async function cloudReady() {
+  if (cloudOk !== null) return cloudOk;
+  try { const r = await fetch('api/stt.php?ping=1', { cache: 'no-store' }); cloudOk = r.ok && (await r.json()).ok === true; }
+  catch (_) { cloudOk = false; }
+  return cloudOk;
+}
+async function cloudWords(blob, lang) {
+  const fd = new FormData(); fd.append('audio', blob, 'clip.m4a'); fd.append('lang', lang || 'auto');
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
+  try {
+    const r = await fetch('api/stt.php', { method: 'POST', body: fd, signal: ac.signal });
+    if (!r.ok) return null;
+    const j = await r.json(); return Array.isArray(j.words) ? j.words : null;
+  } catch (_) { return null; } finally { clearTimeout(tm); }
+}
+
 export async function transcribe(blob, lang, onStatus) {
+  if (await cloudReady()) {
+    onStatus && onStatus('writing HD captions…');
+    const w = await cloudWords(blob, lang);
+    if (w && w.length) return w;
+  }
   const pipe = await loadAsr(onStatus, 'base');   // 'small' = better Urdu but ~390 MB and ~20x slower: kept for a later server/app version
   onStatus && onStatus('Reading the clip audio…');
   const audio = await decode16k(blob);
