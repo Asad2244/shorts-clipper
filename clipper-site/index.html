@@ -168,6 +168,12 @@
             <label class="chip tg"><input type="checkbox" id="enh" checked> ✨ Enhancer</label>
             <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
           </div>
+          <div class="chips" style="margin-top:8px">
+            <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
+            <label class="chip">Filter<select id="filt"><option value="none">None</option><option value="vivid" selected>Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cinema">Cinematic</option><option value="bw">Black &amp; white</option></select></label>
+            <label class="chip">Zoom<select id="zoom"><option value="none">None</option><option value="slow" selected>Slow zoom in</option><option value="punch">Punch zoom</option></select></label>
+            <label class="chip" style="flex:1;min-width:180px">Channel<input id="chan" type="text" maxlength="30" placeholder="@YourChannel (top of clip)" style="flex:1;min-width:0;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
+          </div>
           <button class="go" id="analyze" style="width:100%;margin-top:12px">Get clips ✨</button>
         </div>
         <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
@@ -203,7 +209,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn solid" id="renderAll">⚙️ Make all clips</button></div>
     </div>
     <div class="grid" id="clips"></div>
-    <div class="note"><b>Want captions?</b> Use the <a href="#" id="toApp" style="color:#c9b8ff">Windows app</a> (Paste link tab). It writes word-by-word captions in Urdu, Hindi, English and more.</div>
+    <div class="note"><b>Tip:</b> "Make all clips" makes every clip with captions, filter, zoom and your channel name. Keep this tab open and on screen while it works. For YouTube links use the <a href="#" id="toApp" style="color:#c9b8ff">Windows app</a>.</div>
     <details class="srcwrap"><summary>Show source video</summary><video id="player" controls playsinline></video></details>
   </section>
 
@@ -262,6 +268,23 @@ const ff = new FFmpeg();
 let loaded = false, file = null, srcUrl = null, inputPath = null, duration = 0, clips = [], busy = false, onProg = null, lastLog = [];
 ff.on('progress', ({ progress, time }) => { if (onProg) onProg(progress, time); });
 ff.on('log', ({ message }) => { lastLog.push(message); if (lastLog.length > 30) lastLog.shift(); });
+
+const FILTERS = {
+  none: '', vivid: ',eq=saturation=1.3:contrast=1.06',
+  warm: ',colorbalance=rs=0.08:gs=0.02:bs=-0.08,eq=saturation=1.1', cool: ',colorbalance=rs=-0.06:bs=0.08',
+  cinema: ',eq=contrast=1.12:saturation=0.85:gamma=0.95,vignette=PI/5', bw: ',hue=s=0,eq=contrast=1.12'
+};
+/* channel name badge at the top of the clip, as a transparent PNG laid over the video */
+async function chanPng(name, W, H) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const size = Math.round(W * 0.045); g.font = '800 ' + size + 'px Arial, Helvetica, sans-serif'; g.textBaseline = 'middle';
+  const tw = g.measureText(name).width, pw = tw + size * 1.4, ph = size * 1.8, x = (W - pw) / 2, y = Math.round(H * 0.055);
+  g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.roundRect(x, y, pw, ph, ph / 2); g.fill();
+  g.fillStyle = '#fff'; g.fillText(name, x + size * 0.7, y + ph / 2 + 1);
+  const b = await new Promise(r => cv.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer());
+}
+try { $('#chan').value = localStorage.getItem('chan') || ''; } catch (_) {}
+$('#chan').addEventListener('change', () => { try { localStorage.setItem('chan', $('#chan').value.trim()); } catch (_) {} });
 
 const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60), r = Math.floor(s % 60); return m + ':' + String(r).padStart(2, '0'); };
 function status(t, err) { const e = $('#status'); e.textContent = t; e.className = err ? 'err' : ''; }
@@ -496,16 +519,24 @@ async function makeClip(i) {
     const p = $('#player'), vw = p.videoWidth, vh = p.videoHeight, dur = c.end - c.start;
     const hd = $('#quality').value === 'hd', W = hd ? 1080 : 720, H = hd ? 1920 : 1280, enh = $('#enh').checked;
     const ENH = enh ? ',unsharp=5:5:0.9:3:3:0.4,eq=contrast=1.06:saturation=1.15' : '';
-    const args = ['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2)];
+    const args = ['-ss', c.start.toFixed(2), '-i', inputPath];
+    const chan = $('#chan').value.trim();
+    if (chan) { await ff.writeFile('chan.png', await chanPng(chan, W, H)); args.push('-i', 'chan.png'); }
+    args.push('-t', dur.toFixed(2));
+    const FILT = FILTERS[$('#filt').value] || '';
+    const nf = Math.max(1, Math.round(dur * 30)), zm = $('#zoom').value;
+    const ZOOM = zm === 'slow' ? `,zoompan=z='1+0.12*on/${nf}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${W}x${H}:fps=30`
+      : zm === 'punch' ? `,zoompan=z='if(lt(mod(on,180),90),1,1.14)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${W}x${H}:fps=30` : '';
+    const POST = FILT + ZOOM, out = chan ? '[v0]' : '[v]', logo = chan ? ';[v0][1:v]overlay=0:0:eof_action=repeat[v]' : '';
     if ($('#mode').value === 'crop') {
       const cw = Math.floor(vh * 9 / 16 / 2) * 2;
       let vf;
       if (vw > cw) { const x = Math.round((vw - cw) * ($('#off').value / 100) / 2) * 2; vf = `crop=${cw}:${vh}:${x}:0,scale=${W}:${H}:flags=lanczos${ENH},setsar=1`; }
       else vf = `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}${ENH},setsar=1`;
-      args.push('-vf', vf);
+      args.push('-filter_complex', `[0:v]${vf}${POST}${out}${logo}`, '-map', '[v]', '-map', '0:a?');
     } else {
       args.push('-filter_complex',
-        `[0:v]split[a][b];[a]scale=${W / 10}:${H / 10}:force_original_aspect_ratio=increase,crop=${W / 10}:${H / 10},scale=${W}:${H}:flags=bilinear,eq=brightness=-0.08[bg];[b]scale=${W}:-2:flags=lanczos${ENH}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v]`,
+        `[0:v]split[a][b];[a]scale=${W / 10}:${H / 10}:force_original_aspect_ratio=increase,crop=${W / 10}:${H / 10},scale=${W}:${H}:flags=bilinear,eq=brightness=-0.08[bg];[b]scale=${W}:-2:flags=lanczos${ENH}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1${POST}${out}${logo}`,
         '-map', '[v]', '-map', '0:a?');
     }
     if (enh) args.push('-af', 'dynaudnorm');
@@ -515,16 +546,22 @@ async function makeClip(i) {
     lastLog = [];
     const code = await ff.exec(args);
     onProg = null;
-    if (code !== 0) throw new Error('Could not make this clip.');
+    if (code !== 0) {
+      const lg = lastLog.join('\n');
+      if (/av1|Failed to get pixel format|Function not implemented/i.test(lg)) throw new Error('This video uses the AV1 format, which the browser cannot read. Download the MP4 (H.264) version of the video, or use the Windows app.');
+      if (/hevc|vp9|Invalid data found/i.test(lg)) throw new Error('This video format is not supported in the browser. Please use an MP4 (H.264) file, or use the Windows app.');
+      throw new Error('Could not make this clip. Try Fast 720p quality or a shorter clip.');
+    }
     const data = await ff.readFile('clip.mp4'); await ff.deleteFile('clip.mp4');
     if (c.url) URL.revokeObjectURL(c.url);
     c.url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
     const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40);
     const v = showVideo(i, c.url, { muted: false }); v.dataset.done = '1';
     card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${base}_clip${i + 1}.mp4">⬇ Download MP4</a>`;
-    c.base = base; capUI(i);
+    c.base = base; const runCaps = capUI(i);
     info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · ${Math.round((performance.now() - t0) / 1000)}s`;
     setBar(1); setTimeout(hideBar, 500); status('Clip ' + (i + 1) + ' is ready.');
+    if ($('#capLang').value !== 'off') { status('Clip ' + (i + 1) + ': adding captions…'); await runCaps(true); status('Clip ' + (i + 1) + ' is ready with captions.'); }
   } catch (e) {
     console.error(e, lastLog.join('\n'));
     status('Error: ' + (e.message || e), true); hideBar(); btn.textContent = 'Make clip';
@@ -541,8 +578,9 @@ function capUI(i) {
     <button class="ghostbtn solid capgo">Add captions</button><div class="capmsg"></div><div class="capout"></div>`;
   box.after(wrap);
   const msg = wrap.querySelector('.capmsg'), out = wrap.querySelector('.capout'), go = wrap.querySelector('.capgo');
-  go.onclick = async () => {
-    if (busy) return; busy = true; go.disabled = true; out.innerHTML = '';
+  const pre = $('#capLang').value; if (pre !== 'off') wrap.querySelector('.cl').value = pre;
+  const run = async auto => {
+    go.disabled = true; out.innerHTML = '';
     try {
       const lib = await capLib();
       const words = await lib.transcribe(await (await fetch(c.url)).blob(), wrap.querySelector('.cl').value, t => { msg.textContent = t; });
@@ -555,17 +593,23 @@ function capUI(i) {
       v.addEventListener('play', tick); v.addEventListener('seeked', tick); v.addEventListener('timeupdate', tick);
       const srt = URL.createObjectURL(new Blob([lib.toSrt(gs)], { type: 'text/plain' }));
       out.innerHTML = `<a class="dl" href="${srt}" download="${c.base}_clip${i + 1}.srt">⬇ Captions file (.srt)</a><button class="ghostbtn burn">Save video with captions</button>`;
-      out.querySelector('.burn').onclick = async ev => {
-        const b = ev.target; b.disabled = true; msg.textContent = 'Saving video with captions… keep this tab open and visible.';
+      const burnIt = async b => {
+        if (b) b.disabled = true; msg.textContent = 'Saving video with captions… keep this tab open and visible.';
         try {
-          const r = await lib.burn(c.url, gs, p => { msg.textContent = 'Saving video with captions… ' + Math.round(p * 100) + '% (keep this tab open)'; });
-          const u = URL.createObjectURL(r.blob); msg.textContent = 'Video with captions is ready.';
-          out.insertAdjacentHTML('beforeend', `<a class="dl" href="${u}" download="${c.base}_clip${i + 1}_captions.${r.ext}">⬇ Download video with captions</a>`);
-        } catch (e) { console.error(e); msg.textContent = 'Error: ' + (e.message || e); } finally { b.disabled = false; }
+          const r = await lib.burn(c.url, gs, p => { msg.textContent = 'Saving video with captions… ' + Math.round(p * 100) + '% (keep this tab open)'; setBar(p); });
+          const u = URL.createObjectURL(r.blob); msg.textContent = 'Video with captions is ready.'; hideBar();
+          const fn = `${c.base}_clip${i + 1}_captions.${r.ext}`;
+          out.insertAdjacentHTML('beforeend', `<a class="dl" href="${u}" download="${fn}">⬇ Download video with captions</a>`);
+          const main = card.querySelector('.acts a.dl'); if (main) { main.href = u; main.download = fn; main.textContent = '⬇ Download (with captions)'; }
+        } catch (e) { console.error(e); msg.textContent = 'Error: ' + (e.message || e); } finally { if (b) b.disabled = false; }
       };
+      out.querySelector('.burn').onclick = ev => { if (busy) return; busy = true; burnIt(ev.target).finally(() => { busy = false; }); };
+      if (auto) await burnIt(out.querySelector('.burn'));
     } catch (e) { console.error(e); msg.textContent = 'Error: ' + (e.message || e) + ' (needs internet the first time)'; }
-    finally { busy = false; go.disabled = false; }
+    finally { go.disabled = false; }
   };
+  go.onclick = () => { if (busy) return; busy = true; run(false).finally(() => { busy = false; }); };
+  return run;
 }
 
 $('#renderAll').addEventListener('click', async () => {
