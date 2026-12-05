@@ -178,6 +178,7 @@
         </div>
         <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
         <div id="status"></div>
+        <div id="speechNote" class="mini hidden" style="margin-top:4px;color:var(--mute)"></div>
       </div>
 
       <!-- LINK -->
@@ -353,7 +354,21 @@ function pick(f) {
   srcUrl = URL.createObjectURL(f); p.src = srcUrl;
   p.onloadedmetadata = () => { duration = p.duration; };
   status(f.size > 1.6 * 1073741824 ? 'Warning: very large file. If it fails, trim it first or try a smaller one.' : 'Ready. Choose options and press "Get clips".');
+  preloadSpeech();
 }
+
+/* get the speech model ready in the background while the user chooses options and clips are found */
+let speechReady = false, speechLoading = false;
+function speechNote(t) { const n = $('#speechNote'); if (n) { n.textContent = t; n.classList.remove('hidden'); } }
+function preloadSpeech() {
+  if (speechReady || speechLoading || $('#capLang').value === 'off') return;
+  speechLoading = true; speechNote('🎙️ Getting the caption engine ready…');
+  capLib().then(l => l.loadAsr(t => speechNote('🎙️ ' + t.replace('Downloading speech model', 'Caption engine download'))))
+    .then(() => { speechReady = true; speechNote('🎙️ Caption engine ready ✓ (saved for next time)'); })
+    .catch(() => speechNote('🎙️ Caption engine will load when the first clip is made.'))
+    .finally(() => { speechLoading = false; });
+}
+$('#capLang').addEventListener('change', preloadSpeech);
 
 /* ---------- ffmpeg ---------- */
 async function ensureEngine() {
@@ -526,13 +541,13 @@ async function makeClip(i, langOverride) {
     /* captions: listen to this clip's audio first, then draw them in the same ffmpeg pass (smooth, in sync) */
     const lang = langOverride || $('#capLang').value; let capY = -1; c.caps = null;
     if (lang !== 'off') {
-      status('Clip ' + (i + 1) + ': listening to the speech…'); btn.textContent = 'Listening…';
+      const tag = 'Clip ' + (i + 1) + ' of ' + clips.length + ' · '; status(tag + 'Step 1/3: listening to the speech…'); btn.textContent = 'Listening…';
       lastLog = [];
       const rc = await ff.exec(['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-y', 'a.wav']);
       if (rc === 0) {
         const wav = await ff.readFile('a.wav'); await ff.deleteFile('a.wav');
         const lib = await capLib();
-        const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/wav' }), lang, t => status('Clip ' + (i + 1) + ': ' + t));
+        const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/wav' }), lang, t => status(tag + 'Step 2/3: ' + t.replace('Writing captions… (this can take a minute)', 'writing captions…')));
         if (words.length) {
           c.caps = lib.groups(words); c.capLang = lang;
           const tr = await lib.capTrack(c.caps, W, H);
@@ -565,7 +580,7 @@ async function makeClip(i, langOverride) {
     if (enh) args.push('-af', 'dynaudnorm');
     args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', hd ? '24' : '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-y', 'clip.mp4');
     const t0 = performance.now();
-    onProg = (pr, t) => { const f = Math.min(0.97, t > 0 ? (t / 1e6) / dur : pr); setBar(f); btn.textContent = 'Making… ' + Math.round(f * 100) + '%'; status('Making clip ' + (i + 1) + '… ' + Math.round(f * 100) + '%'); };
+    onProg = (pr, t) => { const f = Math.min(0.97, t > 0 ? (t / 1e6) / dur : pr); setBar(f); btn.textContent = 'Making… ' + Math.round(f * 100) + '%'; status('Clip ' + (i + 1) + ' of ' + clips.length + ' · ' + (lang !== 'off' ? 'Step 3/3: ' : '') + 'making the video… ' + Math.round(f * 100) + '%'); };
     lastLog = [];
     const code = await ff.exec(args);
     onProg = null;
@@ -595,7 +610,7 @@ async function makeClip(i, langOverride) {
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
-const capLib = async () => capMod || (capMod = await import('./captions.js?v=3'));
+const capLib = async () => capMod || (capMod = await import('./captions.js?v=4'));
 /* per clip: change caption language (remakes the clip) and download the .srt file */
 function capUI(i) {
   const c = clips[i], card = $('#clip' + i), box = card.querySelector('.info');

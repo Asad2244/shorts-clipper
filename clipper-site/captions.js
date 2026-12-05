@@ -37,7 +37,7 @@ export async function decode16k(blob) {
 }
 
 export async function transcribe(blob, lang, onStatus) {
-  const pipe = await loadAsr(onStatus, lang === 'urdu' || lang === 'hindi' ? 'small' : 'base');
+  const pipe = await loadAsr(onStatus, 'base');   // 'small' = better Urdu but ~390 MB and ~20x slower: kept for a later server/app version
   onStatus && onStatus('Reading the clip audio…');
   const audio = await decode16k(blob);
   onStatus && onStatus('Writing captions… (this can take a minute)');
