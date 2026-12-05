@@ -510,7 +510,7 @@ function preview(i) {
   v.muted = false; v.play().catch(() => {});
 }
 
-async function makeClip(i) {
+async function makeClip(i, langOverride) {
   if (busy) return; busy = true;
   const c = clips[i], card = $('#clip' + i), info = card.querySelector('.info'), btn = card.querySelector('.mk');
   btn.disabled = true;
@@ -521,14 +521,36 @@ async function makeClip(i) {
     const hd = $('#quality').value === 'hd', W = hd ? 1080 : 720, H = hd ? 1920 : 1280, enh = $('#enh').checked;
     const ENH = enh ? ',unsharp=5:5:0.9:3:3:0.4,eq=contrast=1.06:saturation=1.15' : '';
     const args = ['-ss', c.start.toFixed(2), '-i', inputPath];
-    const chan = $('#chan').value.trim();
-    if (chan) { await ff.writeFile('chan.png', await chanPng(chan, W, H)); args.push('-i', 'chan.png'); }
+    const chan = $('#chan').value.trim(), tmp = [];
+    if (chan) { await ff.writeFile('chan.png', await chanPng(chan, W, H)); args.push('-i', 'chan.png'); tmp.push('chan.png'); }
+    /* captions: listen to this clip's audio first, then draw them in the same ffmpeg pass (smooth, in sync) */
+    const lang = langOverride || $('#capLang').value; let capY = -1; c.caps = null;
+    if (lang !== 'off') {
+      status('Clip ' + (i + 1) + ': listening to the speech…'); btn.textContent = 'Listening…';
+      lastLog = [];
+      const rc = await ff.exec(['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-y', 'a.wav']);
+      if (rc === 0) {
+        const wav = await ff.readFile('a.wav'); await ff.deleteFile('a.wav');
+        const lib = await capLib();
+        const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/wav' }), lang, t => status('Clip ' + (i + 1) + ': ' + t));
+        if (words.length) {
+          c.caps = lib.groups(words); c.capLang = lang;
+          const tr = await lib.capTrack(c.caps, W, H);
+          for (const f of tr.files) { await ff.writeFile(f.name, f.data); tmp.push(f.name); }
+          await ff.writeFile('caps.txt', new TextEncoder().encode(tr.list)); tmp.push('caps.txt');
+          args.push('-f', 'concat', '-safe', '0', '-i', 'caps.txt'); capY = tr.y;
+        }
+      }
+    }
     args.push('-t', dur.toFixed(2));
     const FILT = FILTERS[$('#filt').value] || '';
     const nf = Math.max(1, Math.round(dur * 30)), zm = $('#zoom').value;
     const ZOOM = zm === 'slow' ? `,zoompan=z='1+0.12*on/${nf}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${W}x${H}:fps=30`
       : zm === 'punch' ? `,zoompan=z='if(lt(mod(on,180),90),1,1.14)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${W}x${H}:fps=30` : '';
-    const POST = FILT + ZOOM, out = chan ? '[v0]' : '[v]', logo = chan ? ';[v0][1:v]overlay=0:0:eof_action=repeat[v]' : '';
+    const POST = FILT + ZOOM, capIn = chan ? 2 : 1;
+    const out = (chan || capY >= 0) ? '[v0]' : '[v]';
+    const logo = (chan ? `;[v0][1:v]overlay=0:0:eof_action=repeat${capY >= 0 ? '[v1]' : '[v]'}` : '')
+      + (capY >= 0 ? `;${chan ? '[v1]' : '[v0]'}[${capIn}:v]overlay=0:${capY}:eof_action=repeat[v]` : '');
     if ($('#mode').value === 'crop') {
       const cw = Math.floor(vh * 9 / 16 / 2) * 2;
       let vf;
@@ -554,15 +576,17 @@ async function makeClip(i) {
       throw new Error('Could not make this clip. Try Fast 720p quality or a shorter clip.');
     }
     const data = await ff.readFile('clip.mp4'); await ff.deleteFile('clip.mp4');
+    for (const f of tmp) { try { await ff.deleteFile(f); } catch (_) {} }
     if (c.url) URL.revokeObjectURL(c.url);
     c.url = URL.createObjectURL(new Blob([data.buffer], { type: 'video/mp4' }));
     const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40);
     const v = showVideo(i, c.url, { muted: false }); v.dataset.done = '1';
-    card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${base}_clip${i + 1}.mp4">⬇ Download MP4</a>`;
-    c.base = base; const runCaps = capUI(i);
+    const fn = `${base}_clip${i + 1}${c.caps ? '_captions' : ''}.mp4`;
+    card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${fn}">⬇ Download${c.caps ? ' (with captions)' : ' MP4'}</a>`;
+    c.base = base; capUI(i);
     info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · ${Math.round((performance.now() - t0) / 1000)}s`;
-    setBar(1); setTimeout(hideBar, 500); status('Clip ' + (i + 1) + ' is ready.');
-    if ($('#capLang').value !== 'off') { status('Clip ' + (i + 1) + ': adding captions…'); await runCaps(true); status('Clip ' + (i + 1) + ' is ready with captions.'); }
+    setBar(1); setTimeout(hideBar, 500);
+    status('Clip ' + (i + 1) + (c.caps ? ' is ready with captions.' : lang !== 'off' ? ' is ready (no speech found for captions).' : ' is ready.'));
   } catch (e) {
     console.error(e, lastLog.join('\n'));
     status('Error: ' + (e.message || e), true); hideBar(); btn.textContent = 'Make clip';
@@ -571,48 +595,19 @@ async function makeClip(i) {
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
-const capLib = async () => capMod || (capMod = await import('./captions.js?v=2'));
+const capLib = async () => capMod || (capMod = await import('./captions.js?v=3'));
+/* per clip: change caption language (remakes the clip) and download the .srt file */
 function capUI(i) {
   const c = clips[i], card = $('#clip' + i), box = card.querySelector('.info');
+  card.querySelector('.capbox')?.remove();
   const wrap = document.createElement('div'); wrap.className = 'capbox';
   wrap.innerHTML = `<select class="cl" aria-label="Caption language"><option value="auto">Auto language</option><option value="english">English</option><option value="urdu">Urdu</option><option value="hindi">Hindi</option></select>
-    <button class="ghostbtn solid capgo">Add captions</button><div class="capmsg"></div><div class="capout"></div>`;
+    <button class="ghostbtn solid capgo">${c.caps ? 'Redo captions' : 'Add captions'}</button><div class="capout"></div>`;
   box.after(wrap);
-  const msg = wrap.querySelector('.capmsg'), out = wrap.querySelector('.capout'), go = wrap.querySelector('.capgo');
-  const pre = $('#capLang').value; if (pre !== 'off') wrap.querySelector('.cl').value = pre;
-  const run = async auto => {
-    go.disabled = true; out.innerHTML = '';
-    try {
-      const lib = await capLib();
-      const words = await lib.transcribe(await (await fetch(c.url)).blob(), wrap.querySelector('.cl').value, t => { msg.textContent = t; });
-      if (!words.length) { msg.textContent = 'No speech found in this clip.'; return; }
-      const gs = lib.groups(words); c.caps = gs; msg.textContent = 'Captions ready (' + words.length + ' words). Press play to see them.';
-      const fr = card.querySelector('.frame'), v = fr.querySelector('video');
-      fr.querySelector('.capov')?.remove();
-      const ov = document.createElement('div'); ov.className = 'capov'; fr.appendChild(ov);
-      const tick = () => { const g = lib.groupAt(gs, v.currentTime); ov.innerHTML = g ? g.words.map(w => `<span class="${v.currentTime >= w.s - 0.02 && v.currentTime <= w.e + 0.05 ? 'on' : ''}">${w.w.replace(/</g, '&lt;')}</span>`).join(' ') : ''; if (!v.paused && !v.ended) requestAnimationFrame(tick); };
-      v.addEventListener('play', tick); v.addEventListener('seeked', tick); v.addEventListener('timeupdate', tick);
-      const srt = URL.createObjectURL(new Blob([lib.toSrt(gs)], { type: 'text/plain' }));
-      out.innerHTML = `<a class="dl" href="${srt}" download="${c.base}_clip${i + 1}.srt">⬇ Captions file (.srt)</a><button class="ghostbtn burn">Save video with captions</button>`;
-      const burnIt = async b => {
-        if (b) b.disabled = true; msg.textContent = 'Saving video with captions… keep this tab open and visible.';
-        try {
-          const r = await lib.burn(c.url, gs, p => { msg.textContent = 'Saving video with captions… ' + Math.round(p * 100) + '% (keep this tab open)'; setBar(p); });
-          const u = URL.createObjectURL(r.blob); msg.textContent = 'Video with captions is ready.'; hideBar();
-          const fn = `${c.base}_clip${i + 1}_captions.${r.ext}`;
-          out.insertAdjacentHTML('beforeend', `<a class="dl" href="${u}" download="${fn}">⬇ Download video with captions</a>`);
-          const main = card.querySelector('.acts a.dl'); if (main) { main.href = u; main.download = fn; main.textContent = '⬇ Download (with captions)'; }
-        } catch (e) { console.error(e); msg.textContent = 'Error: ' + (e.message || e); } finally { if (b) b.disabled = false; }
-      };
-      out.querySelector('.burn').onclick = ev => { if (busy) return; busy = true; burnIt(ev.target).finally(() => { busy = false; }); };
-      if (auto) await burnIt(out.querySelector('.burn'));
-    } catch (e) { console.error(e); msg.textContent = 'Error: ' + (e.message || e) + ' (needs internet the first time)'; }
-    finally { go.disabled = false; }
-  };
-  go.onclick = () => { if (busy) return; busy = true; run(false).finally(() => { busy = false; }); };
-  return run;
+  const pre = c.capLang || $('#capLang').value; if (pre !== 'off') wrap.querySelector('.cl').value = pre;
+  if (c.caps) capMod && (wrap.querySelector('.capout').innerHTML = `<a class="dl" href="${URL.createObjectURL(new Blob([capMod.toSrt(c.caps)], { type: 'text/plain' }))}" download="${c.base}_clip${i + 1}.srt">⬇ Captions file (.srt)</a>`);
+  wrap.querySelector('.capgo').onclick = () => makeClip(i, wrap.querySelector('.cl').value);
 }
-
 let makingAll = false;
 async function makeAll() {
   if (makingAll) return; makingAll = true; $('#renderAll').disabled = true;

@@ -1,25 +1,30 @@
 // In-browser captions: Whisper runs on the user's device (transformers.js). The video is never uploaded.
 // Only the speech model files are downloaded (once, then cached by the browser) from jsDelivr / Hugging Face.
 const TJS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
-const MODEL = 'onnx-community/whisper-base_timestamped';
-let asr = null, loading = null;
+// English: small fast model. Urdu / Hindi: bigger model, much better words (one-time ~240 MB download, then cached).
+const MODELS = { base: 'onnx-community/whisper-base_timestamped', small: 'onnx-community/whisper-small_timestamped' };
+const pipes = {}, loading = {};
 
-export async function loadAsr(onStatus) {
-  if (asr) return asr;
-  if (!loading) loading = (async () => {
+export async function loadAsr(onStatus, size = 'base') {
+  if (pipes[size]) return pipes[size];
+  if (!loading[size]) loading[size] = (async () => {
     const { pipeline } = await import(TJS);
     const files = {};
     const cb = p => {
       if (p && p.file && p.total) files[p.file] = [p.loaded || 0, p.total];
       const all = Object.values(files); const l = all.reduce((a, b) => a + b[0], 0), t = all.reduce((a, b) => a + b[1], 0);
-      if (t && onStatus) onStatus('Downloading speech model (one time)… ' + Math.round(l / t * 100) + '%');
+      if (t && onStatus) onStatus('Downloading speech model (one time, ' + Math.round(t / 1048576) + ' MB)… ' + Math.round(l / t * 100) + '%');
     };
+    let asr = null;
     try {
-      if (navigator.gpu) asr = await pipeline('automatic-speech-recognition', MODEL, { device: 'webgpu', dtype: { encoder_model: 'fp32', decoder_model_merged: 'q4' }, progress_callback: cb });
+      const ad = navigator.gpu && await navigator.gpu.requestAdapter(), f16 = !!(ad && ad.features.has('shader-f16'));
+      const enc = size === 'base' ? 'fp32' : (f16 ? 'fp16' : 'fp32');
+      if (ad) asr = await pipeline('automatic-speech-recognition', MODELS[size], { device: 'webgpu', dtype: { encoder_model: enc, decoder_model_merged: 'q4' }, progress_callback: cb });
     } catch (e) { console.warn('WebGPU failed, using CPU', e); asr = null; }
-    if (!asr) asr = await pipeline('automatic-speech-recognition', MODEL, { device: 'wasm', dtype: 'q8', progress_callback: cb });
-  })().catch(e => { loading = null; throw e; });
-  await loading; return asr;
+    if (!asr) asr = await pipeline('automatic-speech-recognition', MODELS[size], { device: 'wasm', dtype: 'q8', progress_callback: cb });
+    pipes[size] = asr;
+  })().catch(e => { loading[size] = null; throw e; });
+  await loading[size]; return pipes[size];
 }
 
 export async function decode16k(blob) {
@@ -32,7 +37,7 @@ export async function decode16k(blob) {
 }
 
 export async function transcribe(blob, lang, onStatus) {
-  const pipe = await loadAsr(onStatus);
+  const pipe = await loadAsr(onStatus, lang === 'urdu' || lang === 'hindi' ? 'small' : 'base');
   onStatus && onStatus('Reading the clip audio…');
   const audio = await decode16k(blob);
   onStatus && onStatus('Writing captions… (this can take a minute)');
@@ -81,6 +86,33 @@ export function drawCaption(ctx, W, H, g, t) {
     ctx.strokeText(w.w, x, y); ctx.fillText(w.w, x, y);
     x += ctx.measureText(w.w).width + sp();
   }
+}
+
+// caption track for ffmpeg: one transparent PNG strip per caption state + an ffconcat timeline.
+// ffmpeg lays it over the clip in the same pass that makes the clip, so the video stays smooth.
+export async function capTrack(gs, W, H) {
+  const bh = Math.round(H * 0.2 / 2) * 2, y0 = Math.round((H * 0.78 - bh * 0.62) / 2) * 2;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = bh; const ctx = cv.getContext('2d');
+  const png = async () => new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/png'))).arrayBuffer());
+  const files = [{ name: 'cap_b.png', data: await png() }];   // blank
+  const lines = ['ffconcat version 1.0']; let cur = 0, n = 0, last = 'cap_b.png';
+  const add = (f, d) => { if (d <= 0.005) return; lines.push(`file '${f}'`, 'duration ' + d.toFixed(3)); last = f; };
+  for (let k = 0; k < gs.length; k++) {
+    const g = gs[k], next = gs[k + 1];
+    const s = Math.max(g.s, cur), e = Math.min(Math.max(g.e + 0.12, s + 0.3), next ? next.s : Infinity);
+    if (e <= s) continue;
+    add('cap_b.png', s - cur);
+    const pts = [s, ...g.words.map(w => w.s).filter(t => t > s + 0.05 && t < e - 0.05), e];
+    for (let j = 0; j < pts.length - 1; j++) {
+      ctx.clearRect(0, 0, W, bh); ctx.save(); ctx.translate(0, -y0);
+      drawCaption(ctx, W, H, g, (pts[j] + pts[j + 1]) / 2); ctx.restore();
+      const name = 'cap_' + (n++) + '.png'; files.push({ name, data: await png() });
+      add(name, pts[j + 1] - pts[j]);
+    }
+    cur = e;
+  }
+  add('cap_b.png', 1); lines.push(`file '${last}'`);
+  return { files, list: lines.join('\n') + '\n', y: y0 };
 }
 
 // burn captions into a new video by replaying the clip onto a canvas (real time)
