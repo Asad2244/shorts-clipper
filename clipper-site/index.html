@@ -432,12 +432,13 @@ $('#analyze').addEventListener('click', async () => {
     clips = detect(pcm, 8000, L, K, total).map(c => ({ ...c, url: null, thumb: null }));
     if (!clips.length) throw new Error('No clear peaks found. Try a different video.');
     setBar(1); setTimeout(hideBar, 600);
-    status('Found ' + clips.length + ' clips. Press play to preview, then Make clip.');
+    status('Found ' + clips.length + ' clips. Making all of them now…');
     renderList(); makeThumbs();
   } catch (e) {
     console.error(e, lastLog.join('\n'));
     status('Error: ' + (e.message || e), true); hideBar();
   } finally { busy = false; $('#analyze').disabled = false; onProg = null; }
+  if (clips.length) makeAll();   // make every clip right away (captions, filter, zoom, channel name)
 });
 
 /* ---------- clip cards ---------- */
@@ -612,11 +613,24 @@ function capUI(i) {
   return run;
 }
 
-$('#renderAll').addEventListener('click', async () => {
-  $('#renderAll').disabled = true;
-  for (let i = 0; i < clips.length; i++) { while (busy) await new Promise(r => setTimeout(r, 200)); if (!clips[i].url) await makeClip(i); }
-  $('#renderAll').disabled = false;
-});
+let makingAll = false;
+async function makeAll() {
+  if (makingAll) return; makingAll = true; $('#renderAll').disabled = true;
+  const list = clips;
+  try {
+    for (let i = 0; i < list.length; i++) {
+      if (clips !== list) break;   // a new video was loaded
+      while (busy) await new Promise(r => setTimeout(r, 200));
+      if (!list[i].url) {
+        $('#rtitle').textContent = `Making clip ${i + 1} of ${list.length}… keep this tab open`;
+        $('#clip' + i)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await makeClip(i);
+      }
+    }
+    if (clips === list) { $('#rtitle').textContent = list.length + ' clips ready'; status('All ' + list.length + ' clips are ready. Press Download on each clip.'); }
+  } finally { makingAll = false; $('#renderAll').disabled = false; }
+}
+$('#renderAll').addEventListener('click', makeAll);
 </script>
 </body>
 </html>
