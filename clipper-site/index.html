@@ -102,6 +102,14 @@
   .trim label{font-size:11px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
   .trim input{background:var(--in);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:14px;width:100%}
   .acts{display:grid;gap:8px}
+  .langpick{margin:2px 0 14px;text-align:center}
+  .lpq{font-weight:800;font-size:16px;margin:4px 0 10px}
+  .lpbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .lp{background:var(--in);color:var(--text);border:1px solid var(--line2);border-radius:99px;padding:11px 20px;font:700 15px Inter,system-ui;cursor:pointer}
+  .lp:hover{border-color:var(--acc)}.lp.on{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+  .lpmsg{color:#ffb4b4;font-size:14px;min-height:20px;margin-top:8px}
+  @keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .shake{animation:sh .45s}
   .ytbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .acts .yt{background:var(--panel2);color:var(--text);border:1px solid var(--line2)}.ytmsg{font-size:12.5px;color:var(--mute);line-height:1.45}.ytmsg a{color:var(--acc)}.ytmsg.err{color:#ff9a9a}
   .acts button,.acts a{border:0;border-radius:99px;padding:11px;font:600 14px Inter,system-ui;cursor:pointer;text-align:center;text-decoration:none}
@@ -207,9 +215,10 @@
 
       <!-- UPLOAD -->
       <div id="paneFile">
+        <div class="langpick" id="langpick"><div class="lpq">1️⃣ Which captions do you want?</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
         <div id="drop" class="drop" tabindex="0">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></div>
-          <div><b id="dropTitle">Tap here to pick your video</b><small>🔒 Your video stays on your phone. Nothing is uploaded.</small></div>
+          <div><b id="dropTitle">2️⃣ Tap here to pick your video</b><small>🔒 Your video stays on your phone. Nothing is uploaded.</small></div>
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
         <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
@@ -433,11 +442,22 @@ $('#openApp').onclick = () => {
 
 /* ---------- file picking ---------- */
 const drop = $('#drop'), fileInput = $('#file');
-drop.addEventListener('click', () => fileInput.click());
-drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+/* caption language is asked FIRST (before the video is picked) */
+const LP = document.querySelectorAll('.lp'); let capChosen = false;
+function setLang(v, save) {
+  $('#capLang').value = v; LP.forEach(b => b.classList.toggle('on', b.dataset.v === v)); capChosen = true; $('#lpmsg').textContent = '';
+  if (save) { try { localStorage.setItem('capLang', v); } catch (_) {} }
+}
+function nudgeLang() { const lp = $('#langpick'); $('#lpmsg').textContent = '👆 Please choose your caption language first.'; lp.classList.remove('shake'); void lp.offsetWidth; lp.classList.add('shake'); lp.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+LP.forEach(b => b.onclick = () => setLang(b.dataset.v, true));
+$('#capLang').addEventListener('change', () => { const v = $('#capLang').value; LP.forEach(b => b.classList.toggle('on', b.dataset.v === v)); if (v !== 'auto') capChosen = true; });
+try { const sv = localStorage.getItem('capLang'); if (sv && ['english', 'roman', 'urdu'].includes(sv)) setLang(sv, false); } catch (_) {}
+const openPicker = () => { if (!capChosen) { nudgeLang(); return; } fileInput.click(); };
+drop.addEventListener('click', openPicker);
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } });
 ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
-drop.addEventListener('drop', e => { if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+drop.addEventListener('drop', e => { if (!capChosen) { nudgeLang(); return; } if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
 fileInput.addEventListener('change', () => { if (fileInput.files[0]) pick(fileInput.files[0]); });
 $('#mode').addEventListener('change', () => $('#offWrap').classList.toggle('hidden', $('#mode').value !== 'crop'));
 

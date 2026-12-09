@@ -20,13 +20,15 @@ $PER_HOUR = 60;                     // requests per visitor IP per hour
 function out($code, $data) { http_response_code($code); echo json_encode($data, JSON_UNESCAPED_UNICODE); exit; }
 
 
-// Roman Urdu: Whisper writes Urdu script, so a language model converts each word to Roman letters.
-// Tries a few free Groq models in order; the last error is kept in $ROM_DBG so a failure can be seen.
+// Whisper sometimes mishears names and English words inside Urdu speech (for example "kitchen" heard as "cushion").
+// A free Groq language model reads the whole sentence and fixes only the clearly wrong words
+// (same number of words, same order). For Roman Urdu it also writes each word in Latin letters.
+// If it fails, the original words are used and the reason is kept in $ROM_DBG.
 $ROM_DBG = '';
-function romanize($key, $words) {
+$SYS_ROMAN = 'You turn speech-recognition output into clean Roman Urdu captions. The input is a JSON array of words from a spoken Urdu transcript (Urdu script; English words may appear in Urdu script or be misspelled). A machine recognised the speech, so some words are wrong. Step 1: using the whole sentence as context, replace a word ONLY when it is clearly a mistake or makes no sense, with the word that was most likely said (for example an English word like kitchen that was written as cushion). Step 2: write every word in Roman Urdu (Latin letters) the way people type it in chat: main, hai, kya, nahi, aap, zindagi, shukriya. English words stay in normal English spelling. Reply with JSON only: {"words":[...]} with EXACTLY the same number of items in the same order, one word for each input word, no punctuation.';
+$SYS_URDU = 'You fix speech-recognition mistakes in an Urdu transcript. The input is a JSON array of words in Urdu script. Using the whole sentence as context, replace a word ONLY when it is clearly wrong or makes no sense, with the word that was most likely said (this includes English words spoken inside Urdu that were misheard, for example the Urdu-script word for cushion when the story is about a kitchen with a stove: the speaker said kitchen, so write it as کچن). Do not rewrite, reorder, add or remove anything else. Keep Urdu script (English loanwords stay in Urdu script). Reply with JSON only: {"words":[...]} with EXACTLY the same number of items in the same order.';
+function llmWords($key, $list, $sys) {
   global $ROM_DBG;
-  $list = array_map(function ($w) { return $w['w']; }, $words);
-  $sys = 'You convert Urdu or Hindi words into Roman Urdu (Latin letters) the way people type it in chat, for example: main, hai, kya, nahi, aap, zindagi, shukriya. Keep English words in normal English spelling. Reply with JSON only: {"words":[...]} with EXACTLY the same number of items in the same order, one Roman word for each input word, no punctuation.';
   foreach (['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'] as $model) {
     $payload = ['model' => $model, 'temperature' => 0, 'response_format' => ['type' => 'json_object'],
       'messages' => [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => json_encode(['words' => $list], JSON_UNESCAPED_UNICODE)]]];
@@ -39,7 +41,7 @@ function romanize($key, $words) {
     $out = $o['words'] ?? null;
     if (!is_array($out) || count($out) !== count($list)) { $ROM_DBG .= $model . ':count ' . (is_array($out) ? count($out) : 'none') . '/' . count($list) . ' | '; continue; }
     $clean = [];
-    foreach ($out as $k => $r) { $r = trim(preg_replace("/[^\p{L}\p{N}\x27\-]/u", "", (string)$r)); $clean[] = $r !== '' ? $r : $list[$k]; }
+    foreach ($out as $k => $r) { $r = trim(preg_replace("/[^\p{L}\p{M}\p{N}\x27\x{200C}\x{200D}\-]/u", "", (string)$r)); $clean[] = $r !== '' ? $r : $list[$k]; }
     return $clean;
   }
   return null;
@@ -115,10 +117,16 @@ foreach (($j['words'] ?? []) as $w) {
   if ($t === '') continue;
   $words[] = ['w' => $t, 's' => round((float)$w['start'], 2), 'e' => round((float)$w['end'], 2)];
 }
-if ($mode === 'roman' && count($words) > 0) {
-  $rom = romanize($key, $words);
-  if ($rom) { foreach ($words as $i => $w) $words[$i]['w'] = $rom[$i]; }
+$fixed = false;
+if (count($words) > 0 && ($mode === 'roman' || $mode === 'urdu')) {
+  $list = array_map(function ($w) { return $w['w']; }, $words);
+  $new = llmWords($key, $list, $mode === 'roman' ? $SYS_ROMAN : $SYS_URDU);
+  if ($new && $mode === 'urdu') {   // safety: if the model rewrote too much, keep the original
+    $chg = 0; foreach ($new as $i => $t) { if ($t !== $list[$i]) $chg++; }
+    if ($chg > count($list) * 0.3) { $ROM_DBG .= 'too many changes ' . $chg . ' | '; $new = null; }
+  }
+  if ($new) { foreach ($words as $i => $w) $words[$i]['w'] = $new[$i]; $fixed = true; }
 }
-$resp = ['words' => $words, 'lang' => $j['language'] ?? '', 'roman' => ($mode === 'roman' && !empty($rom))];
-if ($mode === 'roman' && empty($rom)) { global $ROM_DBG; $resp['rom_dbg'] = $ROM_DBG; }
+$resp = ['words' => $words, 'lang' => $j['language'] ?? '', 'roman' => ($mode === 'roman' && $fixed), 'fixed' => $fixed];
+if (($mode === 'roman' || $mode === 'urdu') && !$fixed) { $resp['dbg'] = $ROM_DBG; }
 out(200, $resp);
