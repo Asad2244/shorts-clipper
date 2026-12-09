@@ -5,200 +5,220 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Free Shorts Clipper – Turn Long Videos into HD 9:16 Clips (No Upload, No Watermark)</title>
 <meta name="description" content="Free tool that finds the most exciting moments in a long video and cuts them into HD vertical 9:16 clips for YouTube Shorts, Reels and TikTok. Runs in your browser: your video is never uploaded. No signup, no watermark.">
-<meta name="theme-color" content="#07080c"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#07080c;--panel:#10131a;--panel2:#161a23;--line:#232836;--text:#f2f4fa;--mute:#8e97aa;--p1:#7c5cff;--p2:#c04bff;--hot:#ff5d73;--ok:#34d399;--r:18px}
+  :root{--bg:#000;--panel:#0c0c0e;--panel2:#141417;--line:#222226;--line2:#2e2e33;--text:#f5f5f7;--mute:#8b8b94;--dim:#5e5e66;--acc:#c6f432;--acc2:#7ee0a1;--p1:#c6f432;--p2:#7ee0a1;--hot:#ff6b6b;--ok:#c6f432;--r:16px}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth}
-  body{margin:0;font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;
-    background-image:radial-gradient(800px 420px at 50% -8%,#5b3df522,transparent 70%),radial-gradient(500px 300px at 100% 30%,#c04bff14,transparent 70%)}
-  .wrap{max-width:1100px;margin:0 auto;padding:0 16px 80px}
-  #topbar{position:fixed;left:0;right:0;top:0;height:3px;z-index:60}
-  #topfill{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));transition:width .25s}
-  nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
-  .logo{font-weight:800;font-size:19px;display:flex;gap:9px;align-items:center}
-  .logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--p1),var(--p2));display:grid;place-items:center;font-style:normal;font-size:15px}
-  .pill{font-size:12px;color:var(--mute);border:1px solid var(--line);padding:6px 12px;border-radius:99px;background:#ffffff06}
+  body{margin:0;font:15.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+  body:before{content:"";position:fixed;inset:0 0 auto 0;height:420px;pointer-events:none;z-index:-1;background:radial-gradient(50% 100% at 50% 0%,#15170f 0%,transparent 75%)}
+  a{color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px 80px}
+  #topbar{position:fixed;left:0;right:0;top:0;height:2px;z-index:60}
+  #topfill{display:block;height:100%;width:0;background:var(--acc);transition:width .25s}
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;background:#000000cc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid #ffffff0d;margin:0 -20px;padding-left:20px;padding-right:20px}
+  .logo{font-weight:700;font-size:17px;display:flex;gap:9px;align-items:center;letter-spacing:-.3px;text-decoration:none}
+  .logo i{width:26px;height:26px;border-radius:7px;background:var(--acc);color:#000;display:grid;place-items:center;font-style:normal}
+  .logo i svg{width:15px;height:15px}
+  .links{display:flex;gap:26px;font-size:14px;color:var(--mute)}
+  .links a{text-decoration:none}.links a:hover{color:var(--text)}
+  .navcta{background:#fff;color:#000;text-decoration:none;font-weight:600;font-size:14px;padding:9px 16px;border-radius:99px;white-space:nowrap}
+  .navcta:hover{background:#e9e9ec}
   /* hero */
-  .hero{text-align:center;padding:34px 0 10px}
-  .eyebrow{display:inline-block;font-size:12.5px;font-weight:600;color:#cdbfff;background:#7c5cff1f;border:1px solid #7c5cff44;padding:6px 12px;border-radius:99px}
-  h1{font-size:clamp(32px,7vw,62px);line-height:1.04;margin:16px 0 14px;letter-spacing:-1.5px;font-weight:800}
-  h1 span{background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lead{color:var(--mute);margin:0 auto 26px;max-width:620px;font-size:clamp(15px,2.4vw,18px)}
+  .hero{text-align:center;padding:64px 0 10px}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
+  h1{font-size:clamp(34px,6.6vw,66px);line-height:1.06;margin:16px auto 18px;letter-spacing:-2px;font-weight:700;max-width:900px}
+  h1 em{font-style:normal;color:#fff}
+  .cash{display:inline-block;height:.92em;width:1.55em;vertical-align:-.1em;margin:0 .12em;position:relative}
+  .cash svg{position:absolute;inset:-.12em -.1em;width:calc(100% + .2em);height:calc(100% + .24em);filter:drop-shadow(0 .06em .12em #0009)}
+  .lead{color:var(--mute);margin:0 auto 30px;max-width:600px;font-size:clamp(15px,2.2vw,17.5px)}
   /* command box */
-  .cmd{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 20px 60px #00000066,0 0 0 1px #7c5cff11}
-  .seg{display:flex;gap:4px;background:#0a0c12;border-radius:14px;padding:4px;margin-bottom:10px}
-  .seg button{flex:1;background:transparent;color:var(--mute);border:0;border-radius:11px;padding:10px;font:600 14px system-ui;cursor:pointer}
-  .seg button.on{background:var(--panel2);color:#fff;box-shadow:inset 0 0 0 1px #2d3447}
+  .cmd{max-width:720px;margin:0 auto;background:linear-gradient(#111113,#0b0b0d);border:1px solid var(--line);border-radius:24px;padding:10px;box-shadow:0 30px 80px #000,0 0 0 1px #ffffff05 inset;text-align:left}
+  .seg{display:flex;gap:4px;background:#000;border:1px solid var(--line);border-radius:99px;padding:4px;margin-bottom:10px}
+  .seg button{flex:1;background:transparent;color:var(--mute);border:0;border-radius:99px;padding:9px;font:600 14px Inter,system-ui;cursor:pointer}
+  .seg button.on{background:var(--panel2);color:#fff;box-shadow:inset 0 0 0 1px var(--line2)}
   .inrow{display:flex;gap:8px;align-items:stretch}
-  .inrow input[type=url]{flex:1;min-width:0;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:14px;padding:15px 16px;font:inherit;font-size:16px}
-  .inrow input:focus{outline:2px solid #7c5cff77;border-color:transparent}
-  .go{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:0;border-radius:14px;padding:0 26px;font:700 16px system-ui;cursor:pointer;white-space:nowrap;min-height:50px}
-  .go:hover{filter:brightness(1.1)}
-  .go:disabled{opacity:.5;cursor:not-allowed}
-  .drop{display:flex;align-items:center;gap:14px;border:2px dashed #34405a;border-radius:16px;padding:20px 18px;cursor:pointer;background:#0a0c12;text-align:left;transition:.15s}
-  .drop:hover,.drop.over{border-color:var(--p1);background:#7c5cff10}
-  .drop .ic{font-size:30px}
-  .drop b{display:block;font-size:16px;word-break:break-word}
-  .drop small{color:var(--mute)}
+  .inrow input[type=url]{flex:1;min-width:0;background:#000;border:1px solid var(--line);color:var(--text);border-radius:99px;padding:14px 20px;font:inherit;font-size:16px}
+  .inrow input:focus{outline:0;border-color:#c6f43266}
+  .go{background:#fff;color:#000;border:0;border-radius:99px;padding:0 26px;font:600 15.5px Inter,system-ui;cursor:pointer;white-space:nowrap;min-height:50px;transition:transform .12s,background .12s}
+  .go:hover{background:#ececef}.go:active{transform:scale(.98)}
+  .go:disabled{opacity:.45;cursor:not-allowed}
+  .drop{display:flex;align-items:center;gap:16px;border:1px dashed var(--line2);border-radius:18px;padding:22px 20px;cursor:pointer;background:#000;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--acc);background:#c6f4320a}
+  .drop .ic{width:44px;height:44px;flex:none;border-radius:12px;background:var(--panel2);border:1px solid var(--line2);display:grid;place-items:center;color:var(--acc)}
+  .drop .ic svg{width:22px;height:22px}
+  .drop b{display:block;font-size:16px;font-weight:600;word-break:break-word}
+  .drop small{color:var(--mute);font-size:13px}
   .hidden{display:none!important}
-  .trust{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:18px 0 0;color:var(--mute);font-size:13px}
+  .trust{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:center;margin:22px 0 0;color:var(--dim);font-size:13px}
+  .trust span:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle;opacity:.8}
   /* options */
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .chip{display:flex;align-items:center;gap:6px;background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 12px;font-size:12.5px;color:var(--mute)}
-  .chip select{background:transparent;color:var(--text);border:0;font:600 13.5px system-ui;padding:8px 4px;outline:0;cursor:pointer}
-  .chip select option{background:#10131a}
+  .chip{display:flex;align-items:center;gap:6px;background:#000;border:1px solid var(--line);border-radius:12px;padding:3px 6px 3px 12px;font-size:12.5px;color:var(--mute)}
+  .chip select{background:transparent;color:var(--text);border:0;font:600 13.5px Inter,system-ui;padding:8px 4px;outline:0;cursor:pointer}
+  .chip select option{background:#111}
   .chip.tg{padding:9px 12px;cursor:pointer;color:var(--text);font-weight:600}
-  .chip.tg input{accent-color:var(--p1);width:16px;height:16px}
-  .optnote{font-size:12.5px;color:var(--mute);margin-top:10px;text-align:left}
-  #status{color:var(--mute);font-size:14px;min-height:20px;margin-top:12px;text-align:left}
+  .chip.tg input{accent-color:var(--acc);width:16px;height:16px}
+  .optnote{font-size:12.5px;color:var(--mute);margin-top:10px}
+  #status{color:var(--mute);font-size:14px;min-height:20px;margin-top:12px}
   #status.err{color:#ff8e8e}
-  .bar{height:6px;background:#1b2030;border-radius:99px;overflow:hidden;margin-top:12px}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p1),var(--p2),var(--hot));transition:width .2s}
-  .note{font-size:13px;color:var(--mute);background:#ffffff07;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px;text-align:left}
+  .bar{height:4px;background:#1a1a1d;border-radius:99px;overflow:hidden;margin-top:12px}
+  .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+  .note{font-size:13px;color:var(--mute);background:#ffffff05;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:12px}
   .note b{color:var(--text)}
   /* results */
-  #results{margin-top:40px}
-  .rhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
-  .rhead h2{margin:0;font-size:24px;letter-spacing:-.5px}
+  #results{margin-top:48px}
+  .rhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .rhead h2{margin:0;font-size:24px;letter-spacing:-.6px;font-weight:700}
   .rhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
-  .ghostbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:11px 16px;font:600 14px system-ui;cursor:pointer}
-  .ghostbtn.solid{background:linear-gradient(135deg,var(--p1),var(--p2));border:0;color:#fff}
+  .ghostbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:99px;padding:10px 16px;font:600 14px Inter,system-ui;cursor:pointer}
+  .ghostbtn.solid{background:#fff;border:0;color:#000}
   .ghostbtn:disabled{opacity:.5;cursor:not-allowed}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-  .clip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+  .clip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}
+  .clip:hover{border-color:var(--line2)}
   .frame{position:relative;aspect-ratio:9/16;background:#000 center/cover no-repeat;overflow:hidden}
   .frame .bg{position:absolute;inset:-20px;background:center/cover;filter:blur(18px) brightness(.55)}
   .frame .fg{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);width:100%;aspect-ratio:16/9;background:center/cover}
   .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;border-radius:0;max-height:none}
-  .score{position:absolute;left:10px;top:10px;z-index:3;display:flex;align-items:baseline;gap:4px;background:#000000aa;backdrop-filter:blur(6px);border:1px solid #ffffff22;border-radius:12px;padding:5px 10px}
-  .score b{font-size:20px;line-height:1;background:linear-gradient(90deg,#ffb347,var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .score small{font-size:10px;color:#fff9;text-transform:uppercase;letter-spacing:.5px}
-  .dur{position:absolute;right:10px;top:10px;z-index:3;font-size:12px;font-weight:700;background:#000000aa;border-radius:8px;padding:4px 8px}
+  .score{position:absolute;left:10px;bottom:10px;z-index:3;display:flex;align-items:baseline;gap:5px;background:#000000b3;backdrop-filter:blur(6px);border:1px solid #ffffff1f;border-radius:10px;padding:5px 9px}
+  .score b{font-size:19px;line-height:1;color:var(--acc);font-weight:700}
+  .score small{font-size:9.5px;color:#fff9;text-transform:uppercase;letter-spacing:.8px}
+  .dur{position:absolute;right:10px;top:10px;z-index:3;font-size:12px;font-weight:600;background:#000000b3;border-radius:8px;padding:4px 8px}
   .play{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:linear-gradient(transparent 55%,#000000bb);border:0;cursor:pointer}
-  .play span{width:54px;height:54px;border-radius:50%;background:#ffffffee;color:#111;display:grid;place-items:center;font-size:20px;padding-left:3px;box-shadow:0 6px 24px #0008}
+  .play span{width:52px;height:52px;border-radius:50%;background:#fffffff0;color:#000;display:grid;place-items:center;font-size:18px;padding-left:3px;box-shadow:0 6px 24px #0008}
   .meta{padding:12px 12px 14px;display:flex;flex-direction:column;gap:10px}
   .meta .tt{display:flex;justify-content:space-between;gap:6px;font-size:14px}
-  .meta .tt b{font-weight:700}
+  .meta .tt b{font-weight:600}
   .meta .tt span{color:var(--mute);font-variant-numeric:tabular-nums}
   .trim{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .trim label{font-size:11px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
-  .trim input{background:#0a0c12;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:14px;width:100%}
+  .trim input{background:#000;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:14px;width:100%}
   .acts{display:grid;gap:8px}
-  .acts button,.acts a{border:0;border-radius:11px;padding:11px;font:700 14px system-ui;cursor:pointer;text-align:center;text-decoration:none}
-  .mk{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
+  .acts button,.acts a{border:0;border-radius:99px;padding:11px;font:600 14px Inter,system-ui;cursor:pointer;text-align:center;text-decoration:none}
+  .mk{background:#fff;color:#000}
   .mk:disabled{opacity:.5}
-  .dl{background:var(--ok);color:#052e1b}
+  .dl{background:var(--acc);color:#0b1200}
   .info{font-size:12px;color:var(--mute);text-align:center}
   .srcwrap{margin-top:22px}
   .srcwrap summary{cursor:pointer;color:var(--mute);font-size:14px}
   .srcwrap video{max-width:560px;width:100%;border-radius:12px;background:#000;margin-top:10px;display:block}
   /* app tab */
   .applink{margin-top:4px}
-  .dlbtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#fff;font-weight:700;border-radius:14px;padding:13px 20px;background:var(--panel2);border:1px solid var(--line);margin-top:12px}
-  ol.how{margin:12px 0 0;padding-left:20px;color:var(--mute);text-align:left;font-size:14px} ol.how b{color:var(--text)}
-  .mini{color:var(--mute);font-size:13px;margin-top:8px;text-align:left}
+  .dlbtn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:#000;font-weight:600;border-radius:99px;padding:12px 20px;background:#fff;margin-top:12px}
+  ol.how{margin:12px 0 0;padding-left:20px;color:var(--mute);font-size:14px} ol.how b{color:var(--text)}
+  .mini{color:var(--mute);font-size:13px;margin-top:8px}
   /* sections */
-  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:64px}
-  .feat div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-  .feat h3{margin:8px 0 4px;font-size:17px}.feat p{margin:0;color:var(--mute);font-size:14px}.feat .e{font-size:26px}
-  h2.sec{font-size:26px;margin:56px 0 12px;letter-spacing:-.5px}
-  .faq{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px 18px}
-  .faq details{border-bottom:1px solid var(--line);padding:14px 0}.faq details:last-child{border:0}
-  .faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--mute);margin:8px 0 0}
-
-  .ic{width:30px;height:30px;color:#b9a6ff;display:block}
-  .feat h3{margin:10px 0 4px}
-  .who{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
-  .who div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;text-align:center}
-  .who .av{width:96px;height:96px;display:block;margin:0 auto 8px}.who h3{margin:6px 0 4px;font-size:17px}.who p{margin:0;color:var(--mute);font-size:14px}
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .steps div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-  .steps b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff}
-  .steps h3{margin:10px 0 4px;font-size:17px}.steps p{margin:0;color:var(--mute);font-size:14px}
-  .earn{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:18px auto 6px;max-width:820px;font-size:clamp(24px,5.6vw,38px);font-weight:800;line-height:1.2;text-align:center}
-  .earn span{background:linear-gradient(90deg,#facc15,#34d399);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .earn svg{width:clamp(70px,16vw,110px);height:auto;flex:none}
+  section.block{margin-top:110px}
+  .kicker{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc);text-align:center}
+  h2.sec{font-size:clamp(28px,4.6vw,44px);margin:10px auto 12px;letter-spacing:-1.4px;line-height:1.1;font-weight:700;text-align:center;max-width:760px}
+  .sub{color:var(--mute);text-align:center;max-width:580px;margin:0 auto 36px}
+  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .feat div{background:var(--panel);padding:26px 22px}
+  .feat h3{margin:14px 0 6px;font-size:16px;font-weight:600;letter-spacing:-.2px}.feat p{margin:0;color:var(--mute);font-size:14px}
+  .ic{width:22px;height:22px;color:var(--acc);display:block}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+  .steps div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+  .steps b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);color:var(--acc);font-size:13px}
+  .steps h3{margin:14px 0 6px;font-size:16px;font-weight:600}.steps p{margin:0;color:var(--mute);font-size:14px}
+  .cta2{text-align:center;margin-top:26px}
+  .cta2 a{display:inline-block;text-decoration:none;font-weight:600;font-size:14.5px;padding:12px 22px;border-radius:99px;border:1px solid var(--line2);background:var(--panel2)}
+  .cta2 a:hover{border-color:#c6f43266}
+  .who{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .who span{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:10px 18px;font-size:14.5px;color:var(--text)}
+  .who span i{font-style:normal;color:var(--mute);margin-left:6px;font-size:13px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:60px}
+  .stats div{border-top:1px solid var(--line);padding-top:16px}
+  .stats b{display:block;font-size:30px;letter-spacing:-1px;font-weight:700}.stats span{color:var(--mute);font-size:13.5px}
+  .faq{max-width:760px;margin:0 auto;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line);padding:18px 2px}
+  .faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary:after{content:"+";color:var(--mute);font-weight:400;font-size:20px;line-height:1}
+  .faq details[open] summary:after{content:"–"}
+  .faq p{color:var(--mute);margin:10px 0 0}
   .capbox{margin-top:10px;display:grid;gap:8px}
-  .capbox select{width:100%;background:#0a0c12;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}
+  .capbox select{width:100%;background:#000;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 10px;font:inherit;font-size:14px}
   .capmsg{color:var(--mute);font-size:13px}.capout{display:grid;gap:8px}
   .capov{position:absolute;left:4%;right:4%;bottom:20%;text-align:center;font:800 clamp(15px,5.2vw,26px)/1.15 Arial,Helvetica,sans-serif;color:#fff;text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 6px #000;pointer-events:none;z-index:3}
   .capov span.on{color:#ffe600}
   .ad{margin:20px 0;min-height:0}
-  footer{margin-top:50px;color:var(--mute);font-size:13px;text-align:center}
-  @media(max-width:560px){nav{gap:8px}nav .pill{display:none}nav .logo{white-space:nowrap;font-size:17px}nav a[href="tools/"]{background:#7c5cff22;border:1px solid #7c5cff55;color:#d8ccff!important;padding:10px 14px;border-radius:99px;font-weight:600;white-space:nowrap}footer a{display:inline-block;padding:10px 4px}}
-  @media(max-width:560px){.feat,.who{grid-template-columns:repeat(2,1fr);gap:10px}.feat div,.who div{padding:14px}.feat h3{font-size:15px}.feat p{font-size:13px}.steps{grid-template-columns:1fr}}
-  @media(max-width:560px){.go{padding:0 18px}.inrow{flex-direction:column}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.meta{padding:10px}.score b{font-size:17px}}
+  footer{margin-top:110px;border-top:1px solid var(--line);padding-top:26px;color:var(--dim);font-size:13px;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
+  footer nav{all:unset;display:flex;gap:18px;flex-wrap:wrap}
+  footer a{text-decoration:none;color:var(--mute)}footer a:hover{color:var(--text)}
+  @media(max-width:760px){.links{display:none}}
+  @media(max-width:560px){.hero{padding-top:40px}h1{letter-spacing:-1.2px}.go{padding:0 18px}.inrow{flex-direction:column}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.meta{padding:10px}.score b{font-size:16px}.feat{grid-template-columns:1fr}.steps{grid-template-columns:1fr}section.block{margin-top:80px}footer a{display:inline-block;padding:6px 0}}
 </style>
 </head>
 <body>
 <div id="topbar"><i id="topfill"></i></div>
 <div class="wrap">
 
-  <nav><div class="logo"><i>✂</i>Shorts Clipper</div><div class="pill">Free · No signup · No watermark</div><a href="tools/" style="color:#8e97aa;text-decoration:none;font-size:14px">Free tools</a></nav>
+  <nav><a class="logo" href="./"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg></i>Shorts Clipper</a>
+    <div class="links"><a href="#features">Features</a><a href="#how">How it works</a><a href="guide.html">Guide</a><a href="tools/">Free tools</a></div>
+    <a class="navcta" href="#top">Get clips free</a></nav>
 
-  <section class="hero">
-    <span class="eyebrow">Auto-clip long videos into Shorts</span>
-    <h1>1 long video → <span>10 viral clips</span>, in minutes.</h1>
-    <p class="lead">Drop a gameplay, stream or podcast video. We find the hottest moments and cut them into HD vertical clips for YouTube Shorts, Reels and TikTok.</p>
-    <div class="earn"><svg viewBox="0 0 140 100" aria-label="dollar bills" role="img"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/></linearGradient><linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bbf7d0"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs><g transform="rotate(-9 70 50)"><rect x="12" y="34" width="104" height="56" rx="9" fill="url(#bg1)" stroke="#0f5d2c" stroke-width="2"/><circle cx="64" cy="62" r="17" fill="#d9fbe5" opacity=".85"/></g><g transform="rotate(7 70 50)"><rect x="22" y="12" width="104" height="56" rx="9" fill="url(#bg2)" stroke="#0f5d2c" stroke-width="2"/><circle cx="74" cy="40" r="20" fill="#16a34a"/><circle cx="74" cy="40" r="20" fill="none" stroke="#d9fbe5" stroke-width="2"/><text x="74" y="50" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="28" fill="#fff">$</text><circle cx="36" cy="40" r="5" fill="#16a34a" opacity=".6"/><circle cx="112" cy="40" r="5" fill="#16a34a" opacity=".6"/></g></svg><span>Easy Shorts. Real dollars. We do the work for you.</span></div>
-    <p class="lead" style="margin-top:8px">We make the clips, captions, titles and hashtags for you. Add your videos, click one button, and post. It is that easy.</p>
-    <p style="margin:6px 0 0"><a href="#features" style="display:inline-block;padding:10px 20px;border-radius:99px;background:#7c5cff22;border:1px solid #7c5cff77;color:#e4dcff;font-weight:700;text-decoration:none">See all features &#8595;</a></p>
+  <section class="hero" id="top">
+    <span class="eyebrow">Free · No signup · No watermark</span>
+    <h1>Turn one long video <span class="cash" aria-hidden="true"><svg viewBox="0 0 260 150"><defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe9cf"/><stop offset=".55" stop-color="#bcd3a3"/><stop offset="1" stop-color="#9fbe84"/></linearGradient><symbol id="bill" viewBox="0 0 240 104"><rect width="240" height="104" rx="5" fill="url(#paper)"/><rect x="6" y="6" width="228" height="92" rx="3" fill="none" stroke="#3d6b42" stroke-width="2.5"/><rect x="11" y="11" width="218" height="82" rx="2" fill="none" stroke="#3d6b42" stroke-width="1" stroke-dasharray="2 2" opacity=".7"/><ellipse cx="120" cy="52" rx="30" ry="36" fill="#e9efd9" stroke="#3d6b42" stroke-width="2"/><circle cx="120" cy="44" r="12" fill="#5f8a5a"/><path d="M98 84c3-15 12-22 22-22s19 7 22 22z" fill="#5f8a5a"/><circle cx="58" cy="52" r="15" fill="none" stroke="#3d6b42" stroke-width="2"/><text x="58" y="58" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="17" fill="#3d6b42">$</text><circle cx="182" cy="52" r="15" fill="#3d6b42" opacity=".85"/><text x="22" y="30" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#2f5536">100</text><text x="218" y="88" text-anchor="end" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#2f5536">100</text><text x="218" y="30" text-anchor="end" font-family="Georgia,serif" font-weight="700" font-size="13" fill="#2f5536">100</text><text x="22" y="88" font-family="Georgia,serif" font-weight="700" font-size="13" fill="#2f5536">100</text></symbol></defs><use href="#bill" width="240" height="104" transform="translate(14 40) rotate(-14 120 52)"/><use href="#bill" width="240" height="104" transform="translate(10 26) rotate(-4 120 52)"/><use href="#bill" width="240" height="104" transform="translate(10 14) rotate(7 120 52)"/></svg></span> into <em>10 Shorts</em> ready to post</h1>
+    <p class="lead">Drop in a podcast, stream or gameplay video. Shorts Clipper finds the best moments, adds word-by-word captions and your channel name, and gives you clean HD 9:16 clips.</p>
 
     <div class="cmd">
       <div class="seg">
-        <button id="tabFile" class="on">📁 Upload video</button>
-        <button id="tabLink">🔗 Paste link</button>
+        <button id="tabFile" class="on">Upload video</button>
+        <button id="tabLink">Paste link</button>
       </div>
 
       <!-- UPLOAD -->
       <div id="paneFile">
         <div id="drop" class="drop" tabindex="0">
-          <div class="ic">📁</div>
-          <div><b id="dropTitle">Choose a video or drop it here</b><small>MP4, MOV, MKV, WEBM · stays on your device</small></div>
+          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></div>
+          <div><b id="dropTitle">Choose a video or drop it here</b><small>MP4, MOV, MKV or WEBM · your video stays on your device</small></div>
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
-        <div class="note hidden" id="mobNote">📱 <b>On a phone?</b> Pick a video under ~500 MB (Fast 720p is selected for speed). Tip on Android: tap <b>⋮ → Install app</b> once, then you can <b>Share</b> any video from your gallery straight to Shorts Clipper. Links like YouTube cannot be downloaded by a phone, so download the video first.</div>
+        <div class="note hidden" id="mobNote"><b>On a phone?</b> Pick a video under about 500 MB. Fast 720p is already selected so it finishes quicker. On Android you can tap <b>⋮ → Install app</b> once, then share any video from your gallery straight to Shorts Clipper.</div>
         <div id="settings" class="hidden">
           <div class="chips">
             <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
             <label class="chip">Clips<select id="count"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></label>
             <label class="chip">Quality<select id="quality"><option value="hd" selected>HD 1080p</option><option value="sd">Fast 720p</option></select></label>
-            <label class="chip">Style<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
-            <label class="chip tg"><input type="checkbox" id="enh" checked> ✨ Enhancer</label>
+            <label class="chip">Layout<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
+            <label class="chip tg"><input type="checkbox" id="enh" checked> Enhance</label>
             <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
           </div>
           <div class="chips" style="margin-top:8px">
             <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
             <label class="chip">Filter<select id="filt"><option value="none">None</option><option value="vivid" selected>Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cinema">Cinematic</option><option value="bw">Black &amp; white</option></select></label>
             <label class="chip">Zoom<select id="zoom"><option value="none">None</option><option value="slow" selected>Slow zoom in</option><option value="punch">Punch zoom</option></select></label>
-            <label class="chip" style="flex:1;min-width:180px">Channel<input id="chan" type="text" maxlength="30" placeholder="@YourChannel (top of clip)" style="flex:1;min-width:0;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
+            <label class="chip" style="flex:1;min-width:180px">Channel<input id="chan" type="text" maxlength="30" placeholder="@YourChannel" style="flex:1;min-width:0;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
           </div>
-          <button class="go" id="analyze" style="width:100%;margin-top:12px">Get clips ✨</button>
+          <button class="go" id="analyze" style="width:100%;margin-top:12px">Get clips</button>
         </div>
         <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
         <div id="status"></div>
-        <div id="speechNote" class="mini hidden" style="margin-top:4px;color:var(--mute)"></div>
+        <div id="speechNote" class="mini hidden" style="margin-top:4px"></div>
       </div>
 
       <!-- LINK -->
       <div id="paneLink" class="hidden">
         <div class="inrow applink">
-          <input type="url" id="linkIn" placeholder="Paste a YouTube or Twitch link…">
-          <button class="go" id="openApp">Get clips ✨</button>
+          <input type="url" id="linkIn" placeholder="Paste a YouTube or Twitch link">
+          <button class="go" id="openApp">Get clips</button>
         </div>
-        <p class="mini" id="linkMsg">Link clips run in the free Windows app: it downloads only the best parts, adds <b>captions</b>, makes <b>HD</b> clips and enhances them.</p>
+        <p class="mini" id="linkMsg">Link clips run in the free Windows app. It downloads only the best parts, adds <b>captions</b> and makes <b>HD</b> clips.</p>
         <ol class="how">
-          <li><b>Download the app</b> once and unzip it.</li>
+          <li><b>Download the app</b> once.</li>
           <li><b>Paste your link</b> here and press Get clips, or paste it inside the app.</li>
           <li>Press <b>Start</b>. Clips with captions land in your Videos folder.</li>
         </ol>
-        <div style="text-align:left"><a class="dlbtn" id="dlApp" href="#" download>⬇️ Download for Windows (free)</a><p class="mini" style="margin-top:8px">~105 MB. <b>Open the downloaded Setup file and click Next</b>. No unzipping needed. It adds a Shorts Clipper icon to your desktop. If Windows shows a warning, choose "More info" then "Run anyway" (the app is new and not yet signed). The code is open source on GitHub.</p></div>
-        <p class="mini">First run: Windows may show "unknown publisher". Press <b>More info → Run anyway</b>.</p>
+        <div><a class="dlbtn" id="dlApp" href="#" download>Download for Windows (free)</a><p class="mini" style="margin-top:8px">About 105 MB. Open the Setup file and click Next. If Windows shows a warning, choose <b>More info → Run anyway</b> (the app is new and not signed yet). The code is open source on GitHub.</p></div>
       </div>
     </div>
 
-    <div class="trust"><span>⚡ Auto moment detection</span><span>🖥️ HD 1080×1920</span><span>✨ Video enhancer</span><span>💬 Auto captions (app)</span><span>🔒 Your video stays on your device</span></div>
+    <div class="trust"><span>Finds the best moments</span><span>HD 1080×1920</span><span>Urdu, Hindi and English captions</span><span>No watermark</span></div>
   </section>
 
   <div class="ad" id="ad1"><!-- AD SLOT 1: paste AdSense code here later --></div>
@@ -206,57 +226,73 @@
   <!-- RESULTS -->
   <section id="results" class="hidden">
     <div class="rhead">
-      <div><h2 id="rtitle">Your clips</h2><p>Sorted by time. Hype score shows how exciting each moment sounds.</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn solid" id="renderAll">⚙️ Make all clips</button></div>
+      <div><h2 id="rtitle">Your clips</h2><p>Sorted by time. The score shows how exciting each moment sounds.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn solid" id="renderAll">Make all clips</button></div>
     </div>
     <div class="grid" id="clips"></div>
-    <div class="note"><b>Tip:</b> "Make all clips" makes every clip with captions, filter, zoom and your channel name. Keep this tab open and on screen while it works. For YouTube links use the <a href="#" id="toApp" style="color:#c9b8ff">Windows app</a>.</div>
+    <div class="note"><b>Tip:</b> keep this tab open and on screen while clips are being made. For YouTube links use the <a href="#" id="toApp" style="color:var(--acc)">Windows app</a>.</div>
     <details class="srcwrap"><summary>Show source video</summary><video id="player" controls playsinline></video></details>
   </section>
 
-  <h2 class="sec" id="features">Everything inside</h2>
-  <div class="feat">
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><h3>Finds the hype</h3><p>Listens for shouts, laughs and big reactions in any language, then cuts around them.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 4-8 5 7"/><path d="M3 21h18"/></svg><h3>Most-replayed moments</h3><p>For YouTube links it also uses the video's own Most replayed graph to pick the best parts.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><h3>Made for Shorts</h3><p>9:16 vertical clips up to 1080x1920, ready for Shorts, Reels and TikTok.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 11h4M13 11h4M7 15h7"/></svg><h3>Captions in your language</h3><p>Word-by-word captions in Urdu, Hindi, Roman and English. Roman is picked automatically for Urdu or Hindi speech.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg><h3>SEO title, description, hashtags</h3><p>Every clip comes with a ready title, description and hashtags. Copy, paste, post.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><h3>Auto enhance</h3><p>Sharper picture, richer colour and even volume with one switch.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="M8 8.5L20 18M8 15.5L20 6"/></svg><h3>Cut silent gaps</h3><p>Removes long dead-air pauses inside a clip so it feels faster. Captions stay in sync.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg><h3>Many links at once</h3><p>Paste a list of videos in the Windows app and let it work through all of them.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><h3>Posting schedule</h3><p>Gets a suggested publish time for every clip, a few per day.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg><h3>Upload to your YouTube</h3><p>Optional: connect your own channel and clips upload as private, ready for you to make public.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><h3>Free creator tools</h3><p>Title checker, title generator, hashtag generator and thumbnail downloader. Free, in your browser.</p></div>
-    <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h3>Private and free</h3><p>Your video never leaves your device. For HD captions only the short sound of each clip is sent to our caption server and not stored. No signup, no watermark.</p></div>
+  <div class="stats">
+    <div><b>1 → 10</b><span>clips from one long video</span></div>
+    <div><b>1080p</b><span>vertical HD, no watermark</span></div>
+    <div><b>3 languages</b><span>Urdu, Hindi and English captions</span></div>
+    <div><b>$0</b><span>no signup, no limits</span></div>
   </div>
 
-  <h2 class="sec">How it works</h2>
-  <div class="steps">
-    <div><b>1</b><h3>Add your video</h3><p>Upload a file or paste a link.</p></div>
-    <div><b>2</b><h3>We pick the moments</h3><p>Clips, captions, titles and hashtags are made for you.</p></div>
-    <div><b>3</b><h3>Download and post</h3><p>Post yourself, or let the Windows app upload privately to your channel.</p></div>
-  </div>
+  <section class="block" id="features">
+    <div class="kicker">Features</div>
+    <h2 class="sec">Everything you need to post Shorts every day</h2>
+    <p class="sub">The editing work that takes an hour per clip, done for you in a few minutes.</p>
+    <div class="feat">
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><h3>Finds the best moments</h3><p>Listens for laughs, shouts and big reactions in any language and cuts the clip around them.</p></div>
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 11h4M13 11h4M7 15h7"/></svg><h3>Word-by-word captions</h3><p>Big, bold captions that light up word by word. Urdu, Hindi and English, burned right into the video.</p></div>
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><h3>Made for Shorts</h3><p>9:16 clips up to 1080×1920 with a blurred background, ready for Shorts, Reels and TikTok.</p></div>
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><h3>Filters and zoom</h3><p>Vivid, warm, cinematic and more, plus a slow zoom or punch zoom so the clip never feels static.</p></div>
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg><h3>Your channel name on every clip</h3><p>Type it once. It sits at the top of every clip so reposts still point back to you.</p></div>
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg><h3>Titles and hashtags</h3><p>Each clip comes with a ready title, description and hashtags. Copy, paste, post.</p></div>
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 4-8 5 7"/><path d="M3 21h18"/></svg><h3>Links in the Windows app</h3><p>Paste YouTube or Twitch links, even a whole list, and the app clips them one by one.</p></div>
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h3>Private by design</h3><p>Your video is never uploaded. Only the short sound of each clip is sent to write the captions, and it is not stored.</p></div>
+      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><h3>Free creator tools</h3><p>Title checker, title and hashtag generators and a thumbnail downloader.</p></div>
+    </div>
+  </section>
 
-  <h2 class="sec">Made for creators like you</h2>
-  <div class="who">
-    <div><svg class="av" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g7c5cff" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#c04bff"/></linearGradient></defs><circle cx="60" cy="60" r="58" fill="url(#g7c5cff)"/><path d="M20 112c4-26 22-36 40-36s36 10 40 36z" fill="#3b3f55"/><circle cx="60" cy="50" r="22" fill="#f2c6a0"/><path d="M37 48c0-16 10-24 23-24s23 8 23 24c-6-9-14-12-23-12s-17 3-23 12z" fill="#2a1a12"/><circle cx="52" cy="53" r="2.3" fill="#1b1b24"/><circle cx="68" cy="53" r="2.3" fill="#1b1b24"/><path d="M53 62q7 6 14 0" stroke="#1b1b24" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="38" y="88" width="44" height="18" rx="9" fill="#2a2f3f"/><path d="M48 93v8M44 97h8" stroke="#8e97aa" stroke-width="2.4"/><circle cx="71" cy="95" r="2.2" fill="#ff5d73"/><circle cx="77" cy="99" r="2.2" fill="#34d399"/></svg><h3>Gamers</h3><p>Turn long gameplay into clutch-moment Shorts.</p></div>
-    <div><svg class="av" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gff5d73" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d73"/><stop offset="1" stop-color="#ff9a5c"/></linearGradient></defs><circle cx="60" cy="60" r="58" fill="url(#gff5d73)"/><path d="M20 112c4-26 22-36 40-36s36 10 40 36z" fill="#232836"/><circle cx="60" cy="50" r="22" fill="#c98b66"/><path d="M37 48c0-16 10-24 23-24s23 8 23 24c-6-9-14-12-23-12s-17 3-23 12z" fill="#14110f"/><circle cx="52" cy="53" r="2.3" fill="#1b1b24"/><circle cx="68" cy="53" r="2.3" fill="#1b1b24"/><path d="M53 62q7 6 14 0" stroke="#1b1b24" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M34 50a26 26 0 0152 0" stroke="#e6e8f2" stroke-width="5" fill="none"/><rect x="29" y="48" width="9" height="16" rx="4" fill="#e6e8f2"/><rect x="82" y="48" width="9" height="16" rx="4" fill="#e6e8f2"/></svg><h3>Streamers</h3><p>Cut the loudest, funniest stream moments automatically.</p></div>
-    <div><svg class="av" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g34d399" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset="1" stop-color="#2bb0ff"/></linearGradient></defs><circle cx="60" cy="60" r="58" fill="url(#g34d399)"/><path d="M20 112c4-26 22-36 40-36s36 10 40 36z" fill="#2b3a55"/><circle cx="60" cy="50" r="22" fill="#e8b78f"/><path d="M37 48c0-16 10-24 23-24s23 8 23 24c-6-9-14-12-23-12s-17 3-23 12z" fill="#5b3a1f"/><circle cx="52" cy="53" r="2.3" fill="#1b1b24"/><circle cx="68" cy="53" r="2.3" fill="#1b1b24"/><path d="M53 62q7 6 14 0" stroke="#1b1b24" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="76" y="70" width="8" height="18" rx="4" fill="#e6e8f2"/><path d="M72 82a8 8 0 0016 0M80 90v8" stroke="#e6e8f2" stroke-width="2.5" fill="none"/></svg><h3>Podcasters</h3><p>Pull quotable clips with captions from long episodes.</p></div>
-    <div><svg class="av" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gfacc15" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#facc15"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient></defs><circle cx="60" cy="60" r="58" fill="url(#gfacc15)"/><path d="M20 112c4-26 22-36 40-36s36 10 40 36z" fill="#3b3f55"/><circle cx="60" cy="50" r="22" fill="#a9714f"/><path d="M37 48c0-16 10-24 23-24s23 8 23 24c-6-9-14-12-23-12s-17 3-23 12z" fill="#0e0b0a"/><circle cx="52" cy="53" r="2.3" fill="#1b1b24"/><circle cx="68" cy="53" r="2.3" fill="#1b1b24"/><path d="M53 62q7 6 14 0" stroke="#1b1b24" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="30" y="86" width="60" height="22" rx="3" fill="#10131a" stroke="#e6e8f2" stroke-width="2"/><path d="M38 94h30M38 100h18" stroke="#c9b8ff" stroke-width="2.4"/></svg><h3>Teachers</h3><p>Make short lessons and tips from full lectures.</p></div>
-  </div>
+  <section class="block" id="how">
+    <div class="kicker">How it works</div>
+    <h2 class="sec">Three steps. No editing skills.</h2>
+    <p class="sub">If you can upload a photo, you can make Shorts with this.</p>
+    <div class="steps">
+      <div><b>1</b><h3>Add your video</h3><p>Pick a file from your phone or computer. Choose the caption language and your channel name.</p></div>
+      <div><b>2</b><h3>Let it work</h3><p>It finds the best moments and makes every clip with captions, filter and zoom. Keep the tab open.</p></div>
+      <div><b>3</b><h3>Download and post</h3><p>Save the clips, copy the title and hashtags, and post them on Shorts, Reels and TikTok.</p></div>
+    </div>
+    <div class="cta2"><a href="guide.html">Read the full step-by-step guide →</a></div>
+  </section>
+
+  <section class="block">
+    <div class="kicker">Who it's for</div>
+    <h2 class="sec">Made for people who post a lot</h2>
+    <p class="sub">Anyone with long videos and no time to edit them.</p>
+    <div class="who"><span>Gamers<i>clutch plays</i></span><span>Streamers<i>reactions</i></span><span>Podcasters<i>quotes</i></span><span>Teachers<i>quick lessons</i></span><span>Islamic and motivational channels<i>bayan clips</i></span><span>Clip channels<i>daily Shorts</i></span></div>
+  </section>
 
   <div class="ad" id="ad2"><!-- AD SLOT 2 --></div>
 
-  <h2 class="sec">FAQ</h2>
-  <div class="faq">
-    <details><summary>Is it really free?</summary><p>Yes. Your own device does the work, so there is no usage limit, no watermark and no account.</p></details>
-    <details><summary>Why does it take a few minutes?</summary><p>Paid tools use big servers. This one uses your computer. HD plus the enhancer is slower; choose "Fast 720p" if you are in a hurry.</p></details>
-    <details><summary>Does it add captions?</summary><p>Yes. In the browser, press "Add captions" on a clip (works on phone too, Urdu/Hindi accuracy is better in the Windows app). The Windows app adds captions automatically and can also use links.</p></details>
-    <details><summary>Does it work on a phone?</summary><p>The browser version works with short videos. Long videos and captions need a computer.</p></details>
-    <details><summary>Which videos can I use?</summary><p>Only videos you own or have permission to clip.</p></details>
-  </div>
+  <section class="block">
+    <div class="kicker">FAQ</div>
+    <h2 class="sec">Questions</h2>
+    <div class="faq">
+      <details><summary>Is it really free?</summary><p>Yes. Your own device does the video work, so there is no watermark, no account and no clip limit.</p></details>
+      <details><summary>How long does it take?</summary><p>Usually one to three minutes per clip, depending on your device. Choose "Fast 720p" if you are in a hurry, and keep the tab open until it finishes.</p></details>
+      <details><summary>Are the Urdu captions accurate?</summary><p>Yes, captions are written by a large speech model that handles Urdu and Hindi well. If it is busy, a smaller model on your device takes over, which is less accurate. You can always fix a clip with "Redo captions".</p></details>
+      <details><summary>Does it work on a phone?</summary><p>Yes. Pick a video from your gallery. Shorter videos (under about 500 MB) work best on phones.</p></details>
+      <details><summary>Can I paste a YouTube link?</summary><p>On the website, no: browsers are not allowed to download YouTube videos. The free Windows app can.</p></details>
+      <details><summary>Can I make money with these clips?</summary><p>Some people do, through YouTube's Partner Program or paid clipping campaigns, but nothing is guaranteed. It depends on your content, your consistency and the platform's rules. Only clip videos you own or have permission to use.</p></details>
+    </div>
+  </section>
 
-  <footer><a href="tools/" style="color:inherit">Free tools</a> · <a href="privacy.html" style="color:inherit">Privacy Policy</a> · Free Shorts Clipper · runs on your device · powered by open-source FFmpeg and Whisper</footer>
+  <footer><span>© Shorts Clipper · free, runs on your device</span><nav><a href="guide.html">Guide</a><a href="tools/">Free tools</a><a href="privacy.html">Privacy</a></nav></footer>
 </div>
 
 <script type="module">
@@ -299,7 +335,7 @@ function tab(which) {
 }
 $('#tabFile').onclick = () => tab('file'); $('#tabLink').onclick = () => tab('link');
 $('#toApp').onclick = e => { e.preventDefault(); tab('link'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-const IS_MOBILE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const IS_MOBILE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia('(pointer:coarse)').matches);
 if (IS_MOBILE) { $('#mobNote').classList.remove('hidden'); $('#quality').value = 'sd'; }   // phones: Fast 720p by default
 
 /* Share a video straight into the installed app (Android) */
