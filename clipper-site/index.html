@@ -206,6 +206,17 @@
   .ytq{font-weight:800;font-size:15px;margin-bottom:8px}.ytq span{color:var(--mute);font-weight:500}
   .ytbox .ytbar{margin-top:0}
   .rhead .ghostbtn{white-space:nowrap}
+  .ba{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.7fr) auto minmax(0,.8fr);gap:18px;align-items:center}
+  .bav{margin:0}.bav video{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);background:#000;aspect-ratio:16/9;object-fit:cover}
+  .bav.tall video{aspect-ratio:9/16}
+  .bav figcaption{text-align:center;color:var(--mute);font-size:14px;margin-top:10px}.bav figcaption b{color:var(--text)}
+  .baarrow{font-size:28px;color:var(--acc)}
+  .cmp{max-width:1100px;margin:0 auto;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}
+  .cmp table{width:100%;border-collapse:collapse;font-size:15px}
+  .cmp th,.cmp td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+  .cmp tr:last-child td{border-bottom:0}.cmp th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .cmp td:first-child{font-weight:700}.cmp td{color:var(--mute)}.cmp td:nth-child(2){color:var(--text)}
+  @media(max-width:760px){.ba{grid-template-columns:1fr}.baarrow{transform:rotate(90deg);justify-self:center}.bav.tall{max-width:300px;margin:0 auto}.cmp th,.cmp td{padding:11px 12px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -276,6 +287,18 @@
     </div>
 
     <div class="trust"><span>🔒 Nothing uploaded</span><span>🎁 Free</span><span>✅ No watermark</span></div>
+  </section>
+
+  <section class="block" id="sample">
+    <div class="kicker">See it work</div>
+    <h2 class="sec">One long video in. A ready-to-post Short out. 🎬</h2>
+    <p class="sub">A real talk from NASA (public domain) went in. This 30-second Short came out, with word-by-word captions and a channel name. It was made on this page, for free.</p>
+    <div class="ba">
+      <figure class="bav"><video data-src="sample-before.mp4" muted loop playsinline preload="none" aria-label="Original video"></video><figcaption><b>Before</b> · the original 16:9 video</figcaption></figure>
+      <div class="baarrow" aria-hidden="true">➜</div>
+      <figure class="bav tall"><video data-src="sample-after.mp4" muted loop playsinline preload="none" controls aria-label="Short made by Shorts Clipper"></video><figcaption><b>After</b> · 9:16 Short with captions</figcaption></figure>
+    </div>
+    <p class="pnote">Video source: NASA, public domain. Shorts Clipper is not connected to NASA.</p>
   </section>
 
   <div class="ad" id="ad1"><!-- AD SLOT 1: paste AdSense code here later --></div>
@@ -352,6 +375,25 @@
     <div class="cta2"><a href="guide.html">Read the full guide with tips →</a></div>
   </section>
 
+
+  <section class="block" id="compare">
+    <div class="kicker">Free, really</div>
+    <h2 class="sec">What you get here, and what a paid clipper gives on its free plan</h2>
+    <p class="sub">We looked at the pricing page of OpusClip on 10 Dec 2026. Their free plan is made to get you to upgrade. Ours is not.</p>
+    <div class="cmp">
+      <table>
+        <tr><th></th><th>Shorts Clipper</th><th>OpusClip free plan</th></tr>
+        <tr><td>Price</td><td>Free</td><td>Free (paid plans from $15 a month)</td></tr>
+        <tr><td>Watermark on your clips</td><td>✅ None</td><td>❌ Yes (removed only on paid plans)</td></tr>
+        <tr><td>Clips you can make</td><td>✅ As many as you like</td><td>⚠️ 60 credits</td></tr>
+        <tr><td>How long you can download</td><td>✅ Forever, they are on your device</td><td>❌ Clips stop being exportable after 3 days</td></tr>
+        <tr><td>Your video is uploaded to a server</td><td>✅ No. It stays on your device</td><td>❌ Yes</td></tr>
+        <tr><td>Urdu, Roman Urdu, Hindi, English captions</td><td>✅ Yes</td><td>Many languages</td></tr>
+        <tr><td>Face tracking, B-roll, voice-over, dubbing</td><td>🔜 Coming. Not here yet</td><td>✅ Yes</td></tr>
+      </table>
+    </div>
+    <p class="pnote">Their features are stronger in some areas, and we say so. Source: <a href="https://www.opus.pro/pricing" target="_blank" rel="noopener" style="color:var(--acc)">opus.pro/pricing</a>, checked 10 Dec 2026. Plans change, so please check them yourself.</p>
+  </section>
 
   <section class="block" id="money">
     <div class="kicker">The honest truth</div>
@@ -877,6 +919,16 @@ document.querySelectorAll('.ptab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.ptab').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.pshot').forEach(f => f.classList.toggle('hidden', f.id !== b.dataset.p));
 });
+
+/* ---------- before / after videos: load and play only when they are on screen ---------- */
+(() => {
+  const vs = document.querySelectorAll('.bav video'); if (!vs.length || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else { v.pause(); }
+  }), { threshold: 0.35 });
+  vs.forEach(v => io.observe(v));
+})();
 </script>
 </body>
 </html>
