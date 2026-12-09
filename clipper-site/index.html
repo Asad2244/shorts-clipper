@@ -13,7 +13,6 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth}
   body{margin:0;font:15.5px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
-  body:before{content:"";position:fixed;inset:0 0 auto 0;height:420px;pointer-events:none;z-index:-1;background:radial-gradient(50% 100% at 50% 0%,#15170f 0%,transparent 75%)}
   a{color:inherit}
   .wrap{max-width:1120px;margin:0 auto;padding:0 20px 80px}
   #topbar{position:fixed;left:0;right:0;top:0;height:2px;z-index:60}
@@ -30,7 +29,7 @@
   /* hero */
   .hero{text-align:center;padding:64px 0 10px}
   .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute)}
-  h1{font-size:clamp(34px,6.6vw,66px);line-height:1.06;margin:16px auto 18px;letter-spacing:-2px;font-weight:700;max-width:900px}
+  h1{font-size:clamp(30px,5.2vw,52px);line-height:1.1;margin:14px auto 16px;letter-spacing:-1.4px;font-weight:700;max-width:900px}
   h1 em{font-style:normal;color:#fff}
   .cash{display:inline-block;height:.92em;width:1.55em;vertical-align:-.1em;margin:0 .12em;position:relative}
   .cash svg{position:absolute;inset:-.12em -.1em;width:calc(100% + .2em);height:calc(100% + .24em);filter:drop-shadow(0 .06em .12em #0009)}
@@ -113,10 +112,10 @@
   .mini{color:var(--mute);font-size:13px;margin-top:8px}
   /* sections */
   section.block{margin-top:110px}
-  .kicker{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--acc);text-align:center}
+  .kicker{font-size:12px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--mute);text-align:center}
   h2.sec{font-size:clamp(28px,4.6vw,44px);margin:10px auto 12px;letter-spacing:-1.4px;line-height:1.1;font-weight:700;text-align:center;max-width:760px}
   .sub{color:var(--mute);text-align:center;max-width:580px;margin:0 auto 36px}
-  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+  .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:20px;overflow:hidden}
   .feat div{background:var(--panel);padding:26px 22px}
   .feat h3{margin:14px 0 6px;font-size:16px;font-weight:600;letter-spacing:-.2px}.feat p{margin:0;color:var(--mute);font-size:14px}
   .ic{width:22px;height:22px;color:var(--acc);display:block}
@@ -149,6 +148,7 @@
   footer{margin-top:110px;border-top:1px solid var(--line);padding-top:26px;color:var(--dim);font-size:13px;display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between}
   footer nav{all:unset;display:flex;gap:18px;flex-wrap:wrap}
   footer a{text-decoration:none;color:var(--mute)}footer a:hover{color:var(--text)}
+  @media(max-width:900px){.feat{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:760px){.links{display:none}}
   @media(max-width:560px){.hero{padding-top:40px}h1{letter-spacing:-1.2px}.go{padding:0 18px}.inrow{flex-direction:column}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.meta{padding:10px}.score b{font-size:16px}.feat{grid-template-columns:1fr}.steps{grid-template-columns:1fr}section.block{margin-top:80px}footer a{display:inline-block;padding:6px 0}}
 </style>
@@ -168,7 +168,7 @@
 
     <div class="cmd">
       <div class="seg">
-        <button id="tabFile" class="on">Upload video</button>
+        <button id="tabFile" class="on">Choose video</button>
         <button id="tabLink">Paste link</button>
       </div>
 
@@ -176,10 +176,10 @@
       <div id="paneFile">
         <div id="drop" class="drop" tabindex="0">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></div>
-          <div><b id="dropTitle">Choose a video or drop it here</b><small>MP4, MOV, MKV or WEBM · your video stays on your device</small></div>
+          <div><b id="dropTitle">Choose a video or drop it here</b><small>Nothing is uploaded. Your phone or computer does all the work.</small></div>
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
-        <div class="note hidden" id="mobNote"><b>On a phone?</b> Pick a video under about 500 MB. Fast 720p is already selected so it finishes quicker. On Android you can tap <b>⋮ → Install app</b> once, then share any video from your gallery straight to Shorts Clipper.</div>
+        <div class="note hidden" id="mobNote">Tip: videos under 500 MB work best on a phone.</div>
         <div id="settings" class="hidden">
           <div class="chips">
             <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
@@ -218,7 +218,7 @@
       </div>
     </div>
 
-    <div class="trust"><span>Finds the best moments</span><span>HD 1080×1920</span><span>Urdu, Hindi and English captions</span><span>No watermark</span></div>
+    <div class="trust"><span>Nothing uploaded</span><span>No signup</span><span>No watermark</span></div>
   </section>
 
   <div class="ad" id="ad1"><!-- AD SLOT 1: paste AdSense code here later --></div>
@@ -234,27 +234,18 @@
     <details class="srcwrap"><summary>Show source video</summary><video id="player" controls playsinline></video></details>
   </section>
 
-  <div class="stats">
-    <div><b>1 → 10</b><span>clips from one long video</span></div>
-    <div><b>1080p</b><span>vertical HD, no watermark</span></div>
-    <div><b>3 languages</b><span>Urdu, Hindi and English captions</span></div>
-    <div><b>$0</b><span>no signup, no limits</span></div>
-  </div>
 
   <section class="block" id="features">
     <div class="kicker">Features</div>
-    <h2 class="sec">Everything you need to post Shorts every day</h2>
-    <p class="sub">The editing work that takes an hour per clip, done for you in a few minutes.</p>
+    <h2 class="sec">What it does</h2>
+    <p class="sub">The editing that takes an hour per clip, done in a few minutes.</p>
     <div class="feat">
       <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg><h3>Finds the best moments</h3><p>Listens for laughs, shouts and big reactions in any language and cuts the clip around them.</p></div>
       <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 11h4M13 11h4M7 15h7"/></svg><h3>Word-by-word captions</h3><p>Big, bold captions that light up word by word. Urdu, Hindi and English, burned right into the video.</p></div>
       <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg><h3>Made for Shorts</h3><p>9:16 clips up to 1080×1920 with a blurred background, ready for Shorts, Reels and TikTok.</p></div>
       <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><h3>Filters and zoom</h3><p>Vivid, warm, cinematic and more, plus a slow zoom or punch zoom so the clip never feels static.</p></div>
       <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/></svg><h3>Your channel name on every clip</h3><p>Type it once. It sits at the top of every clip so reposts still point back to you.</p></div>
-      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg><h3>Titles and hashtags</h3><p>Each clip comes with a ready title, description and hashtags. Copy, paste, post.</p></div>
-      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 4 4-8 5 7"/><path d="M3 21h18"/></svg><h3>Links in the Windows app</h3><p>Paste YouTube or Twitch links, even a whole list, and the app clips them one by one.</p></div>
       <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><h3>Private by design</h3><p>Your video is never uploaded. Only the short sound of each clip is sent to write the captions, and it is not stored.</p></div>
-      <div><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg><h3>Free creator tools</h3><p>Title checker, title and hashtag generators and a thumbnail downloader.</p></div>
     </div>
   </section>
 
@@ -270,12 +261,6 @@
     <div class="cta2"><a href="guide.html">Read the full step-by-step guide →</a></div>
   </section>
 
-  <section class="block">
-    <div class="kicker">Who it's for</div>
-    <h2 class="sec">Made for people who post a lot</h2>
-    <p class="sub">Anyone with long videos and no time to edit them.</p>
-    <div class="who"><span>Gamers<i>clutch plays</i></span><span>Streamers<i>reactions</i></span><span>Podcasters<i>quotes</i></span><span>Teachers<i>quick lessons</i></span><span>Islamic and motivational channels<i>bayan clips</i></span><span>Clip channels<i>daily Shorts</i></span></div>
-  </section>
 
   <div class="ad" id="ad2"><!-- AD SLOT 2 --></div>
 
