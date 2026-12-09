@@ -676,15 +676,29 @@ async function makeClip(i, langOverride) {
     const p = $('#player'), vw = p.videoWidth, vh = p.videoHeight, dur = c.end - c.start;
     const hd = $('#quality').value === 'hd', W = hd ? 1080 : 720, H = hd ? 1920 : 1280, enh = $('#enh').checked;
     const ENH = enh ? ',unsharp=5:5:0.9:3:3:0.4,eq=contrast=1.06:saturation=1.15' : '';
-    const args = ['-ss', c.start.toFixed(2), '-i', inputPath];
     const chan = $('#chan').value.trim(), tmp = [];
+    /* 720p / 1080p / 4K videos make the heavy filters run out of memory inside the browser.
+       So first cut this piece out and shrink it (simple and light), then do the styling on the small piece. */
+    let seg = false;
+    {
+      const mode = $('#mode').value;
+      const vf = mode === 'crop' ? (vh > 1080 ? 'scale=-2:1080' : null) : (vw > W ? `scale=${W}:-2` : null);
+      if (vf) {
+        status('Clip ' + (i + 1) + ' of ' + clips.length + ' · getting the piece ready ✂️'); btn.textContent = 'Preparing…';
+        lastLog = [];
+        const r1 = await ff.exec(['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2), '-vf', vf, '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-y', 'seg.mp4']);
+        if (r1 !== 0) throw new Error('Could not cut this part of the video. Try Fast 720p quality or a shorter clip.');
+        seg = true; tmp.push('seg.mp4');
+      }
+    }
+    const args = seg ? ['-i', 'seg.mp4'] : ['-ss', c.start.toFixed(2), '-i', inputPath];
     if (chan) { await ff.writeFile('chan.png', await chanPng(chan, W, H)); args.push('-i', 'chan.png'); tmp.push('chan.png'); }
     /* captions: listen to this clip's audio first, then draw them in the same ffmpeg pass (smooth, in sync) */
     const lang = langOverride || $('#capLang').value; let capY = -1; c.caps = null;
     if (lang !== 'off') {
       const tag = 'Clip ' + (i + 1) + ' of ' + clips.length + ' · '; status(tag + 'Step 1 of 3: listening 👂'); btn.textContent = 'Listening…';
       lastLog = [];
-      const rc = await ff.exec(['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-y', 'a.wav']);
+      const rc = await ff.exec((seg ? ['-i', 'seg.mp4'] : ['-ss', c.start.toFixed(2), '-i', inputPath]).concat(['-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-y', 'a.wav']));
       if (rc === 0) {
         const wav = await ff.readFile('a.wav'); await ff.deleteFile('a.wav');
         const lib = await capLib();
