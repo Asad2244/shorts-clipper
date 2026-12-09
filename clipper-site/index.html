@@ -102,6 +102,7 @@
   .trim label{font-size:11px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
   .trim input{background:var(--in);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px;font:inherit;font-size:14px;width:100%}
   .acts{display:grid;gap:8px}
+  .ytbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
   .acts .yt{background:var(--panel2);color:var(--text);border:1px solid var(--line2)}.ytmsg{font-size:12.5px;color:var(--mute);line-height:1.45}.ytmsg a{color:var(--acc)}.ytmsg.err{color:#ff9a9a}
   .acts button,.acts a{border:0;border-radius:99px;padding:11px;font:600 14px Inter,system-ui;cursor:pointer;text-align:center;text-decoration:none}
   .mk{background:var(--btn);color:var(--btnt)}
@@ -222,11 +223,12 @@
             <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
           </div>
           <div class="chips" style="margin-top:8px">
-            <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
+            <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="roman">Roman Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
             <label class="chip">Filter<select id="filt"><option value="none">None</option><option value="vivid" selected>Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cinema">Cinematic</option><option value="bw">Black &amp; white</option></select></label>
             <label class="chip">Zoom<select id="zoom"><option value="none">None</option><option value="slow" selected>Slow zoom in</option><option value="punch">Punch zoom</option></select></label>
             <label class="chip" style="flex:1;min-width:180px">Channel<input id="chan" type="text" maxlength="30" placeholder="@YourChannel" style="flex:1;min-width:0;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
           </div>
+          <div class="ytbar"><button type="button" class="ghostbtn" id="ytConnect">▶️ Connect YouTube</button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to YouTube (saved as private)</label></div>
           <button class="go" id="analyze" style="width:100%;margin-top:12px">Make my clips ✨</button>
         </div>
         <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
@@ -528,6 +530,7 @@ $('#analyze').addEventListener('click', async () => {
   if (busy || !file) return;
   busy = true; $('#analyze').disabled = true; $('#results').classList.add('hidden');
   try {
+    if ($('#ytAuto').checked && !(ytToken && Date.now() < ytExp - 60000)) { try { status('▶️ Connecting to YouTube…'); await ytGetToken(); ytState(true); } catch (e) { $('#ytAuto').checked = false; ytState(false); } }
     await ensureEngine();
     status('📂 Opening your video…'); setBar(0.02);
     await mountInput();
@@ -642,11 +645,11 @@ async function makeClip(i, langOverride) {
     if (lang !== 'off') {
       const tag = 'Clip ' + (i + 1) + ' of ' + clips.length + ' · '; status(tag + 'Step 1 of 3: listening 👂'); btn.textContent = 'Listening…';
       lastLog = [];
-      const rc = await ff.exec(['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'aac', '-b:a', '48k', '-y', 'a.m4a']);
+      const rc = await ff.exec(['-ss', c.start.toFixed(2), '-i', inputPath, '-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-y', 'a.wav']);
       if (rc === 0) {
-        const wav = await ff.readFile('a.m4a'); await ff.deleteFile('a.m4a');
+        const wav = await ff.readFile('a.wav'); await ff.deleteFile('a.wav');
         const lib = await capLib();
-        const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/mp4' }), lang, t => status(tag + 'Step 2 of 3: writing the words ✍️'));
+        const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/wav' }), lang, t => status(tag + 'Step 2 of 3: writing the words ✍️'));
         if (words.length) {
           c.caps = lib.groups(words); c.capLang = lang;
           const tr = await lib.capTrack(c.caps, W, H);
@@ -698,6 +701,7 @@ async function makeClip(i, langOverride) {
     const fn = `${base}_clip${i + 1}${c.caps ? '_captions' : ''}.mp4`;
     card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${fn}">⬇ Download${c.caps ? ' (with captions)' : ' MP4'}</a>` + (YT_CLIENT_ID ? `<button class="yt" data-a="yt">▶️ Upload to my YouTube</button><div class="ytmsg"></div>` : '');
     const ytb = card.querySelector('[data-a=yt]'); if (ytb) ytb.onclick = () => ytUploadClip(i, ytb);
+    if (ytb && $('#ytAuto').checked && ytToken) ytUploadClip(i, ytb);   // automatic upload when the user asked for it
     c.base = base; capUI(i);
     info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · ${Math.round((performance.now() - t0) / 1000)}s`;
     setBar(1); setTimeout(hideBar, 500);
@@ -710,13 +714,13 @@ async function makeClip(i, langOverride) {
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
-const capLib = async () => capMod || (capMod = await import('./captions.js?v=5'));
+const capLib = async () => capMod || (capMod = await import('./captions.js?v=7'));
 /* per clip: change caption language (remakes the clip) and download the .srt file */
 function capUI(i) {
   const c = clips[i], card = $('#clip' + i), box = card.querySelector('.info');
   card.querySelector('.capbox')?.remove();
   const wrap = document.createElement('div'); wrap.className = 'capbox';
-  wrap.innerHTML = `<select class="cl" aria-label="Caption language"><option value="auto">Auto language</option><option value="english">English</option><option value="urdu">Urdu</option><option value="hindi">Hindi</option></select>
+  wrap.innerHTML = `<select class="cl" aria-label="Caption language"><option value="auto">Auto language</option><option value="english">English</option><option value="urdu">Urdu</option><option value="roman">Roman Urdu</option><option value="hindi">Hindi</option></select>
     <button class="ghostbtn solid capgo">${c.caps ? 'Redo captions' : 'Add captions'}</button><div class="capout"></div>`;
   box.after(wrap);
   const pre = c.capLang || $('#capLang').value; if (pre !== 'off') wrap.querySelector('.cl').value = pre;
@@ -780,6 +784,12 @@ async function ytUploadClip(i, btn) {
     msg.innerHTML = 'Saved on your channel as <b>private</b>. ' + (r.id ? '<a href="https://studio.youtube.com/video/' + r.id + '/edit" target="_blank" rel="noopener">Open in YouTube Studio</a> to check it and make it public.' : 'Open YouTube Studio to check it.');
   } catch (e) { btn.textContent = old; btn.disabled = false; msg.className = 'ytmsg err'; msg.textContent = e.message || String(e); }
 }
+$('#ytConnect').onclick = async () => {
+  const b = $('#ytConnect'); b.disabled = true;
+  try { await ytGetToken(); ytState(true); $('#ytAuto').checked = true; } catch (e) { ytState(false); status(e.message || String(e), true); }
+  b.disabled = false;
+};
+function ytState(ok) { $('#ytConnect').textContent = ok ? '✅ YouTube connected' : '▶️ Connect YouTube'; }
 let makingAll = false;
 async function makeAll() {
   if (makingAll) return; makingAll = true; $('#renderAll').disabled = true;

@@ -41,12 +41,12 @@ export async function decode16k(blob) {
 let cloudOk = null;
 export async function cloudReady() {
   if (cloudOk !== null) return cloudOk;
-  try { const r = await fetch('api/stt.php?ping=1', { cache: 'no-store' }); cloudOk = r.ok && (await r.json()).ok === true; }
+  try { const r = await fetch('api/stt.php?ready=1', { cache: 'no-store' }); cloudOk = r.ok && (await r.json()).ok === true; }
   catch (_) { cloudOk = false; }
   return cloudOk;
 }
 async function cloudWords(blob, lang) {
-  const fd = new FormData(); fd.append('audio', blob, 'clip.m4a'); fd.append('lang', lang || 'auto');
+  const fd = new FormData(); fd.append('audio', blob, blob.type === 'audio/wav' ? 'clip.wav' : 'clip.m4a'); fd.append('lang', lang || 'auto');
   const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
   try {
     const r = await fetch('api/stt.php', { method: 'POST', body: fd, signal: ac.signal });
@@ -55,18 +55,22 @@ async function cloudWords(blob, lang) {
   } catch (_) { return null; } finally { clearTimeout(tm); }
 }
 
+// Whisper word times come out a little LATE (about 0.1 s after the real voice). Showing words a bit early feels in sync.
+const CAP_LEAD = 0.15;
+const lead = ws => ws.map(w => { const s = Math.max(0, w.s - CAP_LEAD), e = Math.max(s + 0.15, w.e - CAP_LEAD); return { w: w.w, s, e }; });
+
 export async function transcribe(blob, lang, onStatus) {
   if (await cloudReady()) {
     onStatus && onStatus('writing HD captions…');
     const w = await cloudWords(blob, lang);
-    if (w && w.length) return w;
+    if (w && w.length) return lead(w);
   }
   const pipe = await loadAsr(onStatus, 'base');   // 'small' = better Urdu but ~390 MB and ~20x slower: kept for a later server/app version
   onStatus && onStatus('Reading the clip audio…');
   const audio = await decode16k(blob);
   onStatus && onStatus('Writing captions… (this can take a minute)');
   const opt = { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5, task: 'transcribe' };
-  if (lang && lang !== 'auto') opt.language = lang;
+  if (lang && lang !== 'auto') opt.language = lang === 'roman' ? 'urdu' : lang;
   const out = await pipe(audio, opt);
   const words = [];
   for (const c of out.chunks || []) {
@@ -74,7 +78,7 @@ export async function transcribe(blob, lang, onStatus) {
     const s = c.timestamp[0] ?? 0; let e = c.timestamp[1]; if (e == null || e < s) e = s + 0.4;
     words.push({ w, s, e });
   }
-  return words;
+  return lead(words);
 }
 
 // groups of up to 3 words, split on long pauses (same idea as the desktop app)
