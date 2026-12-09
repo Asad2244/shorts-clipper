@@ -123,6 +123,15 @@
   .steps div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
   .steps b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);color:var(--acc);font-size:13px}
   .steps h3{margin:14px 0 6px;font-size:16px;font-weight:600}.steps p{margin:0;color:var(--mute);font-size:14px}
+  .gsteps{max-width:760px;margin:0 auto;display:grid;gap:14px}
+  .gs{display:flex;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .gn{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line2);color:var(--acc);display:grid;place-items:center;font-size:13px;font-weight:600}
+  .gb{min-width:0}.gb h3{margin:3px 0 6px;font-size:17px;font-weight:600}.gb p{margin:0;color:var(--mute);font-size:14.5px}.gb p b{color:var(--text)}
+  .shot{margin:16px 0 0}.shot img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+  .alt{max-width:760px;margin:22px auto 0;border:1px dashed var(--line2);border-radius:20px;padding:22px;text-align:center}
+  .alt h3{margin:0 0 6px;font-size:17px;font-weight:600}.alt p{margin:0 0 4px;color:var(--mute);font-size:14.5px}
+  .altbtns{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:6px}
+  .soon{font-size:14px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:11px 18px;margin-top:12px}
   .cta2{text-align:center;margin-top:26px}
   .cta2 a{display:inline-block;text-decoration:none;font-weight:600;font-size:14.5px;padding:12px 22px;border-radius:99px;border:1px solid var(--line2);background:var(--panel2)}
   .cta2 a:hover{border-color:#c6f43266}
@@ -250,15 +259,24 @@
   </section>
 
   <section class="block" id="how">
-    <div class="kicker">How it works</div>
-    <h2 class="sec">Three steps. No editing skills.</h2>
-    <p class="sub">If you can upload a photo, you can make Shorts with this.</p>
-    <div class="steps">
-      <div><b>1</b><h3>Add your video</h3><p>Pick a file from your phone or computer. Choose the caption language and your channel name.</p></div>
-      <div><b>2</b><h3>Let it work</h3><p>It finds the best moments and makes every clip with captions, filter and zoom. Keep the tab open.</p></div>
-      <div><b>3</b><h3>Download and post</h3><p>Save the clips, copy the title and hashtags, and post them on Shorts, Reels and TikTok.</p></div>
+    <div class="kicker">Step by step</div>
+    <h2 class="sec">How to make Shorts, from start to finish</h2>
+    <p class="sub">No editing skills needed. It takes a few minutes per video.</p>
+    <div class="gsteps">
+      <div class="gs"><div class="gn">1</div><div class="gb"><h3>Choose your video</h3><p>Tap the box at the top of this page and pick a podcast, bayan, stream or lecture from your phone or computer. Videos where people talk or react give the best clips. Only use videos you own or have permission to use.</p>
+        <figure class="shot"><img src="guide-home.jpg" width="852" height="560" alt="Choose video box on the home page" loading="lazy"></figure></div></div>
+      <div class="gs"><div class="gn">2</div><div class="gb"><h3>Set two things</h3><p>Options appear after you pick a video. Choose the <b>caption language</b> (Urdu, Hindi or English) and type your <b>channel name</b>. Leave everything else as it is. The defaults are already good.</p>
+        <figure class="shot"><img src="guide-settings.jpg" width="765" height="400" alt="Settings: captions, filter, zoom, channel" loading="lazy"></figure></div></div>
+      <div class="gs"><div class="gn">3</div><div class="gb"><h3>Press Get clips and wait</h3><p>It finds the best moments, then makes every clip with captions, filter, zoom and your channel name. Each clip takes about one to three minutes. <b>Keep this tab open and on screen</b> until it says your clips are ready.</p></div></div>
+      <div class="gs"><div class="gn">4</div><div class="gb"><h3>Check each clip</h3><p>Play every clip. Does it start strong? Are the captions right? Does it end at a good point? If a caption is wrong, pick the language on that clip and press <b>Redo captions</b>. You can also move the start and end time.</p></div></div>
+      <div class="gs"><div class="gn">5</div><div class="gb"><h3>Download and post</h3><p>Download your clips and post them on YouTube Shorts, Instagram Reels and TikTok. Use a clear title that says what happens, and 3 to 5 hashtags. One to three clips a day works better than ten in one day.</p></div></div>
     </div>
-    <div class="cta2"><a href="guide.html">Read the full step-by-step guide →</a></div>
+    <div class="alt">
+      <h3>No laptop? Or want to paste a YouTube link?</h3>
+      <p>The website works on your phone for videos you already have. If you want to paste a YouTube or Twitch link and let the app download the video for you, use the app:</p>
+      <div class="altbtns"><a class="dlbtn" id="dlApp2" href="#" download>Windows app (free)</a><span class="soon">Android app: coming soon</span></div>
+    </div>
+    <div class="cta2"><a href="guide.html">Read the longer guide with tips and common mistakes →</a></div>
   </section>
 
 
@@ -345,8 +363,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 })();
 
 /* ---------- link / app ---------- */
-if (APP_URL) $('#dlApp').href = APP_URL;
-else $('#dlApp').onclick = e => { e.preventDefault(); $('#linkMsg').textContent = 'The app download link is coming soon.'; };
+if (APP_URL) { $('#dlApp').href = APP_URL; $('#dlApp2').href = APP_URL; }
+else { $('#dlApp').onclick = e => { e.preventDefault(); $('#linkMsg').textContent = 'The app download link is coming soon.'; }; $('#dlApp2').onclick = e => { e.preventDefault(); $('#dlApp2').textContent = 'Windows app link coming soon'; }; }
 $('#openApp').onclick = () => {
   const u = $('#linkIn').value.trim();
   if (!/^https?:\/\//i.test(u)) { $('#linkMsg').textContent = 'Paste a full link that starts with https://'; return; }
