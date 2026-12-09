@@ -192,6 +192,20 @@
   h1,h2.sec{font-weight:800}
   .lead,.sub,.gb p,.feat p,.steps p,.honest p,.faq p,.alt p,.drop small,.mini,.note,.chip{font-weight:500}
   .feat h3,.gb h3,.steps h3{font-weight:700}
+
+  /* one common width and equal-height cards, so everything lines up */
+  html{color-scheme:dark}
+  .feat,.gsteps,.alt,.ptabs,.pshots,.honest,.steps{max-width:1100px;margin-left:auto;margin-right:auto}
+  .pnote{max-width:860px}
+  .gsteps{align-items:stretch}
+  .gs{height:100%}
+  .gb{display:flex;flex-direction:column;flex:1;min-width:0}
+  .gb .shot{margin-top:auto;padding-top:16px}
+  .shot img{aspect-ratio:16/10;object-fit:cover;object-position:top center;width:100%;height:auto}
+  .ytbox{margin-top:12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--in)}
+  .ytq{font-weight:800;font-size:15px;margin-bottom:8px}.ytq span{color:var(--mute);font-weight:500}
+  .ytbox .ytbar{margin-top:0}
+  .rhead .ghostbtn{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -221,6 +235,7 @@
           <div><b id="dropTitle">2️⃣ Tap here to pick your video</b><small>🔒 Your video stays on your phone. Nothing is uploaded.</small></div>
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
+        <div class="ytbox"><div class="ytq">▶️ YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ghostbtn" id="ytConnect">Connect YouTube</button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
         <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
         <div id="settings" class="hidden">
           <div class="chips">
@@ -237,8 +252,7 @@
             <label class="chip">Zoom<select id="zoom"><option value="none">None</option><option value="slow" selected>Slow zoom in</option><option value="punch">Punch zoom</option></select></label>
             <label class="chip" style="flex:1;min-width:180px">Channel<input id="chan" type="text" maxlength="30" placeholder="@YourChannel" style="flex:1;min-width:0;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
           </div>
-          <div class="ytbar"><button type="button" class="ghostbtn" id="ytConnect">▶️ Connect YouTube</button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to YouTube (saved as private)</label></div>
-          <button class="go" id="analyze" style="width:100%;margin-top:12px">Make my clips ✨</button>
+                    <button class="go" id="analyze" style="width:100%;margin-top:12px">Make my clips ✨</button>
         </div>
         <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
         <div id="status"></div>
@@ -270,7 +284,7 @@
   <section id="results" class="hidden">
     <div class="rhead">
       <div><h2 id="rtitle">Your clips 🎉</h2><p>The number on each clip shows how exciting it is. A bigger number is better.</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn solid" id="renderAll">Make all clips</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn" id="ytAll">▶️ Upload all to YouTube</button><button class="ghostbtn solid" id="renderAll">Make all clips</button></div>
     </div>
     <div class="grid" id="clips"></div>
     <div class="note"><b>Please wait here. ⏳</b> Do not close this page while your clips are being made. For video links, use the <a href="#" id="toApp" style="color:var(--acc)">Windows app</a>.</div>
@@ -286,6 +300,7 @@
       <button class="ptab on" data-p="p28" role="tab"><b>$302.82</b><span>last 28 days</span></button>
       <button class="ptab" data-p="p90" role="tab"><b>$701.89</b><span>last 90 days</span></button>
       <button class="ptab" data-p="p365" role="tab"><b>$1.8K</b><span>last 365 days</span></button>
+      <button class="ptab" data-p="plife" role="tab"><b>$6.4K</b><span>lifetime (since Nov 2022)</span></button>
       <button class="ptab" data-p="pnov" role="tab"><b>$324.74</b><span>November 2026</span></button>
       <button class="ptab" data-p="pdec" role="tab"><b>$94.03</b><span>December (to Dec 8)</span></button>
     </div>
@@ -293,10 +308,11 @@
       <figure id="p28" class="pshot"><img src="proof-revenue.jpg" width="1800" height="592" alt="YouTube Studio: estimated revenue $302.82 in the last 28 days" loading="lazy"></figure>
       <figure id="p90" class="pshot hidden"><img src="proof-90d.jpg" width="1765" height="407" alt="YouTube Studio: estimated revenue $701.89 in the last 90 days" loading="lazy"></figure>
       <figure id="p365" class="pshot hidden"><img src="proof-365d.jpg" width="1781" height="399" alt="YouTube Studio: estimated revenue $1.8K in the last 365 days" loading="lazy"></figure>
+      <figure id="plife" class="pshot hidden"><img src="proof-lifetime.jpg" width="1754" height="589" alt="YouTube Studio: estimated revenue $6.4K lifetime, Nov 9 2022 to Dec 8 2026" loading="lazy"></figure>
       <figure id="pnov" class="pshot hidden"><img src="proof-nov.jpg" width="1706" height="407" alt="YouTube Studio: estimated revenue $324.74 in November 2026" loading="lazy"></figure>
       <figure id="pdec" class="pshot hidden"><img src="proof-dec.jpg" width="1813" height="391" alt="YouTube Studio: estimated revenue $94.03 in December 2026" loading="lazy"></figure>
     </div>
-    <p class="pnote">📸 Real screenshots from my own channel, taken on Dec 9, 2026. Your results will be different, and we cannot promise any amount. Money comes from good videos, hard work and time. Shorts Clipper saves you editing time. It does not guarantee views or earnings.</p>
+    <p class="pnote">📸 Real screenshots from my own channel, taken on Dec 9 and 10, 2026. Your results will be different, and we cannot promise any amount. Money comes from good videos, hard work and time. Shorts Clipper saves you editing time. It does not guarantee views or earnings.</p>
   </section>
 
   <section class="block" id="features">
@@ -318,13 +334,15 @@
     <h2 class="sec">Your first Shorts in 5 easy steps 🚀</h2>
     <p class="sub">You do not need to know editing. If you can pick a photo, you can do this. 😊</p>
     <div class="gsteps">
-      <div class="gs"><div class="gn">1</div><div class="gb"><h3>Pick your video 📱</h3><p>Tap the box at the top of this page. Pick a video from your phone or computer. A video where people talk is best. It can be a podcast, a bayan or a stream. Use only your own videos, or videos you have a yes for. ✅</p>
-        <figure class="shot"><img src="guide-home.jpg" width="860" height="540" alt="Choose video box on the home page" loading="lazy"></figure></div></div>
-      <div class="gs"><div class="gn">2</div><div class="gb"><h3>Set two things ✏️</h3><p>After you pick a video, some choices show up. Pick the <b>caption language</b>. Then type your <b>channel name</b>. That is all! Leave the rest as it is. It is already set up well.</p>
-        <figure class="shot"><img src="guide-settings.jpg" width="849" height="408" alt="Settings: captions, filter, zoom, channel" loading="lazy"></figure></div></div>
-      <div class="gs"><div class="gn">3</div><div class="gb"><h3>Press the button and wait ⏳</h3><p>Now we find the best parts and make your clips. One clip takes about 1 to 3 minutes. <b>Stay on this page</b> until it says your clips are ready. You can get a cup of tea. ☕</p></div></div>
-      <div class="gs"><div class="gn">4</div><div class="gb"><h3>Watch your clips 👀</h3><p>Play each clip. Does it start strong? Are the words right? If a word is wrong, tap <b>Redo captions</b> under that clip. You can also change where the clip starts and ends.</p></div></div>
-      <div class="gs"><div class="gn">5</div><div class="gb"><h3>Save and post 🎉</h3><p>Save your clips. Post them on YouTube Shorts, Instagram and TikTok. Write a simple title that says what happens. Add 3 to 5 hashtags. Post 1 to 3 clips every day. Do not post ten in one day and then stop.</p></div></div>
+      <div class="gs"><div class="gn">1</div><div class="gb"><h3>Choose captions, then pick your video 📱</h3><p>First tap the caption language: <b>English</b>, <b>Roman Urdu</b> or <b>Urdu</b>. Then tap the box and pick a video from your phone or computer. A video where people talk is best. Use only your own videos, or videos you have a yes for. ✅</p>
+        <figure class="shot"><img src="guide-home.jpg" width="1200" height="750" alt="Caption language buttons and the video box" loading="lazy"></figure></div></div>
+      <div class="gs"><div class="gn">2</div><div class="gb"><h3>Add your channel name ✏️</h3><p>After you pick a video, a few choices show up. Type your <b>channel name</b>. Want your clips on your own YouTube? Tap <b>Connect YouTube</b> and sign in. Everything else is already set up well.</p>
+        <figure class="shot"><img src="guide-settings.jpg" width="1200" height="750" alt="Settings and the Connect YouTube button" loading="lazy"></figure></div></div>
+      <div class="gs"><div class="gn">3</div><div class="gb"><h3>Press the button and wait ⏳</h3><p>Now we find the best parts and make your clips. One clip takes about 1 to 3 minutes. <b>Stay on this page</b> until it says your clips are ready. You can get a cup of tea. ☕</p>
+        <figure class="shot"><img src="guide-progress.jpg" width="1200" height="750" alt="Progress while the clips are being made" loading="lazy"></figure></div></div>
+      <div class="gs"><div class="gn">4</div><div class="gb"><h3>Watch your clips 👀</h3><p>Play each clip. Does it start strong? Are the words right? If a word is wrong, tap <b>Redo captions</b> under that clip. You can also change where the clip starts and ends.</p>
+        <figure class="shot"><img src="guide-clips.jpg" width="1200" height="750" alt="Finished clips with captions and the Upload to YouTube button" loading="lazy"></figure></div></div>
+      <div class="gs"><div class="gn">5</div><div class="gb"><h3>Save, upload and post 🎉</h3><p>Save your clips, or tap <b>Upload to my YouTube</b> (or <b>Upload all</b>) and they go to your channel as private. Then post them on YouTube Shorts, Instagram and TikTok. Write a simple title that says what happens. Add 3 to 5 hashtags. Post 1 to 3 clips every day. Do not post ten in one day and then stop.</p></div></div>
     </div>
     <div class="alt">
       <h3>No laptop? Want to use a link? 🤔</h3>
@@ -358,6 +376,7 @@
       <details><summary>Are the Urdu captions right?</summary><p>Mostly yes. 💬 We use a strong tool that understands Urdu and Hindi well. If it is busy, a smaller helper on your phone writes the words. It can make more mistakes. You can fix a clip with "Redo captions".</p></details>
       <details><summary>Does it work on my phone?</summary><p>Yes! 📱 Pick a video from your gallery. Videos under 500 MB work best.</p></details>
       <details><summary>Can I paste a YouTube link?</summary><p>Not on this website. A website is not allowed to save YouTube videos. Our free Windows app can do it. 💻 An Android app is coming soon.</p></details>
+      <details><summary>Can you upload the clips to my YouTube?</summary><p>Yes! ▶️ Tap "Connect YouTube" and sign in with your Google account. Your clips go straight from your phone to your channel. They are saved as <b>private</b>, so you decide when to make them public. We never see your password.</p></details>
       <details><summary>Is my video safe?</summary><p>Yes. 🔒 Your video stays on your phone. We only use a short bit of sound to write the captions. We do not keep it.</p></details>
       <details><summary>Can I make money with these clips?</summary><p>You can try! 💪 But we cannot promise it. Money comes from good videos, posting every day, and not giving up. Please use only videos that are yours, or that you have a yes for.</p></details>
     </div>
@@ -471,7 +490,7 @@ function pick(f) {
   if (srcUrl) URL.revokeObjectURL(srcUrl);
   srcUrl = URL.createObjectURL(f); p.src = srcUrl;
   p.onloadedmetadata = () => { duration = p.duration; };
-  status(f.size > 1.6 * 1073741824 ? 'Warning: very large file. If it fails, trim it first or try a smaller one.' : 'Ready. Choose options and press "Get clips".');
+  status(f.size > 1.6 * 1073741824 ? 'Warning: very large file. If it fails, trim it first or try a smaller one.' : '✅ Video is ready. Type your channel name, then press "Make my clips".');
   preloadSpeech();
 }
 
@@ -809,7 +828,16 @@ $('#ytConnect').onclick = async () => {
   try { await ytGetToken(); ytState(true); $('#ytAuto').checked = true; } catch (e) { ytState(false); status(e.message || String(e), true); }
   b.disabled = false;
 };
-function ytState(ok) { $('#ytConnect').textContent = ok ? '✅ YouTube connected' : '▶️ Connect YouTube'; }
+function ytState(ok) { $('#ytConnect').textContent = ok ? '✅ YouTube connected' : 'Connect YouTube'; }
+$('#ytAll').onclick = async () => {
+  const b = $('#ytAll'); if (!clips.some(c => c.blob)) { status('Make your clips first, then upload them. ⏳', true); return; }
+  b.disabled = true;
+  try {
+    await ytGetToken(); ytState(true);
+    for (let i = 0; i < clips.length; i++) { const btn = document.querySelector('#clip' + i + ' [data-a=yt]'); if (clips[i].blob && btn && !btn.disabled) await ytUploadClip(i, btn); }
+  } catch (e) { status(e.message || String(e), true); }
+  b.disabled = false;
+};
 let makingAll = false;
 async function makeAll() {
   if (makingAll) return; makingAll = true; $('#renderAll').disabled = true;

@@ -24,18 +24,46 @@ function out($code, $data) { http_response_code($code); echo json_encode($data, 
 // A free Groq language model reads the whole sentence and fixes only the clearly wrong words
 // (same number of words, same order). For Roman Urdu it also writes each word in Latin letters.
 // If it fails, the original words are used and the reason is kept in $ROM_DBG.
-$ROM_DBG = '';
+$ROM_DBG = ''; $ROM_FAILED = 0; $DEAD_MODELS = [];
 $SYS_ROMAN = 'You turn speech-recognition output into clean Roman Urdu captions. The input is a JSON array of words from a spoken Urdu transcript (Urdu script; English words may appear in Urdu script or be misspelled). A machine recognised the speech, so some words are wrong. Step 1: using the whole sentence as context, replace a word ONLY when it is clearly a mistake or makes no sense, with the word that was most likely said (for example an English word like kitchen that was written as cushion). Step 2: write every word in Roman Urdu (Latin letters) the way people type it in chat: main, hai, kya, nahi, aap, zindagi, shukriya. English words stay in normal English spelling. Reply with JSON only: {"words":[...]} with EXACTLY the same number of items in the same order, one word for each input word, no punctuation.';
 $SYS_URDU = 'You fix speech-recognition mistakes in an Urdu transcript. The input is a JSON array of words in Urdu script. Using the whole sentence as context, replace a word ONLY when it is clearly wrong or makes no sense, with the word that was most likely said (this includes English words spoken inside Urdu that were misheard, for example the Urdu-script word for cushion when the story is about a kitchen with a stove: the speaker said kitchen, so write it as کچن). Do not rewrite, reorder, add or remove anything else. Keep Urdu script (English loanwords stay in Urdu script). Reply with JSON only: {"words":[...]} with EXACTLY the same number of items in the same order.';
-function llmWords($key, $list, $sys) {
+// Groq renames and retires models, so ask Groq which chat models exist (cached for 6 hours) instead of hard-coding names.
+function chatModels($key) {
+  $f = sys_get_temp_dir() . '/sc_chat_models.json';
+  if (is_file($f) && time() - filemtime($f) < 21600) { $c = json_decode(file_get_contents($f), true); if (is_array($c) && count($c)) return $c; }
+  $ch = curl_init('https://api.groq.com/openai/v1/models');
+  curl_setopt_array($ch, [CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key], CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_TIMEOUT => 12]);
+  $res = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+  $ids = [];
+  if ($res !== false && $code === 200) { $j = json_decode($res, true); foreach (($j['data'] ?? []) as $m) { if (!empty($m['id'])) $ids[] = $m['id']; } }
+  $skip = ['whisper', 'guard', 'tts', 'playai', 'orpheus', 'safeguard', 'embed', 'compound'];
+  $pref = ['llama-3.3-70b', 'llama-4', 'qwen', 'gpt-oss-20b', 'kimi', 'llama-3.1-8b', 'gpt-oss-120b', 'llama', 'gemma', 'mixtral'];
+  $out = [];
+  foreach ($pref as $p) {
+    foreach ($ids as $id) {
+      $bad = false; foreach ($skip as $sk) { if (stripos($id, $sk) !== false) { $bad = true; break; } }
+      if (!$bad && stripos($id, $p) !== false && !in_array($id, $out)) $out[] = $id;
+    }
+  }
+  if (count($out)) @file_put_contents($f, json_encode($out));
+  return $out;
+}
+
+// One model call for one small list. Tries a few free models; returns null if all fail.
+function llmChunk($key, $list, $sys) {
   global $ROM_DBG;
-  foreach (['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'llama-3.1-8b-instant'] as $model) {
+  global $DEAD_MODELS;
+  $tried = 0;
+  foreach (chatModels($key) as $model) {
+    if (!empty($DEAD_MODELS[$model])) continue;
+    if (++$tried > 4) break;
     $payload = ['model' => $model, 'temperature' => 0, 'response_format' => ['type' => 'json_object'],
       'messages' => [['role' => 'system', 'content' => $sys], ['role' => 'user', 'content' => json_encode(['words' => $list], JSON_UNESCAPED_UNICODE)]]];
+    if (stripos($model, 'gpt-oss') !== false) $payload['reasoning_effort'] = 'low';
     $ch = curl_init('https://api.groq.com/openai/v1/chat/completions');
     curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($payload, JSON_UNESCAPED_UNICODE), CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 8, CURLOPT_TIMEOUT => 25]);
     $res = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
-    if ($res === false || $code !== 200) { $ROM_DBG .= $model . ':' . $code . ' ' . substr((string)$res, 0, 120) . ' | '; continue; }
+    if ($res === false || $code !== 200) { if ($code === 404) $DEAD_MODELS[$model] = true; $ROM_DBG .= $model . ':' . $code . ' | '; continue; }
     $j = json_decode($res, true);
     $o = json_decode($j['choices'][0]['message']['content'] ?? '', true);
     $out = $o['words'] ?? null;
@@ -45,6 +73,28 @@ function llmWords($key, $list, $sys) {
     return $clean;
   }
   return null;
+}
+// Splits long lists into small pieces. If a piece fails, it is split in half and tried again.
+function llmPiece($key, $list, $sys) {
+  $r = llmChunk($key, $list, $sys);
+  if ($r !== null) return $r;
+  $n = count($list);
+  if ($n <= 4) return null;
+  $h = intdiv($n, 2);
+  $a = llmPiece($key, array_slice($list, 0, $h), $sys);
+  $b = llmPiece($key, array_slice($list, $h), $sys);
+  if ($a === null || $b === null) return null;
+  return array_merge($a, $b);
+}
+function llmWords($key, $list, $sys) {
+  global $ROM_FAILED;
+  $out = [];
+  foreach (array_chunk($list, 40) as $piece) {
+    $r = llmPiece($key, $piece, $sys);
+    if ($r === null) { $ROM_FAILED++; $r = $piece; }   // keep the original words of a piece that could not be converted
+    $out = array_merge($out, $r);
+  }
+  return $out;
 }
 
 function groq_key() {
@@ -127,6 +177,6 @@ if (count($words) > 0 && ($mode === 'roman' || $mode === 'urdu')) {
   }
   if ($new) { foreach ($words as $i => $w) $words[$i]['w'] = $new[$i]; $fixed = true; }
 }
-$resp = ['words' => $words, 'lang' => $j['language'] ?? '', 'roman' => ($mode === 'roman' && $fixed), 'fixed' => $fixed];
-if (($mode === 'roman' || $mode === 'urdu') && !$fixed) { $resp['dbg'] = $ROM_DBG; }
+$resp = ['words' => $words, 'lang' => $j['language'] ?? '', 'roman' => ($mode === 'roman' && $fixed && $ROM_FAILED === 0), 'fixed' => $fixed, 'failed_pieces' => $ROM_FAILED];
+if (($mode === 'roman' || $mode === 'urdu') && (!$fixed || $ROM_FAILED > 0)) { $resp['dbg'] = substr($ROM_DBG, 0, 600); }
 out(200, $resp);
