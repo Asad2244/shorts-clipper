@@ -458,7 +458,7 @@
   .hero-or .ghostbtn{height:48px;padding:0 22px;font-size:15px}
   /* before a video is chosen: just the bar. Language, YouTube and options appear after */
   .cmd:not(.picked) #langpick,.cmd:not(.picked) .ytbox{display:none}
-  .cmd.picked .hero-or{display:none}
+  .cmd.picked .hero-or,.cmd.picked .heroproof{display:none}
   .cmd.picked .herobar{height:auto;padding:12px 8px 12px 16px;border-radius:12px}
   .cmd.picked .hb-btn{height:38px;font-size:14px;padding:0 16px}
   .cmd.picked .hb-t{color:#fff;font-weight:500}
@@ -494,15 +494,36 @@
   #features-show{margin-top:70px}
   .sc-vis .cmpmock{width:100%;max-width:320px}
   /* ===== before a video is chosen the options are already there, in one calm card under the bar ===== */
-  .cmd:not(.picked) #settings{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--panel);text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
-  .cmd:not(.picked) #settings>.sgrp:nth-child(1){grid-column:1;grid-row:1}
-  .cmd:not(.picked) #settings>.sgrp:nth-child(3){grid-column:2;grid-row:1}
-  .cmd:not(.picked) #settings>.sgrp:nth-child(2){grid-column:1/-1;grid-row:2}
-  .cmd:not(.picked) #settings>.sgrp:nth-child(4){grid-column:1/-1;grid-row:3}
-  .cmd:not(.picked) #settings>.more,.cmd:not(.picked) #settings>#analyze{grid-column:1/-1}
+  .cmd:not(.picked) #settings{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--panel);text-align:left}
   .qscell .slab{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:block}
-  @media(max-width:700px){.cmd:not(.picked) #settings{grid-template-columns:1fr;padding:16px}.cmd:not(.picked) #settings>.sgrp{grid-column:1!important;grid-row:auto!important}}
+  @media(max-width:700px){.cmd:not(.picked) #settings{padding:16px}}
   .pshot figcaption{margin-top:10px;text-align:center;color:#a1a1aa;font-size:13.5px}.pshot figcaption b{color:#fff;font-weight:700}
+  /* button UI: every label on one line, equal sizes */
+  .lp{white-space:nowrap;padding:10px 18px;font-size:14.5px}
+  .preopts{grid-template-columns:1.3fr 1fr}
+  .preopts .lpbtns{flex-wrap:nowrap}
+  .qs button,.sgc button,.hb-btn,.ghostbtn,.go{white-space:nowrap}
+  .ytbox .chip.tg{font-size:13px;white-space:nowrap;padding:10px 12px}
+  @media(max-width:700px){.preopts{grid-template-columns:1fr}.lp{padding:10px 14px;font-size:14px}}
+  /* ===== finishing touches: soft light at the top, calm depth on cards, a confident main button ===== */
+  body{background-image:radial-gradient(70% 42% at 50% -8%,rgba(122,108,255,.16),rgba(122,108,255,0) 70%),radial-gradient(40% 28% at 82% 6%,rgba(255,120,180,.08),rgba(255,120,180,0) 70%);background-repeat:no-repeat}
+  .preopts,.cmd:not(.picked) #settings,.cmd.picked,.showcase,.ptabs .ptab,.stats{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 44px rgba(0,0,0,.32)}
+  .herobar{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 40px rgba(0,0,0,.35)}
+  .herobar:hover{border-color:#6b6b78;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 44px rgba(0,0,0,.4),0 0 0 4px rgba(255,255,255,.04)}
+  .hb-btn{box-shadow:0 6px 18px rgba(255,255,255,.12)}
+  #analyze{height:56px;font-size:16.5px;font-weight:600;box-shadow:0 10px 30px rgba(255,255,255,.14)!important}
+  #analyze:disabled{box-shadow:none!important}
+  h1 em{box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 16px rgba(255,255,255,.06),0 14px 40px rgba(122,108,255,.25),0 10px 30px rgba(0,0,0,.5)}
+  .lc.on,.sc.on{box-shadow:0 0 0 1px #fafafa,0 8px 24px rgba(255,255,255,.08)}
+  ::selection{background:rgba(122,108,255,.45)}
+  /* real money in the hero, with its caption */
+  .heroproof{display:flex;align-items:center;gap:14px;max-width:640px;margin:22px auto 0;padding:10px 16px 10px 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel);text-decoration:none;color:#fff;text-align:left;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 30px rgba(0,0,0,.3);transition:border-color .15s}
+  .heroproof:hover{border-color:#6b6b78}
+  .heroproof img{width:132px;height:54px;object-fit:cover;object-position:left top;border-radius:8px;border:1px solid var(--line);flex:none}
+  .hp-t{display:grid;gap:3px;min-width:0}
+  .hp-n{font-size:15px;color:#a1a1aa}.hp-n b{color:#fff;font-size:18px;font-weight:700}.hp-n i{font-style:normal;margin-right:2px}.hp-n em{font-style:normal;margin:0 10px;color:#52525b}
+  .hp-t small{color:#a1a1aa;font-size:12.5px;line-height:1.4}
+  @media(max-width:560px){.heroproof{flex-direction:column;align-items:flex-start}.heroproof img{width:100%;height:64px}.hp-n em{margin:0 6px}}
 </style>
 </head>
 <body>
@@ -533,9 +554,14 @@
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
         <div class="hero-or"><span>or</span><button type="button" class="ghostbtn" id="goLink">Paste a link</button></div>
+        <a class="heroproof" href="#proof" aria-label="Real YouTube Studio revenue, see the screenshots">
+      <img src="proof-revenue.jpg" width="1800" height="592" alt="" loading="lazy">
+      <span class="hp-t"><span class="hp-n"><b>$302.82</b> <i>last 28 days</i><em>·</em><b>$6.4K</b> <i>lifetime</i></span>
+        <small>Real revenue from my own YouTube channel (YouTube Studio, Dec 2026). Your results will be different.</small></span>
+    </a>
         <div class="preopts">
         <div class="langpick" id="langpick"><div class="lpq">Caption language</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
-        <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
+        <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload to my YouTube (private)</label></div></div>
         <div class="qscell"><div class="slab">Quick start <small style="text-transform:none;letter-spacing:0;font-weight:500">(one tap sets the look)</small></div>
             <div class="qs" id="qs"><button type="button" data-p="podcast">Podcast</button><button type="button" data-p="gaming">Gaming / stream</button><button type="button" data-p="motivation">Motivation</button><button type="button" data-p="news">News / explainer</button></div></div>
         </div>
