@@ -467,6 +467,20 @@
   .fchips a:hover{background:rgba(255,255,255,.07)}
   .trust span:before{display:none}.trust{gap:6px 18px;margin-top:22px;color:#a1a1aa;font-size:13.5px}.trust span+span:before{display:inline-block;content:"·";width:auto;height:auto;background:none;margin:0 14px 0 -4px;opacity:1}
   @media(max-width:560px){.hero{padding-top:44px}.herobar{height:58px;padding-left:16px}.hb-btn{height:46px;padding:0 16px;font-size:15px}.hb-t{font-size:14.5px}}
+  /* ===== showcase under the bar ===== */
+  .fchips button{font:500 14px Inter,system-ui;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;cursor:pointer;transition:background .15s}
+  .fchips button:hover{background:rgba(255,255,255,.07)}.fchips button.on{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+  .showcase{max-width:1040px;margin:16px auto 0;border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:30px;text-align:left}
+  .sc-pane{display:none;grid-template-columns:1fr 1.05fr;gap:34px;align-items:center}.sc-pane.on{display:grid}
+  .sc-txt h3{margin:0 0 10px;font-size:clamp(21px,2.6vw,28px);font-weight:600;letter-spacing:-.5px;line-height:1.2}
+  .sc-txt p{margin:0 0 14px;color:#a1a1aa;font-size:15.5px}
+  .sc-vis{min-width:0;display:grid;place-items:center}
+  .sc-vis .ba.mini{max-width:100%;grid-template-columns:minmax(0,1.5fr) auto minmax(0,.7fr);gap:12px}
+  .sc-vis .capcard,.sc-vis .flow{width:100%;max-width:420px}
+  .lgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:420px}
+  .lgrid>div{display:grid;justify-items:center;gap:8px;background:var(--in);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 6px}.lgrid b{font-size:12.5px;font-weight:600}
+  .lgrid .ld{width:46px;height:80px}
+  @media(max-width:820px){.sc-pane.on{grid-template-columns:1fr;gap:20px}.showcase{padding:20px}}
 </style>
 </head>
 <body>
@@ -584,7 +598,35 @@
     </div>
 
     <div class="trust"><span>Free</span><span>No watermark</span><span>Your video never leaves your device</span></div>
-    <div class="fchips" aria-label="What you can do"><a href="#sample">Auto clips</a><a href="#sample">Captions</a><a href="#sample">Comparison videos</a><a href="#features">Layouts and styles</a><a href="#sample">YouTube upload</a><a href="tools/">Free tools</a></div>
+    <div class="fchips" id="ftabs" role="tablist" aria-label="What you can do">
+      <button type="button" class="on" data-t="clips" role="tab">Auto clips</button>
+      <button type="button" data-t="caps" role="tab">Captions</button>
+      <button type="button" data-t="cmp" role="tab">Comparison videos</button>
+      <button type="button" data-t="look" role="tab">Layouts and styles</button>
+      <button type="button" data-t="pub" role="tab">Publish</button>
+    </div>
+    <div class="showcase" id="showcase">
+      <div class="sc-pane on" data-p="clips">
+        <div class="sc-txt"><h3>One long video in. Ready-to-post Shorts out.</h3><p>We listen to the whole video and pick the best moments. Podcast, talk, game or stream: choose the type and it finds the parts people will watch.</p><ul class="tick"><li>Starts and ends at a pause, not in the middle of a sentence</li><li>Choose how long each clip is, from 15 to 60 seconds</li><li>No watermark. Your video stays on your device</li></ul></div>
+        <div class="sc-vis"><div class="ba mini"><figure class="bav"><video data-src="sample-before.mp4" muted loop playsinline preload="none" aria-label="Original video"></video><figcaption>Before</figcaption></figure><div class="baarrow" aria-hidden="true">➜</div><figure class="bav tall"><video data-src="sample-after.mp4" muted loop playsinline preload="none" aria-label="Short made by Shorts Clipper"></video><figcaption>After</figcaption></figure></div></div>
+      </div>
+      <div class="sc-pane" data-p="caps">
+        <div class="sc-txt"><h3>Captions in your own language</h3><p>English, Roman Urdu or Urdu. Words appear as people speak and the spoken word lights up. Pick a look, a place, a colour and a size.</p><ul class="tick"><li>Fixes words that sound alike using the sentence around them</li><li>Redo the captions of one clip with one tap</li><li>Download the .srt file too</li></ul></div>
+        <div class="sc-vis"><div class="capcard"><div class="cl"><span class="tag">English</span><p>Tonight, shine a <em>light</em> in the dark</p></div><div class="cl"><span class="tag">Roman Urdu</span><p>Aaj raat <em>roshni</em> karo andhere mein</p></div><div class="cl"><span class="tag">اردو</span><p dir="rtl">آج رات اندھیرے میں <em>روشنی</em> کرو</p></div></div></div>
+      </div>
+      <div class="sc-pane" data-p="cmp">
+        <div class="sc-txt"><h3>Make a "this vs that" video</h3><p>Put two videos about the same thing in one Short. Give each a name. They can play one after another, with the sound and captions following the one that is playing.</p><ul class="tick"><li>The tool suggests what to search for, based on your clip</li><li>Or play both together and choose whose sound you hear</li><li>Use only videos you may reuse</li></ul></div>
+        <div class="sc-vis"><div class="cmpmock" aria-label="How a one-after-another comparison plays"><div class="half h1"><span class="lbl a">Video A</span><em class="pl">playing 🔊</em><em class="wt">waiting</em><i class="bar"></i></div><div class="cmpcap"><span class="c1">"A is talking…"</span><span class="c2">"…now B talks"</span></div><div class="half h2"><span class="lbl b">Video B</span><em class="pl">playing 🔊</em><em class="wt">waiting</em><i class="bar"></i></div></div></div>
+      </div>
+      <div class="sc-pane" data-p="look">
+        <div class="sc-txt"><h3>Layouts, shapes and quick styles</h3><p>One tap for Podcast, Gaming, Motivation or News. Or build your own: layout, caption look, filter, zoom and a title on top.</p><ul class="tick"><li>Tall 9:16, square 1:1 or portrait 4:5</li><li>Video in the middle with black bars, blurred background, or fill the screen</li><li>Your channel name and a title on every clip</li></ul></div>
+        <div class="sc-vis"><div class="lgrid"><div><span class="ld d-black"></span><b>Black bars</b></div><div><span class="ld d-blur"></span><b>Blur</b></div><div><span class="ld d-crop"></span><b>Fill</b></div><div><span class="ld d-stack"></span><b>Compare</b></div></div></div>
+      </div>
+      <div class="sc-pane" data-p="pub">
+        <div class="sc-txt"><h3>Straight to YouTube, TikTok and Instagram</h3><p>Connect YouTube once and upload from this page. You check the title and who can watch first. For TikTok and Instagram, tap Share on your phone.</p><ul class="tick"><li>You sign in on Google's own page. We never see your password</li><li>Title, description and hashtags are written for you</li><li>A thumbnail maker is built in</li></ul></div>
+        <div class="sc-vis"><div class="flow"><div class="fs"><i>1</i><div><b>Connect YouTube</b><small>Sign in with Google</small></div></div><div class="fs"><i>2</i><div><b>Check the details</b><small>Title, description, who can watch</small></div></div><div class="fs ok"><i>✓</i><div><b>Uploaded</b><small>You decide when to publish</small></div></div></div></div>
+      </div>
+    </div>
   </section>
 
   <section class="block" id="proof">
@@ -1582,6 +1624,12 @@ document.querySelectorAll('#qs button').forEach(b => b.onclick = () => {
   set('mode', p.mode); set('filt', p.filt); set('zoom', p.zoom); set('vkind', p.kind);
   const card = document.querySelector('#scards .sc[data-k="' + p.cap + '"]'); if (card) card.click(); else set('capStyle', p.cap);
   document.querySelectorAll('#qs button').forEach(x => x.classList.toggle('on', x === b));
+});
+
+/* hero showcase tabs (like the tabs under the OpusClip bar) */
+document.querySelectorAll('#ftabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#ftabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('#showcase .sc-pane').forEach(p => p.classList.toggle('on', p.dataset.p === b.dataset.t));
 });
 </script>
 </body>
