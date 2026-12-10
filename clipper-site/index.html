@@ -671,6 +671,7 @@
             <div class="chips">
               <label class="chip">Quality<select id="quality"><option value="hd" selected>HD 1080p</option><option value="sd">Fast 720p</option></select></label>
               <label class="chip tg"><input type="checkbox" id="enh" checked> Enhance</label>
+              <label class="chip tg hidden" id="faceWrap"><input type="checkbox" id="face" checked> Follow the face</label>
               <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
               <label class="chip">Shape<select id="shape"><option value="tall" selected>Tall 9:16 (Shorts, Reels, TikTok)</option><option value="sq">Square 1:1</option><option value="p45">Portrait 4:5 (Instagram feed)</option></select></label>
               <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="roman">Roman Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
@@ -1052,7 +1053,9 @@ drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') 
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => { if (!capChosen) { nudgeLang(); return; } if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
 fileInput.addEventListener('change', () => { if (fileInput.files[0]) pick(fileInput.files[0]); });
-$('#mode').addEventListener('change', () => { $('#offWrap').classList.toggle('hidden', $('#mode').value !== 'crop'); $('#cmpPanel').classList.toggle('hidden', $('#mode').value !== 'stack'); });
+const syncCrop = () => { const cr = $('#mode').value === 'crop'; $('#faceWrap').classList.toggle('hidden', !cr); $('#offWrap').classList.toggle('hidden', !cr || $('#face').checked); };
+$('#face').addEventListener('change', syncCrop);
+$('#mode').addEventListener('change', () => { syncCrop(); $('#cmpPanel').classList.toggle('hidden', $('#mode').value !== 'stack'); });
 /* layout cards and "segmented" buttons stay in step with the hidden selects (so every other part of the page keeps working) */
 document.querySelectorAll('#lcards .lc').forEach(b => b.onclick = () => { $('#mode').value = b.dataset.v; $('#mode').dispatchEvent(new Event('change')); });
 $('#mode').addEventListener('change', () => document.querySelectorAll('#lcards .lc').forEach(b => { const on = b.dataset.v === $('#mode').value; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }));
@@ -1283,6 +1286,45 @@ function preview(i) {
   v.muted = false; v.play().catch(() => {});
 }
 
+/* Follow the face: look at the clip a few times per second (MediaPipe face detector, runs in this browser, files are on our own server),
+   then move the crop window smoothly so the speaker stays in the frame. */
+let faceDet = null;
+async function faceDetector() {
+  if (faceDet) return faceDet;
+  const mp = await import('./vendor/mediapipe/vision_bundle.js');
+  const fs = await mp.FilesetResolver.forVisionTasks(new URL('vendor/mediapipe/wasm', location.href).href);
+  faceDet = await mp.FaceDetector.createFromOptions(fs, { baseOptions: { modelAssetPath: new URL('vendor/mediapipe/blaze_face_short_range.tflite', location.href).href, delegate: 'CPU' }, runningMode: 'IMAGE', minDetectionConfidence: 0.5 });
+  return faceDet;
+}
+/* returns [{t, x}] : x = face centre (0..1 of the width), one point per second, or null if no face was found */
+async function trackFace(src, start, dur, onTick) {
+  const det = await faceDetector();
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = src;
+  await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error('video')); setTimeout(() => no(new Error('timeout')), 15000); });
+  const step = 0.5, raw = [];
+  for (let t = 0; t <= dur + 1e-6; t += step) {
+    v.currentTime = Math.min(start + t, Math.max(0, v.duration - 0.05));
+    await new Promise(ok => { const d = () => { v.removeEventListener('seeked', d); ok(); }; v.addEventListener('seeked', d); setTimeout(d, 2500); });
+    let best = null;
+    try {
+      const r = det.detect(v);
+      for (const f of r.detections || []) { const b = f.boundingBox, area = b.width * b.height; if (!best || area > best.area) best = { area, x: (b.originX + b.width / 2) / v.videoWidth }; }
+    } catch (_) {}
+    raw.push({ t, x: best ? best.x : null });
+    if (onTick) onTick(t / dur);
+  }
+  v.removeAttribute('src'); v.load();
+  const found = raw.filter(r => r.x !== null);
+  if (found.length < Math.max(2, raw.length * 0.25)) return null;           // not enough faces: caller falls back to the middle
+  // fill the gaps with the closest known position
+  let last = found[0].x; for (const r of raw) { if (r.x === null) r.x = last; else last = r.x; }
+  // smooth: moving average over ~3 s, then a dead-zone so the frame does not shake for tiny moves
+  const n = raw.length, sm = raw.map((_, i) => { let a = 0, c = 0; for (let k = Math.max(0, i - 3); k <= Math.min(n - 1, i + 3); k++) { a += raw[k].x; c++; } return a / c; });
+  let cur = sm[0]; const held = sm.map(x => { if (Math.abs(x - cur) > 0.035) cur = x; return cur; });
+  // one point per second for the ffmpeg expression
+  const pts = []; for (let t = 0; t <= dur + 1e-6; t += 1) { const i = Math.min(n - 1, Math.round(t / step)); pts.push({ t, x: held[i] }); }
+  return pts;
+}
 async function makeClip(i, langOverride) {
   if (busy) return; busy = true;
   const c = clips[i], card = $('#clip' + i), info = card.querySelector('.info'), btn = card.querySelector('.mk') || document.createElement('button');   // a finished clip has no .mk button: remaking it (Redo captions, comparison) must still work
@@ -1378,9 +1420,23 @@ async function makeClip(i, langOverride) {
     const out = ovs.length ? '[v0]' : '[v]';
     const logo = ovs.map(([src, pos], k) => `;${k === 0 ? '[v0]' : '[o' + (k - 1) + ']'}[${src}:v]overlay=${pos}:eof_action=repeat${k === ovs.length - 1 ? '[v]' : '[o' + k + ']'}`).join('');
     if (layout === 'crop') {
-      const cw = Math.floor(vh * W / H / 2) * 2;
+      const sh = seg && vh > 1080 ? 1080 : vh, sw = seg && vh > 1080 ? Math.round(vw * 1080 / vh / 2) * 2 : vw;   // size of the piece we are cropping
+      const cw = Math.floor(sh * W / H / 2) * 2;
       let vf;
-      if (vw > cw) { const x = Math.round((vw - cw) * ($('#off').value / 100) / 2) * 2; vf = `crop=${cw}:${vh}:${x}:0,scale=${W}:${H}:flags=lanczos${ENH},setsar=1`; }
+      if (sw > cw) {
+        let xe = String(Math.round((sw - cw) * ($('#off').value / 100) / 2) * 2);
+        if ($('#face').checked) {
+          status('Clip ' + (i + 1) + ' of ' + clips.length + ' · finding the speaker 🙂'); btn.textContent = 'Finding face…';
+          let pts = null; try { pts = await trackFace($('#player').currentSrc || $('#player').src, c.start, dur, f => setBar(f * 0.2)); } catch (e) { pts = null; }
+          if (pts && pts.length > 1) {
+            const px = x => Math.max(0, Math.min(sw - cw, Math.round(x * sw - cw / 2)));
+            let e = String(px(pts[0].x));
+            for (let k = 1; k < pts.length; k++) { const d = px(pts[k].x) - px(pts[k - 1].x); if (d) e += `+(${d})*clip((t-${pts[k - 1].t})/${pts[k].t - pts[k - 1].t},0,1)`; }
+            xe = `'${e}'`; c.faced = true;
+          }
+        }
+        vf = `crop=${cw}:${sh}:${xe}:0,scale=${W}:${H}:flags=lanczos${ENH},setsar=1`;
+      }
       else vf = `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}${ENH},setsar=1`;
       args.push('-filter_complex', `[0:v]${vf}${FILT}${zoomFor(W, H)}${out}${logo}`, '-map', '[v]', '-map', '0:a?');
     } else if (layout === 'stack') {
