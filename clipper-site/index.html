@@ -546,6 +546,15 @@
   .cmd.picked .hero-or{display:none}
   .preopts{display:none!important}
   @media(max-width:560px){.cmd #settings,.cmd:not(.picked) #settings{padding:2px 16px 18px}}
+  .joinlab{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13.5px;color:var(--mute);cursor:pointer}
+  .joinlab input{width:16px;height:16px;accent-color:#fafafa}
+  .joinbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #joined{display:grid;gap:16px;margin-top:20px}
+  .jcard{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:14px}
+  .jc-v video{width:100%;aspect-ratio:9/16;object-fit:contain;background:#000;border-radius:10px;display:block}
+  .jc-t{display:grid;gap:8px;min-width:0}.jc-t b{font-size:17px}.jc-t small{color:var(--mute)}
+  .jc-t .acts{display:flex;flex-wrap:wrap;gap:8px}
+  @media(max-width:560px){.jcard{grid-template-columns:1fr}.jc-v{max-width:220px}}
 </style>
 </head>
 <body>
@@ -619,10 +628,11 @@
             </div></div>
           <div class="sgrp"><div class="slab">How many clips?</div>
             <div class="chips">
-              <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
+              <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option><option value="90">90s</option><option value="120">2 min</option></select></label>
               <label class="chip">Video type<select id="vkind"><option value="auto" selected>Auto</option><option value="talk">Podcast / talk</option><option value="game">Gaming / stream</option></select></label>
               <label class="chip">Clips<select id="count"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></label>
-            </div></div>
+            </div>
+            <p class="mini hidden" id="lenNote" style="margin:10px 0 0;text-align:left">Longer clips take longer to make. Fast 720p (in More options) is the quickest. You can also join several clips into one video after they are made.</p></div>
           <div class="sgrp"><div class="slab">Caption look</div>
             <div class="scards" id="scards" role="radiogroup" aria-label="Caption look"></div>
             <select id="capStyle" class="hidden" aria-hidden="true"><option value="classic" selected>Classic</option><option value="bold">Bold</option><option value="box">Box</option><option value="clean">Clean</option></select></div>
@@ -675,9 +685,10 @@
   <section id="results" class="hidden">
     <div class="rhead">
       <div><h2 id="rtitle">Your clips 🎉</h2><p>The number on each clip shows how exciting it is. A bigger number is better.</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn" id="ytAll">▶️ Upload all to YouTube</button><button class="ghostbtn solid" id="renderAll">Make all clips</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><div class="joinbar hidden" id="joinWrap"><label class="chip tg"><input type="checkbox" id="joinFade" checked> Smooth fade</label><button type="button" class="ghostbtn solid" id="joinGo">Join selected</button></div><button class="ghostbtn" id="ytAll">▶️ Upload all to YouTube</button><button class="ghostbtn solid" id="renderAll">Make all clips</button></div>
     </div>
     <div class="grid" id="clips"></div>
+    <div id="joined"></div>
     <div class="note postnote">📤 <b>Post your clips:</b> on a phone tap <b>Share</b> under a clip to send it to TikTok or Instagram. On a computer, download it and upload it in the TikTok or Instagram app or website. YouTube can be connected above.</div>
     <div class="note"><b>Please wait here. ⏳</b> Do not close this page while your clips are being made. For video links, use the <a href="#" id="toApp" style="color:var(--acc)">Windows app</a>.</div>
     <details class="srcwrap"><summary>Show my original video</summary><video id="player" controls playsinline></video></details>
@@ -716,7 +727,7 @@
     </div>
     <div class="showcase" id="showcase">
       <div class="sc-pane on" data-p="clips">
-        <div class="sc-txt"><h3>One long video in. Ready-to-post Shorts out.</h3><p>We listen to the whole video and pick the best moments. Podcast, talk, game or stream: choose the type and it finds the parts people will watch.</p><ul class="tick"><li>Starts and ends at a pause, not in the middle of a sentence</li><li>Choose how long each clip is, from 15 to 60 seconds</li><li>No watermark. Your video stays on your device</li></ul></div>
+        <div class="sc-txt"><h3>One long video in. Ready-to-post Shorts out.</h3><p>We listen to the whole video and pick the best moments. Podcast, talk, game or stream: choose the type and it finds the parts people will watch.</p><ul class="tick"><li>Starts and ends at a pause, not in the middle of a sentence</li><li>Clips from 15 seconds to 2 minutes, and join several clips into one longer video</li><li>No watermark. Your video stays on your device</li></ul></div>
         <div class="sc-vis"><div class="ba mini"><figure class="bav"><video data-src="sample-before.mp4" muted loop playsinline preload="none" aria-label="Original video"></video><figcaption>Before</figcaption></figure><div class="baarrow" aria-hidden="true">➜</div><figure class="bav tall"><video data-src="sample-after.mp4" muted loop playsinline preload="none" aria-label="Short made by Shorts Clipper"></video><figcaption>After</figcaption></figure></div></div>
       </div>
       <div class="sc-pane" data-p="caps">
@@ -868,6 +879,7 @@
       <details><summary>Are the Urdu captions right?</summary><p>Mostly yes. 💬 We use a strong tool that understands Urdu and Hindi well. If it is busy, a smaller helper on your phone writes the words. It can make more mistakes. You can fix a clip with "Redo captions".</p></details>
       <details><summary>Does it work on my phone?</summary><p>Yes! 📱 Pick a video from your gallery. Videos under 500 MB work best.</p></details>
       <details><summary>Can I paste a YouTube link?</summary><p>Not on this website. A website is not allowed to save YouTube videos. Our free Windows app can do it. 💻 An Android app is coming soon.</p></details>
+      <details><summary>Can I make a longer video?</summary><p>Yes. Choose a clip length up to 2 minutes. Or make a few clips, tick <b>Add to joined video</b> under the ones you like, and press <b>Join</b>. They are joined in order, with a smooth fade (you can turn it off). Longer videos take longer to make, and Fast 720p is the quickest.</p></details>
       <details><summary>How do I make a comparison video?</summary><p>Pick "Two videos" under <b>Look of the clip</b> and choose a second video about the <b>same topic</b>. Type a name for each, like "GTA 6" and "GTA 5". After a clip is made, open <b>Comparison video idea</b> under it for what to search for. Use only videos that are yours or that you may reuse.</p></details>
       <details><summary>Can you upload the clips to my YouTube?</summary><p>Yes! ▶️ Tap "Connect YouTube" and sign in with your Google account. Your clips go straight from your phone to your channel. They are saved as <b>private</b>, so you decide when to make them public. We never see your password.</p></details>
       <details><summary>Is my video safe?</summary><p>Yes. 🔒 Your video stays on your phone. We only use a short bit of sound to write the captions. We do not keep it.</p></details>
@@ -1381,7 +1393,7 @@ async function makeClip(i, langOverride) {
     const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40);
     const v = showVideo(i, c.url, { muted: false }); v.dataset.done = '1';
     const fn = `${base}_clip${i + 1}${c.caps ? '_captions' : ''}.mp4`;
-    card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${fn}">⬇ Download${c.caps ? ' (with captions)' : ' MP4'}</a>` + (YT_CLIENT_ID ? `<button class="yt" data-a="yt"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> Upload to YouTube</button><div class="ytmsg"></div>` : '') + (canShareClip(c, fn) ? `<button class="sh" data-a="sh">📤 Share (TikTok, Instagram…)</button>` : '');
+    card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${fn}">⬇ Download${c.caps ? ' (with captions)' : ' MP4'}</a>` + (YT_CLIENT_ID ? `<button class="yt" data-a="yt"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> Upload to YouTube</button><div class="ytmsg"></div>` : '') + (canShareClip(c, fn) ? `<button class="sh" data-a="sh">📤 Share (TikTok, Instagram…)</button>` : '') + `<label class="joinlab"><input type="checkbox" class="joinck" data-i="${i}"${c.join ? ' checked' : ''}> Add to joined video</label>`;
     const ytb = card.querySelector('[data-a=yt]'); if (ytb) ytb.onclick = () => ytUploadClip(i, ytb);
     const shb = card.querySelector('[data-a=sh]'); if (shb) shb.onclick = async () => { try { await navigator.share({ files: [new File([c.blob], fn, { type: 'video/mp4' })], title: 'My Short' }); } catch (_) {} };
     if (ytb && $('#ytAuto').checked && ytToken && ytMeta) ytUploadClip(i, ytb, { ...ytMeta, multi: true });   // automatic upload, only after the user checked the details
@@ -1708,6 +1720,68 @@ document.querySelectorAll('#ftabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('#ftabs button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('#showcase .sc-pane').forEach(p => p.classList.toggle('on', p.dataset.p === b.dataset.t));
 });
+
+/* ---------- join clips into one longer video ---------- */
+const blobDur = url => new Promise(res => { const v = document.createElement('video'); v.preload = 'metadata'; v.onloadedmetadata = () => res(v.duration || 0); v.onerror = () => res(0); v.src = url; });
+function joinUI() {
+  const n = clips.filter(c => c.join && c.blob).length;
+  $('#joinWrap').classList.toggle('hidden', n < 2); $('#joinGo').textContent = 'Join ' + n + ' clips';
+}
+$('#clips').addEventListener('change', e => { if (e.target.classList.contains('joinck')) { const c = clips[+e.target.dataset.i]; if (c) c.join = e.target.checked; joinUI(); } });
+$('#joinGo').onclick = async () => {
+  const sel = clips.map((c, i) => ({ c, i })).filter(x => x.c.join && x.c.blob);
+  if (sel.length < 2 || busy) return;
+  busy = true; $('#joinGo').disabled = true; $('#renderAll').disabled = true;
+  const box = $('#joined'), names = [];
+  try {
+    await ensureEngine();
+    status('Joining ' + sel.length + ' clips… please wait ⏳'); setBar(0.02);
+    const durs = [], hasA = [];
+    for (let k = 0; k < sel.length; k++) {
+      const nm = 'j' + k + '.mp4'; names.push(nm);
+      await ff.writeFile(nm, new Uint8Array(await sel[k].c.blob.arrayBuffer()));
+      durs.push((await blobDur(sel[k].c.url)) || (sel[k].c.end - sel[k].c.start));
+      lastLog = []; try { await ff.exec(['-hide_banner', '-i', nm]); } catch (_) {}
+      hasA.push(/Audio:/.test(lastLog.join(' ')));
+    }
+    const tv = document.createElement('video'); tv.preload = 'metadata'; tv.src = sel[0].c.url; await new Promise(r => { tv.onloadedmetadata = r; tv.onerror = r; });
+    const W = tv.videoWidth || 720, H = tv.videoHeight || 1280, fade = $('#joinFade').checked, fd = 0.4, N = sel.length;
+    const args = []; names.forEach(n => args.push('-i', n));
+    const parts = [];
+    for (let k = 0; k < N; k++) {
+      parts.push(`[${k}:v]scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,fps=30,settb=AVTB,setpts=PTS-STARTPTS,setsar=1,format=yuv420p[v${k}]`);
+      parts.push(hasA[k] ? `[${k}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a${k}]`
+                         : `anullsrc=r=44100:cl=stereo,atrim=0:${durs[k].toFixed(2)},asetpts=PTS-STARTPTS[a${k}]`);
+    }
+    if (fade) {
+      let v = '[v0]', a = '[a0]', off = 0;
+      for (let k = 1; k < N; k++) {
+        off += durs[k - 1] - fd; const vo = k === N - 1 ? '[v]' : '[vx' + k + ']', ao = k === N - 1 ? '[a]' : '[ax' + k + ']';
+        parts.push(`${v}[v${k}]xfade=transition=fade:duration=${fd}:offset=${off.toFixed(2)}${vo}`); parts.push(`${a}[a${k}]acrossfade=d=${fd}${ao}`); v = vo; a = ao;
+      }
+    } else parts.push(names.map((_, k) => `[v${k}][a${k}]`).join('') + `concat=n=${N}:v=1:a=1[v][a]`);
+    args.push('-filter_complex', parts.join(';'), '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-y', 'joined.mp4');
+    const total = durs.reduce((x, y) => x + y, 0) - (fade ? fd * (N - 1) : 0), t0 = performance.now();
+    onProg = (pr, t) => { const f = Math.min(0.97, t > 0 ? (t / 1e6) / total : pr); setBar(f); status('Joining your clips… ' + Math.round(f * 100) + '%'); };
+    lastLog = [];
+    const code = await ff.exec(args); onProg = null;
+    if (code !== 0) throw new Error('Could not join these clips. Try again with "Smooth fade" turned off.');
+    const data = await ff.readFile('joined.mp4'); await ff.deleteFile('joined.mp4');
+    const blob = new Blob([data.buffer], { type: 'video/mp4' }), url = URL.createObjectURL(blob), dur = await blobDur(url);
+    const card = document.createElement('div'); card.className = 'jcard';
+    const nm = (clips[sel[0].i].base || 'clips') + '_joined_' + N + '.mp4';
+    card.innerHTML = '<div class="jc-v"><video controls playsinline></video></div><div class="jc-t"><b></b><small></small><div class="acts"></div></div>';
+    card.querySelector('video').src = url;
+    card.querySelector('b').textContent = 'Joined video · ' + N + ' clips · ' + fmt(dur);
+    card.querySelector('small').textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · made in ${Math.round((performance.now() - t0) / 1000)}s`;
+    const dl = document.createElement('a'); dl.className = 'dl'; dl.href = url; dl.download = nm; dl.textContent = '⬇ Download joined video'; card.querySelector('.acts').appendChild(dl);
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'ghostbtn'; rm.textContent = 'Remove'; rm.onclick = () => { URL.revokeObjectURL(url); card.remove(); }; card.querySelector('.acts').appendChild(rm);
+    box.prepend(card); card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setBar(1); setTimeout(hideBar, 500); status('Your joined video is ready ✅');
+  } catch (e) { console.error(e, lastLog.join('\n')); status('Error: ' + (e.message || e), true); hideBar(); }
+  finally { for (const n of names) { try { await ff.deleteFile(n); } catch (_) {} } busy = false; onProg = null; $('#joinGo').disabled = false; $('#renderAll').disabled = false; joinUI(); }
+};
+$('#len').addEventListener('change', () => $('#lenNote').classList.toggle('hidden', +$('#len').value < 90));
 </script>
 </body>
 </html>
