@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free YouTube Niche and Keyword Finder for Shorts (Search Ideas)</title>
+<meta name="description" content="Type a topic and see what people search for on YouTube. Get video ideas, comparison ideas and long-tail keywords for Shorts. Free, no signup.">
+<meta name="theme-color" content="#07080c">
+<link rel="canonical" href="https://clipper.goodmoneysource.com/tools/niche-finder.html">
+<meta property="og:title" content="Free YouTube Niche and Keyword Finder for Shorts"><meta property="og:description" content="Type a topic and see what people search for on YouTube. Video ideas, comparison ideas and long-tail keywords. Free."><meta property="og:type" content="website"><meta property="og:url" content="https://clipper.goodmoneysource.com/tools/niche-finder.html">
+<link rel="stylesheet" href="tools.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"YouTube Niche and Keyword Finder","url":"https://clipper.goodmoneysource.com/tools/niche-finder.html","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Type a topic and see what people search for on YouTube. Find video ideas, comparison ideas and long-tail keywords for Shorts."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where do the ideas come from?","acceptedAnswer":{"@type":"Answer","text":"They are YouTube search suggestions: the phrases people type in the search box. They show what people look for, not how many people look for it."}},{"@type":"Question","name":"Does this tell me how many searches a keyword gets?","acceptedAnswer":{"@type":"Answer","text":"No. It shows real phrases people type, but not search volume or competition. Use it to get ideas, then check the results page yourself."}},{"@type":"Question","name":"How do I use a keyword in my Short?","acceptedAnswer":{"@type":"Answer","text":"Put the main phrase near the start of the title, say it in the first seconds of the video, use it in the first line of the description, and add 3 to 5 relevant hashtags."}}]}]}</script>
+</head><body><div class="wrap">
+<nav><a class="logo" href="../"><i>✂</i>Shorts Clipper</a><div class="navlinks"><a href="../">Clipper</a><a href="./">Free tools</a><a href="../privacy.html">Privacy</a></div></nav>
+<h1>Niche and Keyword <span>Finder</span></h1><p class="lead">Type a topic. See what people really type into YouTube search, and get ideas for your next Short.</p>
+<div class="card">
+<label for="kw">Your topic</label><input type="text" id="kw" maxlength="60" placeholder="e.g. gta 6, cricket, cooking, iphone" autocomplete="off">
+<div class="row"><div><label for="hl">Search language</label><select id="hl"><option value="en">English</option><option value="ur">Urdu</option><option value="hi">Hindi</option></select></div></div>
+<button class="btn" id="go">Find ideas</button>
+<div id="msg" class="note" hidden></div>
+<div id="out" hidden></div>
+<div class="note">These are search suggestions: phrases people type on YouTube. They show <b>what</b> people look for. They do not show how many people look for it, or how many videos already exist. Tap an idea to copy it.</div></div>
+<div class="ad" id="ad1"><!-- AdSense slot 1: paste your ad unit here after approval --></div>
+<h2>How to use an idea for SEO</h2>
+<div class="card"><ol style="margin:0;padding-left:20px;line-height:1.8">
+<li><b>Pick one phrase</b> people really type, for example "gta 6 vs gta 5 graphics".</li>
+<li><b>Say it in the first seconds</b> of the video and put it in the first captions.</li>
+<li><b>Put it near the start of the title</b>, then add a hook.</li>
+<li><b>Use it in the first line of the description</b>, then add 3 to 5 relevant hashtags.</li>
+<li><b>Write it big on the thumbnail</b> in 2 to 4 words.</li>
+<li>Make a <b>comparison</b> when the phrase has "vs". Both sides must be about the same thing.</li></ol></div>
+<div class="cta"><b>Found an idea?</b> Turn your video into ready-to-post vertical clips for free. <a href="../">Open Shorts Clipper →</a></div>
+<h2>FAQ</h2><details><summary>Where do the ideas come from?</summary><p>They are YouTube search suggestions: the phrases people type in the search box. They show what people look for, not how many people look for it.</p></details><details><summary>Does it show search volume?</summary><p>No. It shows real phrases, but not volume or competition. Use it for ideas, then check the YouTube results yourself.</p></details><details><summary>How do I use a keyword in my Short?</summary><p>Put the main phrase near the start of the title, say it in the first seconds, use it in the first line of the description, and add 3 to 5 relevant hashtags.</p></details>
+<div class="ad" id="ad2"><!-- AdSense slot 2 --></div>
+<footer><a href="../privacy.html">Privacy Policy</a> · <a href="./">More free tools</a> · Your topic is sent to our server only to ask YouTube for suggestions. We do not store it.</footer>
+</div><script src="tools.js"></script><script>
+var MODS=[['What people search','',''],['Comparisons',' vs',''],['How to',' how to',''],['Best',' best',''],['For beginners',' for beginners',''],['Newest',' 2026','']];
+function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function get(q,hl){return fetch('../api/suggest.php?hl='+hl+'&q='+encodeURIComponent(q)).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+function show(title,list,q){var out=document.getElementById('out');var h='<h2 style="margin-top:22px">'+esc(title)+'</h2><div class="tags">';
+ list.forEach(function(x){h+='<span class="tag" style="cursor:pointer" data-t="'+esc(x).replace(/"/g,'&quot;')+'">'+esc(x)+'</span>'});
+ h+='</div><p style="margin:8px 0 0"><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(q)+'" target="_blank" rel="noopener" style="color:var(--acc)">See "'+esc(q)+'" on YouTube ↗</a></p>';
+ var d=document.createElement('div');d.innerHTML=h;out.appendChild(d);d.querySelectorAll('.tag').forEach(function(t){t.onclick=function(){ST.copy(t.getAttribute('data-t'))}})}
+async function run(){var kw=document.getElementById('kw').value.trim();if(!kw){ST.toast('Type a topic first');return}
+ var hl=document.getElementById('hl').value,out=document.getElementById('out'),msg=document.getElementById('msg');out.innerHTML='';out.hidden=false;msg.hidden=true;
+ var go=document.getElementById('go');go.disabled=true;go.textContent='Searching…';var any=false;
+ try{for(var i=0;i<MODS.length;i++){var q=kw+MODS[i][1];var r=await get(q,hl);var seen={};var l=(r.s||[]).filter(function(x){if(seen[x])return false;seen[x]=1;return true});if(l.length){any=true;show(MODS[i][0],l,q)}}
+  if(!any){msg.hidden=false;msg.textContent='No ideas found. Try a shorter or more common topic.'}}
+ catch(e){msg.hidden=false;msg.textContent=(e&&String(e.message)==='429')?'Too many searches. Please wait a little and try again.':'Could not get ideas right now. Please try again in a minute.'}
+ go.disabled=false;go.textContent='Find ideas'}
+document.getElementById('go').onclick=run;document.getElementById('kw').addEventListener('keydown',function(e){if(e.key==='Enter')run()});
+</script></body></html>

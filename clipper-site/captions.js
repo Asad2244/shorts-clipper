@@ -114,6 +114,9 @@ export function setCapStyle(style, pos, hl, size) {
   POS = CAP_POS[pos] || CAP_POS.bottom;
 }
 
+export function peekStyle() { return [ST, POS]; }
+export function restoreStyle(st, pos) { ST = st; POS = pos; }
+
 // draw the active caption group on a canvas (current word highlighted)
 export function drawCaption(ctx, W, H, g, t) {
   if (!g) return;

@@ -81,7 +81,7 @@
   .ghostbtn{background:var(--panel2);color:var(--text);border:1px solid var(--line2);border-radius:99px;padding:10px 16px;font:600 14px Inter,system-ui;cursor:pointer}
   .ghostbtn.solid{background:var(--btn);border:0;color:var(--btnt)}
   .ghostbtn:disabled{opacity:.5;cursor:not-allowed}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,300px));justify-content:center;gap:16px}
   .clip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}
   .clip:hover{border-color:var(--line2)}
   .frame{position:relative;aspect-ratio:9/16;background:#000 center/cover no-repeat;overflow:hidden}
@@ -315,6 +315,23 @@
   .kr .ghostbtn{padding:7px 12px;font-size:13px}
   .thumb{width:min(440px,100%)}.thumb canvas{width:100%;height:auto;aspect-ratio:9/16;max-height:52vh;object-fit:contain;border-radius:12px;background:#000;margin-top:8px}
   .tipbox{margin-top:8px;padding:10px 14px;border:1px dashed var(--line2);border-radius:12px;color:var(--mute);font-size:14px;text-align:left}
+  .cmpidea{border:1px dashed var(--line2);border-radius:12px;padding:10px 12px;font-size:14px}
+  .cmpidea p{margin:6px 0;color:var(--mute);font-size:13.5px}
+  .cmpl{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.cmpl a{color:var(--acc);text-decoration:none;font-weight:600;font-size:13.5px;border:1px solid var(--line2);border-radius:99px;padding:6px 12px}
+  .cmpm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}.cmpm input{max-width:100%;font-size:13px;color:var(--mute)}
+  .cmsg{display:block;margin-top:6px;color:var(--mute)}
+  .cmq{width:100%;box-sizing:border-box;background:var(--bg);border:1px solid var(--line2);border-radius:10px;color:var(--text);font:600 14px Inter,system-ui;padding:9px 12px;outline:0;margin-top:2px}.cmq:focus{border-color:var(--acc)}
+  /* fixes from real use: score badge above the player controls, narrow cards, srt link */
+  .score{top:auto;bottom:52px}
+  .kr{grid-template-columns:minmax(0,1fr);gap:4px}.kr p{min-width:0;overflow-wrap:anywhere}.kr .ghostbtn{justify-self:end}
+  .kit,.cmpidea,.capbox{min-width:0;max-width:100%;box-sizing:border-box}
+  .capout .dl{background:none;color:var(--acc);border:0;padding:4px 0;font-size:13.5px;font-weight:600;text-decoration:underline;display:inline-block}
+  .kr .ghostbtn{white-space:nowrap}
+  .cmpmock{display:grid;gap:8px;max-width:300px;margin:0 auto}
+  .half{aspect-ratio:16/9;border-radius:14px;background:linear-gradient(135deg,#2b3a67,#6b3b5a);position:relative;display:grid;place-items:center;color:#fff;font-size:13px;transition:opacity .2s}
+  .half em{font-style:normal;font-weight:700}.half:not(.on){opacity:.42}
+  .half .lbl{position:absolute;left:10px;bottom:10px;background:#000a;border-radius:99px;padding:3px 12px 3px 22px;font-size:12px;font-weight:700}
+  .half .lbl:before{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#c6f432}.half .lbl.b:before{background:#ff6b6b}
 </style>
 </head>
 <body>
@@ -353,7 +370,13 @@
           <div class="sgrp"><div class="slab">🔤 Title on top <small>(optional)</small></div>
             <input id="title" class="chanin" type="text" maxlength="70" placeholder="e.g. You will not believe this…" aria-label="Title shown on top of the clip"></div>
           <div class="sgrp"><div class="slab">📐 Look of the clip</div>
-            <div class="chips"><label class="chip">Layout<select id="mode"><option value="black" selected>Video in the middle, black bars</option><option value="blur">Video in the middle, blurred background</option><option value="crop">Fill the screen (crop)</option></select></label></div></div>
+            <div class="chips"><label class="chip">Layout<select id="mode"><option value="black" selected>Video in the middle, black bars</option><option value="blur">Video in the middle, blurred background</option><option value="stack">Two videos: yours on top, another one below</option><option value="crop">Fill the screen (crop)</option></select></label>
+            <label class="chip hidden stk" id="stackWrap">Bottom video<input id="file2" type="file" accept="video/*"></label>
+              <label class="chip hidden stk">How<select id="stackFlow"><option value="seq" selected>One after another (top first, then below)</option><option value="both">Both play together</option></select></label>
+              <label class="chip hidden stk">Sound (together mode)<select id="stackAudio"><option value="top" selected>Top video only</option><option value="bottom">Bottom video only</option><option value="both">Both (bottom quieter)</option></select></label>
+              <label class="chip hidden stk">Name on top<input id="lblTop" maxlength="18" placeholder="e.g. GTA 6" style="width:110px;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
+              <label class="chip hidden stk">Name below<input id="lblBot" maxlength="18" placeholder="e.g. GTA 5" style="width:110px;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label></div>
+            <p class="mini hidden" id="stackNote" style="margin:8px 0 0;text-align:left">The second video plays under yours and repeats until the clip ends. Pick a video about the SAME topic, so the comparison makes sense. Use your own video, or one you may use (up to 80 MB). Choose whose sound you hear, so two voices never talk over each other.</p></div>
           <div class="sgrp"><div class="slab">🎬 How many clips?</div>
             <div class="chips">
               <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
@@ -471,6 +494,19 @@
         <div class="fs ok"><i>✓</i><div><b>Uploaded as private</b><small>You decide when to publish</small></div></div>
       </div></div>
     </div>
+
+    <div class="frow">
+      <div class="ftxt">
+        <div class="kicker l">Comparison videos</div>
+        <h3>Make a "this vs that" video 🆚</h3>
+        <p>Put two videos about the <b>same thing</b> in one Short: yours on top, another one below. Give each a name, like "GTA 6" and "GTA 5".</p>
+        <ul class="tick"><li><b>One after another:</b> the top one plays first, then the one below. The sound follows the video that is playing, so two voices never fight</li><li><b>Or together,</b> and you choose whose sound you hear</li><li>The tool suggests what to search for, based on what your clip is about</li></ul>
+      </div>
+      <div class="fvis"><div class="cmpmock" aria-label="Comparison layout example">
+        <div class="half on"><span class="lbl a">Video A</span><em>plays first 🔊</em></div>
+        <div class="half"><span class="lbl b">Video B</span><em>plays next, A goes dim</em></div>
+      </div></div>
+    </div>
   </section>
 
   <div class="ad" id="ad1"><!-- AD SLOT 1: paste AdSense code here later --></div>
@@ -552,6 +588,7 @@
       <details><summary>Are the Urdu captions right?</summary><p>Mostly yes. 💬 We use a strong tool that understands Urdu and Hindi well. If it is busy, a smaller helper on your phone writes the words. It can make more mistakes. You can fix a clip with "Redo captions".</p></details>
       <details><summary>Does it work on my phone?</summary><p>Yes! 📱 Pick a video from your gallery. Videos under 500 MB work best.</p></details>
       <details><summary>Can I paste a YouTube link?</summary><p>Not on this website. A website is not allowed to save YouTube videos. Our free Windows app can do it. 💻 An Android app is coming soon.</p></details>
+      <details><summary>How do I make a comparison video?</summary><p>Pick "Two videos" under <b>Look of the clip</b> and choose a second video about the <b>same topic</b>. Type a name for each, like "GTA 6" and "GTA 5". After a clip is made, open <b>Comparison video idea</b> under it for what to search for. Use only videos that are yours or that you may reuse.</p></details>
       <details><summary>Can you upload the clips to my YouTube?</summary><p>Yes! ▶️ Tap "Connect YouTube" and sign in with your Google account. Your clips go straight from your phone to your channel. They are saved as <b>private</b>, so you decide when to make them public. We never see your password.</p></details>
       <details><summary>Is my video safe?</summary><p>Yes. 🔒 Your video stays on your phone. We only use a short bit of sound to write the captions. We do not keep it.</p></details>
       <details><summary>Can I make money with these clips?</summary><p>You can try! 💪 But we cannot promise it. Money comes from good videos, posting every day, and not giving up. Please use only videos that are yours, or that you have a yes for.</p></details>
@@ -590,6 +627,17 @@ async function chanPng(name, W, H) {
   const tw = g.measureText(name).width, pw = tw + size * 1.4, ph = size * 1.8, x = (W - pw) / 2, y = Math.round(H * 0.055);
   g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.roundRect(x, y, pw, ph, ph / 2); g.fill();
   g.fillStyle = '#fff'; g.fillText(name, x + size * 0.7, y + ph / 2 + 1);
+  const b = await new Promise(r => cv.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer());
+}
+/* names for the two halves of a comparison ("GTA 6" / "GTA 5") */
+async function labelsPng(top, bot, W, H) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const size = Math.round(W * 0.05); g.font = '800 ' + size + 'px Arial, Helvetica, sans-serif'; g.textBaseline = 'middle';
+  const badge = (t, y, col) => { if (!t) return; const tw = g.measureText(t).width, pw = tw + size * 2, ph = size * 1.8, x = W * 0.04;
+    g.fillStyle = 'rgba(0,0,0,0.62)'; g.beginPath(); g.roundRect(x, y, pw, ph, ph / 2); g.fill();
+    g.fillStyle = col; g.beginPath(); g.arc(x + size * 0.75, y + ph / 2, size * 0.24, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.fillText(t, x + size * 1.3, y + ph / 2 + 1); };
+  badge(top, H * 0.5 - size * 2.6, '#c6f432'); badge(bot, H - size * 2.8, '#ff6b6b');
   const b = await new Promise(r => cv.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer());
 }
 /* title text on top of the clip (a hook line), as a transparent PNG */
@@ -673,7 +721,7 @@ drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') 
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => { if (!capChosen) { nudgeLang(); return; } if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
 fileInput.addEventListener('change', () => { if (fileInput.files[0]) pick(fileInput.files[0]); });
-$('#mode').addEventListener('change', () => $('#offWrap').classList.toggle('hidden', $('#mode').value !== 'crop'));
+$('#mode').addEventListener('change', () => { $('#offWrap').classList.toggle('hidden', $('#mode').value !== 'crop'); document.querySelectorAll('.stk').forEach(e => e.classList.toggle('hidden', $('#mode').value !== 'stack')); $('#stackNote').classList.toggle('hidden', $('#mode').value !== 'stack'); });
 
 function pick(f) {
   if (busy) return;
@@ -865,7 +913,7 @@ function preview(i) {
 
 async function makeClip(i, langOverride) {
   if (busy) return; busy = true;
-  const c = clips[i], card = $('#clip' + i), info = card.querySelector('.info'), btn = card.querySelector('.mk');
+  const c = clips[i], card = $('#clip' + i), info = card.querySelector('.info'), btn = card.querySelector('.mk') || document.createElement('button');   // a finished clip has no .mk button: remaking it (Redo captions, comparison) must still work
   btn.disabled = true;
   try {
     if (!(c.end > c.start + 0.5)) throw new Error('End must be after start.');
@@ -889,8 +937,15 @@ async function makeClip(i, langOverride) {
       }
     }
     const args = seg ? ['-i', 'seg.mp4'] : ['-ss', c.start.toFixed(2), '-i', inputPath];
-    let nIn = 0, ci = 0, ti = 0, capIdx = 0;
+    let nIn = 0, ci = 0, ti = 0, capIdx = 0, bi = 0;
     const layout = $('#mode').value, ttl = $('#title').value.trim();
+    if (layout === 'stack') {
+      const f2 = $('#file2').files[0];
+      if (!f2) throw new Error('Pick the bottom video first (in "Look of the clip"), or choose another layout.');
+      if (f2.size > 80 * 1048576) throw new Error('The bottom video is too big. Please use one under 80 MB.');
+      await ff.writeFile('bottom.mp4', new Uint8Array(await f2.arrayBuffer())); tmp.push('bottom.mp4');
+      args.push('-stream_loop', '-1', '-i', 'bottom.mp4'); bi = ++nIn;
+    }
     let fw = W, fh = Math.round(W * vh / vw / 2) * 2;                    // size of the video inside a "middle" layout
     if (fh > H) { fh = H; fw = Math.round(H * vw / vh / 2) * 2; }
     if (chan) { await ff.writeFile('chan.png', await chanPng(chan, W, H)); args.push('-i', 'chan.png'); tmp.push('chan.png'); ci = ++nIn; }
@@ -898,6 +953,13 @@ async function makeClip(i, langOverride) {
       const barH = layout === 'black' ? (H - fh) / 2 : 0, top = H * 0.055 + W * 0.045 * 1.8;
       const yc = layout === 'black' && barH > H * 0.2 ? (top + barH) / 2 : H * 0.15;
       await ff.writeFile('title.png', await titlePng(ttl, W, H, yc)); args.push('-i', 'title.png'); tmp.push('title.png'); ti = ++nIn;
+    }
+    let li = 0, bottomAudio = false;
+    if (layout === 'stack') {
+      const lt = $('#lblTop').value.trim(), lb = $('#lblBot').value.trim();
+      if (lt || lb) { await ff.writeFile('labels.png', await labelsPng(lt, lb, W, H)); args.push('-i', 'labels.png'); tmp.push('labels.png'); li = ++nIn; }
+      lastLog = []; try { await ff.exec(['-hide_banner', '-i', 'bottom.mp4']); } catch (_) {}
+      bottomAudio = /Audio:/.test(lastLog.join(' '));
     }
     /* captions: listen to this clip's audio first, then draw them in the same ffmpeg pass (smooth, in sync) */
     const lang = langOverride || $('#capLang').value; let capY = -1; c.caps = null;
@@ -911,8 +973,10 @@ async function makeClip(i, langOverride) {
         const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/wav' }), lang, t => status(tag + 'Step 2 of 3: writing the words ✍️'));
         if (words.length) {
           c.caps = lib.groups(words); c.capLang = lang;
-          lib.setCapStyle($('#capStyle').value, $('#capPos').value, $('#capHl').value, $('#capSize').value);
-          const tr = await lib.capTrack(c.caps, W, H);
+          lib.setCapStyle($('#capStyle').value, layout === 'stack' ? 'middle' : $('#capPos').value, $('#capHl').value, $('#capSize').value);
+          const seqCmp = layout === 'stack' && $('#stackFlow').value === 'seq', half = Math.round(dur * 5) / 10;
+          const useCaps = seqCmp ? c.caps.filter(g => g.s < half - 0.3).map(g => ({ ...g, e: Math.min(g.e, half) })) : c.caps;
+          const tr = await lib.capTrack(useCaps, W, H);
           for (const f of tr.files) { await ff.writeFile(f.name, f.data); tmp.push(f.name); }
           await ff.writeFile('caps.txt', new TextEncoder().encode(tr.list)); tmp.push('caps.txt');
           args.push('-f', 'concat', '-safe', '0', '-i', 'caps.txt'); capY = tr.y; capIdx = ++nIn;
@@ -924,8 +988,9 @@ async function makeClip(i, langOverride) {
     const nf = Math.max(1, Math.round(dur * 30)), zm = $('#zoom').value;
     const zoomFor = (w, h) => zm === 'slow' ? `,zoompan=z='1+0.12*on/${nf}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${w}x${h}:fps=30`
       : zm === 'punch' ? `,zoompan=z='if(lt(mod(on,180),90),1,1.14)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${w}x${h}:fps=30` : '';
+    let afDone = false;
     const ovs = [];   // pictures laid over the clip: channel badge, title, captions
-    if (ci) ovs.push([ci, '0:0']); if (ti) ovs.push([ti, '0:0']); if (capIdx) ovs.push([capIdx, '0:' + capY]);
+    if (ci) ovs.push([ci, '0:0']); if (ti) ovs.push([ti, '0:0']); if (li) ovs.push([li, '0:0']); if (capIdx) ovs.push([capIdx, '0:' + capY]);
     const out = ovs.length ? '[v0]' : '[v]';
     const logo = ovs.map(([src, pos], k) => `;${k === 0 ? '[v0]' : '[o' + (k - 1) + ']'}[${src}:v]overlay=${pos}:eof_action=repeat${k === ovs.length - 1 ? '[v]' : '[o' + k + ']'}`).join('');
     if (layout === 'crop') {
@@ -934,6 +999,25 @@ async function makeClip(i, langOverride) {
       if (vw > cw) { const x = Math.round((vw - cw) * ($('#off').value / 100) / 2) * 2; vf = `crop=${cw}:${vh}:${x}:0,scale=${W}:${H}:flags=lanczos${ENH},setsar=1`; }
       else vf = `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}${ENH},setsar=1`;
       args.push('-filter_complex', `[0:v]${vf}${FILT}${zoomFor(W, H)}${out}${logo}`, '-map', '[v]', '-map', '0:a?');
+    } else if (layout === 'stack') {
+      const hh = H / 2, snd = bottomAudio ? $('#stackAudio').value : 'top';
+      if ($('#stackFlow').value === 'seq') {
+        // top plays first, then the bottom one; the half that is waiting is dimmed and its sound is off
+        const d1 = Math.round(dur * 5) / 10, d2 = Math.round((dur - d1) * 10) / 10, dim = 'eq=brightness=-0.35:saturation=0.6';
+        const v = `[0:v]trim=0:${d1},setpts=PTS-STARTPTS,fps=30,scale=${W}:${hh}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${hh}${ENH},tpad=stop_mode=clone:stop_duration=${d2},${dim}:enable='gte(t,${d1})'[t];`
+          + `[${bi}:v]trim=0:${d2},setpts=PTS-STARTPTS,fps=30,scale=${W}:${hh}:force_original_aspect_ratio=increase,crop=${W}:${hh},tpad=start_mode=clone:start_duration=${d1},${dim}:enable='lt(t,${d1})'[bt];`
+          + `[t][bt]vstack=inputs=2,setsar=1${FILT}${out}${logo}`;
+        const ms = Math.round(d1 * 1000);
+        const au = bottomAudio
+          ? `;[0:a]atrim=0:${d1},asetpts=PTS-STARTPTS[a0];[${bi}:a]atrim=0:${d2},asetpts=PTS-STARTPTS,adelay=${ms}|${ms}[a1];[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0,volume=2${enh ? ',dynaudnorm' : ''}[a]`
+          : `;[0:a]atrim=0:${d1},asetpts=PTS-STARTPTS,apad${enh ? ',dynaudnorm' : ''}[a]`;
+        args.push('-filter_complex', v + au, '-map', '[v]', '-map', '[a]'); afDone = true;
+      } else {
+      const vch = `[0:v]fps=30,scale=${W}:${hh}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${hh}${ENH}[t];[${bi}:v]fps=30,scale=${W}:${hh}:force_original_aspect_ratio=increase,crop=${W}:${hh}[bt];[t][bt]vstack=inputs=2,setsar=1${FILT}${out}${logo}`;
+      if (snd === 'both') {
+        args.push('-filter_complex', vch + `;[0:a]volume=1[a0];[${bi}:a]volume=0.22[a1];[a0][a1]amix=inputs=2:duration=first:dropout_transition=0${enh ? ',dynaudnorm' : ''}[a]`, '-map', '[v]', '-map', '[a]'); afDone = true;
+      } else args.push('-filter_complex', vch, '-map', '[v]', '-map', snd === 'bottom' ? `${bi}:a` : '0:a?');
+      }
     } else if (layout === 'black') {
       // the video sits in the middle, plain black above and below (no blur)
       args.push('-filter_complex', `[0:v]scale=${fw}:${fh}:flags=lanczos${ENH}${FILT}${zoomFor(fw, fh)},pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:black,setsar=1${out}${logo}`, '-map', '[v]', '-map', '0:a?');
@@ -942,7 +1026,7 @@ async function makeClip(i, langOverride) {
         `[0:v]split[a][b];[a]scale=${W / 10}:${H / 10}:force_original_aspect_ratio=increase,crop=${W / 10}:${H / 10},scale=${W}:${H}:flags=bilinear,eq=brightness=-0.08[bg];[b]scale=${W}:-2:flags=lanczos${ENH}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1${FILT}${zoomFor(W, H)}${out}${logo}`,
         '-map', '[v]', '-map', '0:a?');
     }
-    if (enh) args.push('-af', 'dynaudnorm');
+    if (enh && !afDone) args.push('-af', 'dynaudnorm');
     args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', hd ? '24' : '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-y', 'clip.mp4');
     const t0 = performance.now();
     onProg = (pr, t) => { const f = Math.min(0.97, t > 0 ? (t / 1e6) / dur : pr); setBar(f); btn.textContent = 'Making… ' + Math.round(f * 100) + '%'; status('Clip ' + (i + 1) + ' of ' + clips.length + ' · ' + (lang !== 'off' ? 'Step 3 of 3: ' : '') + 'making your clip 🎬 ' + Math.round(f * 100) + '%'); };
@@ -1002,16 +1086,17 @@ function makeKit(c) {
   const freq = {};
   for (const w of text.toLowerCase().match(/[a-z][a-z']{3,}/g) || []) if (!STOP.has(w)) freq[w] = (freq[w] || 0) + 1;
   const kw = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => '#' + x[0].replace(/'/g, ''));
+  const topics = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
   const tags = [...kw, '#shorts', '#viral', '#fyp'].slice(0, 8);
   const desc = (sents[0] ? cap(clip(sents[0], 20)) + '.\n\n' : '') + (chan ? 'Follow ' + chan + ' for more.\n\n' : '') + tags.join(' ');
-  return { titles: uniq, tags: tags.join(' '), desc };
+  return { titles: uniq, tags: tags.join(' '), desc, topics };
 }
 function postKit(i) {
   const c = clips[i], card = $('#clip' + i); if (!c || !c.blob) return;
   card.querySelector('.kit')?.remove();
   const el = document.createElement('details'); el.className = 'kit';
   el.innerHTML = '<summary>📝 Title, description and hashtags</summary><div class="kitb"></div>';
-  card.querySelector('.acts').after(el);
+  const cb = card.querySelector('.capbox'); (cb || card.querySelector('.info') || card.querySelector('.acts')).after(el);
   const b = el.querySelector('.kitb');
   const build = () => {
     const k = makeKit(c); b.innerHTML = '';
@@ -1020,6 +1105,24 @@ function postKit(i) {
     k.titles.forEach((t, n) => row('Title idea ' + (n + 1), t));
     row('Description', k.desc); row('Hashtags', k.tags);
     const th = document.createElement('button'); th.type = 'button'; th.className = 'ghostbtn solid'; th.textContent = '🖼️ Make a thumbnail'; th.onclick = () => thumbMaker(i, k.titles[0]); b.appendChild(th);
+    /* comparison idea: a second video about the SAME topic goes below this one */
+    const q0 = (($('#title').value || '').trim() || k.topics.join(' ') || (c.base || '').replace(/_/g, ' ')).trim();
+    const cm = document.createElement('div'); cm.className = 'cmpidea';
+    cm.innerHTML = '<b>🆚 Comparison video idea</b><p></p><input class="cmq" maxlength="60" aria-label="What is this clip about?"><div class="cmpl"></div><div class="cmpm"><input class="cmf" type="file" accept="video/*" aria-label="Video to put below"><button type="button" class="ghostbtn solid">Make comparison clip</button></div><small class="cmsg"></small>';
+    cm.querySelector('p').textContent = 'Put a video about the same thing below this clip, so people can compare. Check the topic below (change it if it is wrong), then find a matching video.';
+    const qi = cm.querySelector('.cmq'); qi.value = q0;
+    const links = [['YouTube (free to reuse)', q => 'https://www.youtube.com/results?search_query=' + q + '&sp=EgIwAQ%253D%253D'], ['Pexels videos', q => 'https://www.pexels.com/search/videos/' + q + '/'], ['Pixabay videos', q => 'https://pixabay.com/videos/search/' + q + '/']];
+    { const a = document.createElement('a'); a.href = 'tools/niche-finder.html'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '💡 Ideas people search ↗'; cm.querySelector('.cmpl').appendChild(a); }
+    for (const [t, f] of links) { const a = document.createElement('a'); a.target = '_blank'; a.rel = 'noopener'; a.textContent = t + ' ↗'; a.addEventListener('click', () => { a.href = f(encodeURIComponent(qi.value.trim() || q0)); }); a.href = f(encodeURIComponent(q0)); cm.querySelector('.cmpl').appendChild(a); }
+    cm.querySelector('button').onclick = () => {
+      const f = cm.querySelector('.cmf').files[0], msg = cm.querySelector('.cmsg');
+      if (!f) { msg.textContent = 'Pick the second video first.'; return; }
+      msg.textContent = ''; const dt = new DataTransfer(); dt.items.add(f); $('#file2').files = dt.files;
+      $('#mode').value = 'stack'; $('#mode').dispatchEvent(new Event('change'));
+      if (!$('#lblTop').value && !$('#lblBot').value) msg.textContent = 'Tip: type a name for each half in "Name on top" and "Name below" (More look options) so people know which is which.';
+      makeClip(i, c.capLang);
+    };
+    b.appendChild(cm);
   };
   build(); el.addEventListener('toggle', () => { if (el.open) build(); });
 }
@@ -1073,7 +1176,7 @@ const TIPS = [
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
-const capLib = async () => capMod || (capMod = await import('./captions.js?v=9'));
+const capLib = async () => capMod || (capMod = await import('./captions.js?v=10'));
 /* per clip: change caption language (remakes the clip) and download the .srt file */
 function capUI(i) {
   const c = clips[i], card = $('#clip' + i), box = card.querySelector('.info');
@@ -1234,6 +1337,7 @@ document.querySelectorAll('.ptab').forEach(b => b.onclick = () => {
   }
   const sync = () => cards.forEach(b => { const on = b.dataset.k === $('#capStyle').value; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   const draw = () => {
+    const keep = lib.peekStyle();   // the preview must never change the style a clip is being made with
     cards.forEach(b => {
       const cv = b.querySelector('canvas'), ctx = cv.getContext('2d');
       const gr = ctx.createLinearGradient(0, 0, cv.width, cv.height); gr.addColorStop(0, '#3b4a6b'); gr.addColorStop(1, '#6b3b5a');
@@ -1241,8 +1345,9 @@ document.querySelectorAll('.ptab').forEach(b => b.onclick = () => {
       lib.setCapStyle(b.dataset.k, $('#capPos').value, $('#capHl').value, $('#capSize').value);
       lib.drawCaption(ctx, cv.width, cv.height, g, 0.25 + (k % 3) * 0.5);
     });
+    lib.restoreStyle(keep[0], keep[1]);
   };
-  setInterval(() => { if (!document.hidden && !$('#settings').classList.contains('hidden')) { k++; draw(); } }, 700);
+  setInterval(() => { if (!document.hidden && !busy && !$('#settings').classList.contains('hidden')) { k++; draw(); } }, 700);
   ['capPos', 'capHl', 'capSize'].forEach(id => $('#' + id).addEventListener('change', draw)); sync(); draw();
 })();
 </script>
