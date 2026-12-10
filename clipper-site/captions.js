@@ -97,29 +97,56 @@ export function groupAt(gs, t) { return gs.find(g => t >= g.s && t <= g.e + 0.12
 const ts = t => { const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = Math.floor(t % 60), ms = Math.round((t % 1) * 1000); return [h, m, s].map(x => String(x).padStart(2, '0')).join(':') + ',' + String(ms).padStart(3, '0'); };
 export function toSrt(gs) { return gs.map((g, i) => (i + 1) + '\n' + ts(g.s) + ' --> ' + ts(g.e) + '\n' + g.words.map(w => w.w).join(' ') + '\n').join('\n'); }
 
-// draw the active caption group on a canvas (current word in yellow)
+// caption looks. The user picks one before making clips (look + where it sits).
+export const CAP_STYLES = {
+  classic: { name: 'Classic', font: 'Arial, Helvetica, sans-serif', size: 0.07, on: '#ffe600', off: '#ffffff', stroke: 0.16, upper: false, box: false },
+  bold:    { name: 'Bold',    font: 'Impact, "Arial Black", Arial, sans-serif', size: 0.088, on: '#ffe600', off: '#ffffff', stroke: 0.2, upper: true, box: false },
+  box:     { name: 'Box',     font: 'Arial, Helvetica, sans-serif', size: 0.062, on: '#c6f432', off: '#ffffff', stroke: 0, upper: false, box: true },
+  clean:   { name: 'Clean',   font: 'Arial, Helvetica, sans-serif', size: 0.06, on: '#7ee0a1', off: '#ffffff', stroke: 0.06, upper: false, box: false, shadow: true },
+};
+export const CAP_POS = { bottom: 0.78, middle: 0.52, top: 0.2 };
+let ST = CAP_STYLES.classic, POS = CAP_POS.bottom;
+export const CAP_HL = { auto: null, yellow: '#ffe600', green: '#7dff4f', pink: '#ff5fa8', cyan: '#3de8ff', orange: '#ff9d2e' };
+export const CAP_SIZE = { small: 0.85, medium: 1, large: 1.2 };
+export function setCapStyle(style, pos, hl, size) {
+  const b = CAP_STYLES[style] || CAP_STYLES.classic;
+  ST = { ...b, on: CAP_HL[hl] || b.on, size: b.size * (CAP_SIZE[size] || 1) };
+  POS = CAP_POS[pos] || CAP_POS.bottom;
+}
+
+// draw the active caption group on a canvas (current word highlighted)
 export function drawCaption(ctx, W, H, g, t) {
   if (!g) return;
-  let size = Math.round(W * 0.07); ctx.textBaseline = 'alphabetic';
-  const fit = () => { ctx.font = '800 ' + size + 'px Arial, Helvetica, sans-serif'; };
+  const rtl = /[֐-ࣿיִ-﻿]/.test(g.words.map(w => w.w).join(''));   // Urdu / Arabic: first word on the right
+  const T = w => (ST.upper && !rtl ? w.w.toUpperCase() : w.w);
+  let size = Math.round(W * ST.size); ctx.textBaseline = 'alphabetic';
+  const fit = () => { ctx.font = '800 ' + size + 'px ' + ST.font; };
   fit(); const sp = () => ctx.measureText(' ').width;
-  const total = () => g.words.reduce((a, w) => a + ctx.measureText(w.w).width, 0) + sp() * (g.words.length - 1);
-  while (total() > W * 0.9 && size > 12) { size -= 2; fit(); }
-  const rtl = /[֐-ࣿיִ-﻿]/.test(g.words.map(w => w.w).join(''));   // Urdu / Arabic: first word on the right
-  let x = (W - total()) / 2; const y = Math.round(H * 0.78);
-  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(4, size * 0.16); ctx.strokeStyle = '#000';
+  const total = () => g.words.reduce((a, w) => a + ctx.measureText(T(w)).width, 0) + sp() * (g.words.length - 1);
+  while (total() > W * (ST.box ? 0.82 : 0.9) && size > 12) { size -= 2; fit(); }
+  let x = (W - total()) / 2; const y = Math.round(H * POS);
+  if (ST.box) {
+    const pad = size * 0.45, bx = x - pad, by = y - size * 0.92, bw = total() + pad * 2, bh = size * 1.4, r = size * 0.3;
+    ctx.fillStyle = 'rgba(0,0,0,0.74)'; ctx.beginPath();
+    ctx.moveTo(bx + r, by); ctx.arcTo(bx + bw, by, bx + bw, by + bh, r); ctx.arcTo(bx + bw, by + bh, bx, by + bh, r);
+    ctx.arcTo(bx, by + bh, bx, by, r); ctx.arcTo(bx, by, bx + bw, by, r); ctx.closePath(); ctx.fill();
+  }
+  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, size * ST.stroke); ctx.strokeStyle = '#000';
+  if (ST.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = size * 0.25; ctx.shadowOffsetY = size * 0.05; }
   for (const w of (rtl ? [...g.words].reverse() : g.words)) {
     const on = t >= w.s - 0.02 && t <= w.e + 0.05;
-    ctx.fillStyle = on ? '#ffe600' : '#ffffff';
-    ctx.strokeText(w.w, x, y); ctx.fillText(w.w, x, y);
-    x += ctx.measureText(w.w).width + sp();
+    ctx.fillStyle = on ? ST.on : ST.off;
+    if (ST.stroke) ctx.strokeText(T(w), x, y);
+    ctx.fillText(T(w), x, y);
+    x += ctx.measureText(T(w)).width + sp();
   }
+  ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
 }
 
 // caption track for ffmpeg: one transparent PNG strip per caption state + an ffconcat timeline.
 // ffmpeg lays it over the clip in the same pass that makes the clip, so the video stays smooth.
 export async function capTrack(gs, W, H) {
-  const bh = Math.round(H * 0.2 / 2) * 2, y0 = Math.round((H * 0.78 - bh * 0.62) / 2) * 2;
+  const bh = Math.round(H * 0.2 / 2) * 2, y0 = Math.max(0, Math.min(H - bh, Math.round((H * POS - bh * 0.62) / 2) * 2));
   const cv = document.createElement('canvas'); cv.width = W; cv.height = bh; const ctx = cv.getContext('2d');
   const png = async () => new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/png'))).arrayBuffer());
   const files = [{ name: 'cap_b.png', data: await png() }];   // blank

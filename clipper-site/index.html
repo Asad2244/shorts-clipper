@@ -256,6 +256,18 @@
   .go.cta{display:inline-flex;align-items:center;text-decoration:none;padding:0 30px}
   @media(max-width:860px){.frow{grid-template-columns:1fr;gap:20px;margin-top:48px}.frow.rev .ftxt{order:0}.s3{grid-template-columns:1fr}}
   @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.announce{font-size:12.5px}}
+  .sgrp{margin-top:14px}.sgrp:first-child{margin-top:4px}
+  .slab{font-weight:700;font-size:15px;margin-bottom:8px;text-align:left}.slab small{font-weight:500;color:var(--dim)}
+  .chanin{width:100%;background:var(--in);border:1px solid var(--line2);border-radius:14px;color:var(--text);font:600 16px Inter,system-ui;padding:14px 16px;outline:0}
+  .chanin:focus{border-color:var(--acc)}
+  .scards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .sc{background:var(--in);border:2px solid var(--line);border-radius:14px;padding:6px 6px 8px;cursor:pointer;color:var(--text);font:600 13px Inter,system-ui;display:grid;gap:6px;transition:border-color .12s,transform .12s}
+  .sc canvas{width:100%;height:auto;border-radius:9px;display:block}
+  .sc:hover{border-color:var(--line2)}.sc.on{border-color:var(--acc);background:#c6f4321a}
+  .more{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 14px;text-align:left}
+  .more summary{cursor:pointer;font-weight:600;padding:10px 0;list-style:none}.more summary::-webkit-details-marker{display:none}
+  .more[open] summary{margin-bottom:6px}.more .chips{padding-bottom:12px}
+  @media(max-width:560px){.scards{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -289,21 +301,30 @@
         <div class="ytbox"><div class="ytq">▶️ YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ghostbtn" id="ytConnect">Connect YouTube</button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
         <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
         <div id="settings" class="hidden">
-          <div class="chips">
-            <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
-            <label class="chip">Clips<select id="count"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></label>
-            <label class="chip">Quality<select id="quality"><option value="hd" selected>HD 1080p</option><option value="sd">Fast 720p</option></select></label>
-            <label class="chip">Layout<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
-            <label class="chip tg"><input type="checkbox" id="enh" checked> Enhance</label>
-            <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
-          </div>
-          <div class="chips" style="margin-top:8px">
-            <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="roman">Roman Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
-            <label class="chip">Filter<select id="filt"><option value="none">None</option><option value="vivid" selected>Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cinema">Cinematic</option><option value="bw">Black &amp; white</option></select></label>
-            <label class="chip">Zoom<select id="zoom"><option value="none">None</option><option value="slow" selected>Slow zoom in</option><option value="punch">Punch zoom</option></select></label>
-            <label class="chip" style="flex:1;min-width:180px">Channel<input id="chan" type="text" maxlength="30" placeholder="@YourChannel" style="flex:1;min-width:0;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
-          </div>
-                    <button class="go" id="analyze" style="width:100%;margin-top:12px">Make my clips ✨</button>
+          <div class="sgrp"><div class="slab">✏️ Your channel name</div>
+            <input id="chan" class="chanin" type="text" maxlength="30" placeholder="@YourChannel" aria-label="Your channel name"></div>
+          <div class="sgrp"><div class="slab">🎬 How many clips?</div>
+            <div class="chips">
+              <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
+              <label class="chip">Clips<select id="count"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></label>
+            </div></div>
+          <div class="sgrp"><div class="slab">💬 Caption look <small>(tap one)</small></div>
+            <div class="scards" id="scards" role="radiogroup" aria-label="Caption look"></div>
+            <select id="capStyle" class="hidden" aria-hidden="true"><option value="classic" selected>Classic</option><option value="bold">Bold</option><option value="box">Box</option><option value="clean">Clean</option></select></div>
+          <details class="more"><summary>⚙️ More options</summary>
+            <div class="chips">
+              <label class="chip">Quality<select id="quality"><option value="hd" selected>HD 1080p</option><option value="sd">Fast 720p</option></select></label>
+              <label class="chip">Layout<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
+              <label class="chip tg"><input type="checkbox" id="enh" checked> Enhance</label>
+              <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
+              <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="roman">Roman Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
+              <label class="chip">Caption place<select id="capPos"><option value="bottom" selected>Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></label>
+              <label class="chip">Highlight colour<select id="capHl"><option value="auto" selected>Look default</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="pink">Pink</option><option value="cyan">Cyan</option><option value="orange">Orange</option></select></label>
+              <label class="chip">Caption size<select id="capSize"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option></select></label>
+              <label class="chip">Filter<select id="filt"><option value="none">None</option><option value="vivid" selected>Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cinema">Cinematic</option><option value="bw">Black &amp; white</option></select></label>
+              <label class="chip">Zoom<select id="zoom"><option value="none">None</option><option value="slow" selected>Slow zoom in</option><option value="punch">Punch zoom</option></select></label>
+            </div></details>
+          <button class="go" id="analyze" style="width:100%;margin-top:12px">Make my clips ✨</button>
         </div>
         <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
         <div id="status"></div>
@@ -813,6 +834,7 @@ async function makeClip(i, langOverride) {
         const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/wav' }), lang, t => status(tag + 'Step 2 of 3: writing the words ✍️'));
         if (words.length) {
           c.caps = lib.groups(words); c.capLang = lang;
+          lib.setCapStyle($('#capStyle').value, $('#capPos').value, $('#capHl').value, $('#capSize').value);
           const tr = await lib.capTrack(c.caps, W, H);
           for (const f of tr.files) { await ff.writeFile(f.name, f.data); tmp.push(f.name); }
           await ff.writeFile('caps.txt', new TextEncoder().encode(tr.list)); tmp.push('caps.txt');
@@ -875,7 +897,7 @@ async function makeClip(i, langOverride) {
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
-const capLib = async () => capMod || (capMod = await import('./captions.js?v=7'));
+const capLib = async () => capMod || (capMod = await import('./captions.js?v=9'));
 /* per clip: change caption language (remakes the clip) and download the .srt file */
 function capUI(i) {
   const c = clips[i], card = $('#clip' + i), box = card.querySelector('.info');
@@ -994,6 +1016,31 @@ document.querySelectorAll('.ptab').forEach(b => b.onclick = () => {
     if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else { v.pause(); }
   }), { threshold: 0.35 });
   vs.forEach(v => io.observe(v));
+})();
+
+/* ---------- caption look cards (same drawing code as the real clips) ---------- */
+(async () => {
+  const box = $('#scards'); if (!box) return; const lib = await capLib();
+  const words = [{ w: 'Make', s: 0, e: 0.5 }, { w: 'every', s: 0.5, e: 1 }, { w: 'word', s: 1, e: 1.5 }];
+  const g = { s: 0, e: 1.5, words }; let k = 0; const cards = [];
+  for (const key of Object.keys(lib.CAP_STYLES)) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sc'; b.setAttribute('role', 'radio'); b.dataset.k = key;
+    b.innerHTML = '<canvas width="240" height="150"></canvas><span>' + lib.CAP_STYLES[key].name + '</span>';
+    b.onclick = () => { $('#capStyle').value = key; sync(); draw(); };
+    box.appendChild(b); cards.push(b);
+  }
+  const sync = () => cards.forEach(b => { const on = b.dataset.k === $('#capStyle').value; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  const draw = () => {
+    cards.forEach(b => {
+      const cv = b.querySelector('canvas'), ctx = cv.getContext('2d');
+      const gr = ctx.createLinearGradient(0, 0, cv.width, cv.height); gr.addColorStop(0, '#3b4a6b'); gr.addColorStop(1, '#6b3b5a');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, cv.width, cv.height);
+      lib.setCapStyle(b.dataset.k, $('#capPos').value, $('#capHl').value, $('#capSize').value);
+      lib.drawCaption(ctx, cv.width, cv.height, g, 0.25 + (k % 3) * 0.5);
+    });
+  };
+  setInterval(() => { if (!document.hidden && !$('#settings').classList.contains('hidden')) { k++; draw(); } }, 700);
+  ['capPos', 'capHl', 'capSize'].forEach(id => $('#' + id).addEventListener('change', draw)); sync(); draw();
 })();
 </script>
 </body>
