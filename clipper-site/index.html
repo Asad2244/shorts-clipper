@@ -278,6 +278,19 @@
     #paneFile:has(#settings:not(.hidden)) .langpick{margin-top:0}
     #paneFile:has(#settings:not(.hidden)) .sgrp:first-child{margin-top:0}
   }
+  .lhead{text-align:center;padding:10px 8px 4px}.lhead b{font-size:17px}.lhead .mini{margin:6px auto 0;max-width:620px;font-size:14.5px;color:var(--mute)}
+  .lsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+  .ls{background:var(--in);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+  .ls i{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#0b0b0d;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+  .ls h4{margin:0;font-size:16px;font-weight:700}.ls h4 small{font-weight:500;color:var(--dim);font-size:13px}
+  .ls p{margin:0;color:var(--mute);font-size:14px}
+  .ls .dlbtn{margin-top:auto;justify-content:center;font-size:14.5px;padding:11px 14px;text-align:center}
+  .ls .inrow{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+  .ls .inrow input{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line2);border-radius:12px;color:var(--text);font:500 15px Inter,system-ui;padding:12px 14px;outline:0}
+  .ls .inrow input:focus{border-color:var(--acc)}
+  .ls .inrow .go{width:100%;min-height:44px}
+  .winwarn{margin:12px 4px 4px;font-size:14px;color:var(--mute)}.winwarn summary{cursor:pointer;font-weight:600;color:var(--text)}.winwarn p{margin:8px 0 0}
+  @media(max-width:760px){.lsteps{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -343,17 +356,19 @@
 
       <!-- LINK -->
       <div id="paneLink" class="hidden">
-        <div class="inrow applink">
-          <input type="url" id="linkIn" placeholder="Paste your video link here">
-          <button class="go" id="openApp">Go</button>
+        <div class="lhead"><b>🔗 Use a video link (YouTube and others)</b>
+          <p class="mini" id="linkMsg">A website is not allowed to save videos from links. So our free <b>Windows app</b> does that part for you, then makes the clips with captions.</p></div>
+        <div class="lsteps">
+          <div class="ls"><i>1</i><h4>Get the app <small>(one time)</small></h4>
+            <p>About 105 MB. Open the file and click Next.</p>
+            <a class="dlbtn" id="dlApp" href="#" download>Get the Windows app (free)</a></div>
+          <div class="ls"><i>2</i><h4>Paste your link</h4>
+            <p>Paste it here, then press the button. The app opens with your link.</p>
+            <div class="inrow applink"><input type="url" id="linkIn" placeholder="https://..."><button class="go" id="openApp">Open in app</button></div></div>
+          <div class="ls"><i>3</i><h4>Press Start 🎉</h4>
+            <p>The app makes your clips with captions. They are saved in your <b>Videos</b> folder.</p></div>
         </div>
-        <p class="mini" id="linkMsg">To use a link, you need our free app. 💻 It saves the video for you, then makes the clips with captions.</p>
-        <ol class="how">
-          <li><b>Get the app</b> one time.</li>
-          <li><b>Paste your link</b> in the app.</li>
-          <li>Press <b>Start</b>. Your clips are saved in your Videos folder. 🎉</li>
-        </ol>
-        <div><a class="dlbtn" id="dlApp" href="#" download>Get the Windows app (free)</a><p class="mini" style="margin-top:8px">It is about 105 MB. Open the file and click Next. Windows may show a warning because the app is new. Tap <b>More info</b>, then <b>Run anyway</b>. It is safe. The code is open for everyone to see on GitHub.</p></div>
+        <details class="winwarn"><summary>Windows shows a warning? 🛡️</summary><p>The app is new, so Windows may say it does not know it. Tap <b>More info</b>, then <b>Run anyway</b>. It is safe, and the code is open for everyone to see on GitHub.</p></details>
       </div>
     </div>
 
