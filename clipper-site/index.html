@@ -291,6 +291,13 @@
   .ls .inrow .go{width:100%;min-height:44px}
   .winwarn{margin:12px 4px 4px;font-size:14px;color:var(--mute)}.winwarn summary{cursor:pointer;font-weight:600;color:var(--text)}.winwarn p{margin:8px 0 0}
   @media(max-width:760px){.lsteps{grid-template-columns:1fr}}
+  .yti{width:22px;height:16px;flex:none;vertical-align:middle}
+  .ytq{display:flex;align-items:center;gap:8px}
+  .ytbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#0f0f0f;border:0;border-radius:99px;padding:10px 18px 10px 14px;font:600 14.5px Inter,system-ui;cursor:pointer;box-shadow:0 1px 0 #00000022}
+  .ytbtn:hover{background:#f1f1f1}.ytbtn.on{background:#e9f9d0}
+  .acts .yt{display:inline-flex;align-items:center;gap:8px}
+  .acts .sh{background:var(--panel2);color:var(--text);border:1px solid var(--line2);display:inline-flex;align-items:center;gap:8px}
+  .postnote{margin-top:12px}
 </style>
 </head>
 <body>
@@ -321,7 +328,7 @@
           <div><b id="dropTitle">2️⃣ Tap here to pick your video</b><small>🔒 Your video stays on your phone. Nothing is uploaded.</small></div>
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
-        <div class="ytbox"><div class="ytq">▶️ YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ghostbtn" id="ytConnect">Connect YouTube</button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
+        <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
         <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
         <div id="settings" class="hidden">
           <div class="sgrp"><div class="slab">✏️ Your channel name</div>
@@ -455,6 +462,7 @@
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn" id="ytAll">▶️ Upload all to YouTube</button><button class="ghostbtn solid" id="renderAll">Make all clips</button></div>
     </div>
     <div class="grid" id="clips"></div>
+    <div class="note postnote">📤 <b>Post your clips:</b> on a phone tap <b>Share</b> under a clip to send it to TikTok or Instagram. On a computer, download it and upload it in the TikTok or Instagram app or website. YouTube can be connected above.</div>
     <div class="note"><b>Please wait here. ⏳</b> Do not close this page while your clips are being made. For video links, use the <a href="#" id="toApp" style="color:var(--acc)">Windows app</a>.</div>
     <details class="srcwrap"><summary>Show my original video</summary><video id="player" controls playsinline></video></details>
   </section>
@@ -907,8 +915,9 @@ async function makeClip(i, langOverride) {
     const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w\-]+/g, '_').slice(0, 40);
     const v = showVideo(i, c.url, { muted: false }); v.dataset.done = '1';
     const fn = `${base}_clip${i + 1}${c.caps ? '_captions' : ''}.mp4`;
-    card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${fn}">⬇ Download${c.caps ? ' (with captions)' : ' MP4'}</a>` + (YT_CLIENT_ID ? `<button class="yt" data-a="yt">▶️ Upload to my YouTube</button><div class="ytmsg"></div>` : '');
+    card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${fn}">⬇ Download${c.caps ? ' (with captions)' : ' MP4'}</a>` + (YT_CLIENT_ID ? `<button class="yt" data-a="yt"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> Upload to YouTube</button><div class="ytmsg"></div>` : '') + (canShareClip(c, fn) ? `<button class="sh" data-a="sh">📤 Share (TikTok, Instagram…)</button>` : '');
     const ytb = card.querySelector('[data-a=yt]'); if (ytb) ytb.onclick = () => ytUploadClip(i, ytb);
+    const shb = card.querySelector('[data-a=sh]'); if (shb) shb.onclick = async () => { try { await navigator.share({ files: [new File([c.blob], fn, { type: 'video/mp4' })], title: 'My Short' }); } catch (_) {} };
     if (ytb && $('#ytAuto').checked && ytToken) ytUploadClip(i, ytb);   // automatic upload when the user asked for it
     c.base = base; capUI(i);
     info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · ${Math.round((performance.now() - t0) / 1000)}s`;
@@ -918,6 +927,11 @@ async function makeClip(i, langOverride) {
     console.error(e, lastLog.join('\n'));
     status('Error: ' + (e.message || e), true); hideBar(); btn.textContent = 'Make clip';
   } finally { busy = false; onProg = null; btn.disabled = false; }
+}
+
+/* phones (and some computers) can send a file straight to TikTok / Instagram through the Share sheet */
+function canShareClip(c, fn) {
+  try { return !!(navigator.canShare && navigator.canShare({ files: [new File([c.blob], fn, { type: 'video/mp4' })] })); } catch (_) { return false; }
 }
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
@@ -997,7 +1011,7 @@ $('#ytConnect').onclick = async () => {
   try { await ytGetToken(); ytState(true); $('#ytAuto').checked = true; } catch (e) { ytState(false); status(e.message || String(e), true); }
   b.disabled = false;
 };
-function ytState(ok) { $('#ytConnect').textContent = ok ? '✅ YouTube connected' : 'Connect YouTube'; }
+function ytState(ok) { $('#ytLabel').textContent = ok ? 'YouTube connected ✓' : 'Connect YouTube'; $('#ytConnect').classList.toggle('on', !!ok); }
 $('#ytAll').onclick = async () => {
   const b = $('#ytAll'); if (!clips.some(c => c.blob)) { status('Make your clips first, then upload them. ⏳', true); return; }
   b.disabled = true;
