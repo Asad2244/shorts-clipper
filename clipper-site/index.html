@@ -390,6 +390,27 @@
   .more{border-radius:10px}.tipbox{border-radius:8px}
   .kit,.cmpidea,.kr{border-radius:10px}
   @media(max-width:560px){#settings .chips{grid-template-columns:1fr 1fr}}
+  .qs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .qs button{background:var(--in);border:1px solid var(--line2);border-radius:8px;color:var(--text);font:600 13px Inter,system-ui;padding:11px 6px;cursor:pointer}
+  .qs button:hover{border-color:var(--acc)}.qs button.on{border-color:var(--acc);background:#c6f4321a}
+  @media(max-width:560px){.qs{grid-template-columns:1fr 1fr}}
+  /* animated explainer: A plays, then B plays; the one that waits goes dim; captions and sound follow */
+  .cmpmock{position:relative}
+  .half.h1{animation:aon 6s infinite}.half.h2{animation:bon 6s infinite}
+  @keyframes aon{0%,48%{opacity:1}52%,100%{opacity:.4}}
+  @keyframes bon{0%,48%{opacity:.4}52%,100%{opacity:1}}
+  .half .pl,.half .wt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+  .half.h1 .pl{animation:aon 6s infinite}.half.h1 .wt{animation:bon 6s infinite}
+  .half.h2 .pl{animation:bon 6s infinite}.half.h2 .wt{animation:aon 6s infinite}
+  .half .wt{opacity:.5;font-size:12px}
+  .half .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:0;border-radius:0 0 14px 14px}
+  .half.h1 .bar{animation:fillA 6s infinite}.half.h2 .bar{animation:fillB 6s infinite}
+  @keyframes fillA{0%{width:0}48%{width:100%}52%,100%{width:100%;opacity:.3}}
+  @keyframes fillB{0%,48%{width:0}100%{width:100%}}
+  .cmpcap{text-align:center;font-weight:800;font-size:15px;min-height:24px;position:relative;color:#fff}
+  .cmpcap span{position:absolute;left:0;right:0;top:0}.cmpcap .c1{animation:aon 6s infinite}.cmpcap .c2{animation:bon 6s infinite}
+  .cmpcap .c1{color:#ffe14d}.cmpcap .c2{color:#ffe14d}
+  @media(prefers-reduced-motion:reduce){.half,.half *,.cmpcap span{animation:none!important}.half.h2{opacity:.4}}
 </style>
 </head>
 <body>
@@ -423,6 +444,8 @@
         <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
         <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
         <div id="settings" class="hidden">
+          <div class="sgrp"><div class="slab">Quick start <small style="text-transform:none;letter-spacing:0;font-weight:500">(one tap sets the look)</small></div>
+            <div class="qs" id="qs"><button type="button" data-p="podcast">Podcast</button><button type="button" data-p="gaming">Gaming / stream</button><button type="button" data-p="motivation">Motivation</button><button type="button" data-p="news">News / explainer</button></div></div>
           <div class="sgrp"><div class="slab"><i class="stp">1</i> Name your clip</div>
             <div class="two">
               <label class="fld">Channel name<input id="chan" class="chanin" type="text" maxlength="30" placeholder="@YourChannel"></label>
@@ -469,6 +492,7 @@
               <label class="chip">Quality<select id="quality"><option value="hd" selected>HD 1080p</option><option value="sd">Fast 720p</option></select></label>
               <label class="chip tg"><input type="checkbox" id="enh" checked> Enhance</label>
               <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
+              <label class="chip">Shape<select id="shape"><option value="tall" selected>Tall 9:16 (Shorts, Reels, TikTok)</option><option value="sq">Square 1:1</option><option value="p45">Portrait 4:5 (Instagram feed)</option></select></label>
               <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="roman">Roman Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
               <label class="chip">Caption place<select id="capPos"><option value="bottom" selected>Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></label>
               <label class="chip">Highlight colour<select id="capHl"><option value="auto" selected>Look default</option><option value="yellow">Yellow</option><option value="green">Green</option><option value="pink">Pink</option><option value="cyan">Cyan</option><option value="orange">Orange</option></select></label>
@@ -581,9 +605,10 @@
         <p>Put two videos about the <b>same thing</b> in one Short: yours on top, another one below. Give each a name, like "GTA 6" and "GTA 5".</p>
         <ul class="tick"><li><b>One after another:</b> the top one plays first, then the one below. The sound follows the video that is playing, so two voices never fight</li><li><b>Or together,</b> and you choose whose sound you hear</li><li>The tool suggests what to search for, based on what your clip is about</li></ul>
       </div>
-      <div class="fvis"><div class="cmpmock" aria-label="Comparison layout example">
-        <div class="half on"><span class="lbl a">Video A</span><em>plays first 🔊</em></div>
-        <div class="half"><span class="lbl b">Video B</span><em>plays next, A goes dim</em></div>
+      <div class="fvis"><div class="cmpmock" aria-label="How a one-after-another comparison plays">
+        <div class="half h1"><span class="lbl a">Video A</span><em class="pl">playing 🔊</em><em class="wt">waiting</em><i class="bar"></i></div>
+        <div class="cmpcap"><span class="c1">"A is talking…"</span><span class="c2">"…now B talks"</span></div>
+        <div class="half h2"><span class="lbl b">Video B</span><em class="pl">playing 🔊</em><em class="wt">waiting</em><i class="bar"></i></div>
       </div></div>
     </div>
   </section>
@@ -813,7 +838,7 @@ function pick(f) {
   if (busy) return;
   file = f; clips = []; duration = 0;
   $('#dropTitle').textContent = f.name + '  (' + (f.size / 1048576).toFixed(0) + ' MB)';
-  $('#settings').classList.remove('hidden');
+  $('#settings').classList.remove('hidden'); setGo();
   $('#results').classList.add('hidden');
   const p = $('#player');
   if (srcUrl) URL.revokeObjectURL(srcUrl);
@@ -916,6 +941,9 @@ function detect(pcm, sr, L, K, total, kind) {
   return { clips, kind };
 }
 
+/* on a wide screen the options are visible from the start (so people see what the tool can do); the button waits for a video */
+function setGo() { const go = $('#analyze'); go.disabled = !file || busy; go.textContent = file ? 'Make my clips ✨' : 'Choose a video first'; }
+if (matchMedia('(min-width:1000px)').matches) { $('#settings').classList.remove('hidden'); setGo(); }
 $('#analyze').addEventListener('click', async () => {
   if (busy || !file) return;
   if ($('#mode').value === 'stack') {   // a comparison needs its second video before we start (not after minutes of work)
@@ -953,7 +981,7 @@ $('#analyze').addEventListener('click', async () => {
   } catch (e) {
     console.error(e, lastLog.join('\n'));
     status('Error: ' + (e.message || e), true); hideBar();
-  } finally { busy = false; $('#analyze').disabled = false; onProg = null; }
+  } finally { busy = false; setGo(); onProg = null; }
   if (clips.length) makeAll();   // make every clip right away (captions, filter, zoom, channel name)
 });
 
@@ -1034,7 +1062,7 @@ async function makeClip(i, langOverride) {
     if (!(c.end > c.start + 0.5)) throw new Error('End must be after start.');
     await ensureEngine();
     const p = $('#player'), vw = p.videoWidth, vh = p.videoHeight, dur = c.end - c.start;
-    const hd = $('#quality').value === 'hd', W = hd ? 1080 : 720, H = hd ? 1920 : 1280, enh = $('#enh').checked;
+    const hd = $('#quality').value === 'hd', W = hd ? 1080 : 720, shape = $('#mode').value === 'stack' ? 'tall' : $('#shape').value, H = shape === 'sq' ? W : shape === 'p45' ? Math.round(W * 1.25 / 2) * 2 : (hd ? 1920 : 1280), enh = $('#enh').checked;
     const ENH = enh ? ',unsharp=5:5:0.9:3:3:0.4,eq=contrast=1.06:saturation=1.15' : '';
     const chan = $('#chan').value.trim(), tmp = [];
     /* 720p / 1080p / 4K videos make the heavy filters run out of memory inside the browser.
@@ -1121,7 +1149,7 @@ async function makeClip(i, langOverride) {
     const out = ovs.length ? '[v0]' : '[v]';
     const logo = ovs.map(([src, pos], k) => `;${k === 0 ? '[v0]' : '[o' + (k - 1) + ']'}[${src}:v]overlay=${pos}:eof_action=repeat${k === ovs.length - 1 ? '[v]' : '[o' + k + ']'}`).join('');
     if (layout === 'crop') {
-      const cw = Math.floor(vh * 9 / 16 / 2) * 2;
+      const cw = Math.floor(vh * W / H / 2) * 2;
       let vf;
       if (vw > cw) { const x = Math.round((vw - cw) * ($('#off').value / 100) / 2) * 2; vf = `crop=${cw}:${vh}:${x}:0,scale=${W}:${H}:flags=lanczos${ENH},setsar=1`; }
       else vf = `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}${ENH},setsar=1`;
@@ -1480,6 +1508,20 @@ document.querySelectorAll('.ptab').forEach(b => b.onclick = () => {
   setInterval(() => { if (!document.hidden && !busy && !$('#settings').classList.contains('hidden')) { k++; draw(); } }, 700);
   ['capPos', 'capHl', 'capSize'].forEach(id => $('#' + id).addEventListener('change', draw)); sync(); draw();
 })();
+
+/* quick start: one tap sets layout, caption look, filter, zoom and video type */
+const PRESETS = {
+  podcast:    { mode: 'black', cap: 'box',     filt: 'none',   zoom: 'slow',  kind: 'talk' },
+  gaming:     { mode: 'black', cap: 'bold',    filt: 'vivid',  zoom: 'punch', kind: 'game' },
+  motivation: { mode: 'blur',  cap: 'bold',    filt: 'cinema', zoom: 'slow',  kind: 'talk' },
+  news:       { mode: 'black', cap: 'clean',   filt: 'none',   zoom: 'none',  kind: 'talk' }
+};
+document.querySelectorAll('#qs button').forEach(b => b.onclick = () => {
+  const p = PRESETS[b.dataset.p], set = (id, v) => { const e = $('#' + id); e.value = v; e.dispatchEvent(new Event('change')); };
+  set('mode', p.mode); set('filt', p.filt); set('zoom', p.zoom); set('vkind', p.kind);
+  const card = document.querySelector('#scards .sc[data-k="' + p.cap + '"]'); if (card) card.click(); else set('capStyle', p.cap);
+  document.querySelectorAll('#qs button').forEach(x => x.classList.toggle('on', x === b));
+});
 </script>
 </body>
 </html>
