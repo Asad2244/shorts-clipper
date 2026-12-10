@@ -570,6 +570,15 @@
     .phone canvas{width:100%;height:auto;display:block;border-radius:28px;background:#000}
     .lp-n{margin:14px auto 0;max-width:250px;color:#a1a1aa;font-size:13px;line-height:1.5}
   }
+  /* explainer text: each word shows only while it is true (no mixed wording) */
+  @keyframes tA{0%,46%{opacity:1}50%,100%{opacity:0}}
+  @keyframes tB{0%,46%{opacity:0}50%,100%{opacity:1}}
+  .half .pl,.half .wt{opacity:0}
+  .half.h1 .pl{animation:tA 6s infinite}.half.h1 .wt{animation:tB 6s infinite}
+  .half.h2 .pl{animation:tB 6s infinite}.half.h2 .wt{animation:tA 6s infinite}
+  .half .wt{font-size:12px;color:#d4d4d8}
+  .cmpcap span{opacity:0}.cmpcap .c1{animation:tA 6s infinite}.cmpcap .c2{animation:tB 6s infinite}
+  .sc-vis .cmpvid{max-width:240px;margin:0 auto}.sc-vis .cmpvid figcaption{font-size:12.5px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -764,7 +773,7 @@
       </div>
       <div class="sc-pane" data-p="cmp">
         <div class="sc-txt"><h3>Make a "this vs that" video</h3><p>Put two videos about the same thing in one Short. Give each a name. They can play one after another, with the sound and captions following the one that is playing.</p><ul class="tick"><li>The tool suggests what to search for, based on your clip</li><li>Or play both together and choose whose sound you hear</li><li>Use only videos you may reuse</li></ul></div>
-        <div class="sc-vis"><div class="cmpmock" aria-label="How a one-after-another comparison plays"><div class="half h1"><span class="lbl a">Video A</span><em class="pl">playing 🔊</em><em class="wt">waiting</em><i class="bar"></i></div><div class="cmpcap"><span class="c1">"A is talking…"</span><span class="c2">"…now B talks"</span></div><div class="half h2"><span class="lbl b">Video B</span><em class="pl">playing 🔊</em><em class="wt">waiting</em><i class="bar"></i></div></div></div>
+        <div class="sc-vis"><figure class="bav tall cmpvid"><video data-src="sample-compare.mp4" muted loop playsinline preload="none" controls aria-label="Comparison made with Shorts Clipper: Apollo 11 launch against Artemis I launch"></video><figcaption><b>Apollo 11 (1969)</b> then <b>Artemis I (2022)</b>. NASA public-domain footage, made with Shorts Clipper.</figcaption></figure></div>
       </div>
       <div class="sc-pane" data-p="look">
         <div class="sc-txt"><h3>Layouts, shapes and quick styles</h3><p>One tap for Podcast, Gaming, Motivation or News. Or build your own: layout, caption look, filter, zoom and a title on top.</p><ul class="tick"><li>Tall 9:16, square 1:1 or portrait 4:5</li><li>Video in the middle with black bars, blurred background, or fill the screen</li><li>Your channel name and a title on every clip</li></ul></div>
@@ -1804,6 +1813,19 @@ $('#joinGo').onclick = async () => {
     card.querySelector('small').textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · made in ${Math.round((performance.now() - t0) / 1000)}s`;
     const dl = document.createElement('a'); dl.className = 'dl'; dl.href = url; dl.download = nm; dl.textContent = '⬇ Download joined video'; card.querySelector('.acts').appendChild(dl);
     const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'ghostbtn'; rm.textContent = 'Remove'; rm.onclick = () => { URL.revokeObjectURL(url); card.remove(); }; card.querySelector('.acts').appendChild(rm);
+    if (YT_CLIENT_ID) {   // the joined video can go to YouTube too, after the user checks the details
+      const yb = document.createElement('button'), ym = document.createElement('div'); yb.type = 'button'; yb.className = 'yt'; ym.className = 'ytmsg';
+      const ytLabel = '<svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> Upload to YouTube'; yb.innerHTML = ytLabel;
+      card.querySelector('.acts').append(yb, ym);
+      yb.onclick = async () => {
+        const def = ytDefaults(clips[sel[0].i]), meta = await ytAsk({ title: def.title.replace(/ #Shorts$/i, '') + ' (full)', desc: def.desc }); if (!meta) return;
+        yb.disabled = true; ym.className = 'ytmsg'; ym.textContent = '';
+        try {
+          const r = await ytSend(blob, meta.title, meta.desc, f => { yb.textContent = 'Uploading… ' + Math.round(f * 100) + '%'; }, { privacy: meta.privacy, kids: meta.kids });
+          yb.textContent = '✅ Uploaded'; ym.innerHTML = 'Saved as <b>' + meta.privacy + '</b>. ' + (r.id ? '<a href="https://studio.youtube.com/video/' + r.id + '/edit" target="_blank" rel="noopener">Open in YouTube Studio</a>' : 'Open YouTube Studio to check it.');
+        } catch (e) { yb.disabled = false; yb.innerHTML = ytLabel; ym.className = 'ytmsg err'; ym.textContent = e.message || String(e); }
+      };
+    }
     box.prepend(card); card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     setBar(1); setTimeout(hideBar, 500); status('Your joined video is ready ✅');
   } catch (e) { console.error(e, lastLog.join('\n')); status('Error: ' + (e.message || e), true); hideBar(); }
