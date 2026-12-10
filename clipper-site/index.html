@@ -360,6 +360,36 @@
   .tips{font-size:13.5px;color:var(--mute)}.tips summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none}.tips summary::-webkit-details-marker{display:none}
   .tips ul{margin:8px 0 0 18px;padding:0;display:grid;gap:5px}.tips a{color:var(--acc)}
   @media(max-width:560px){.lcards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+
+  /* ===== calmer, flatter look for the tool card: fewer bubbles, clear fields, one accent ===== */
+  .cmd{border-radius:16px}
+  .cmd .seg{border-radius:10px;padding:3px}.cmd .seg button{border-radius:8px}
+  .lpq{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:2px 0 8px}
+  .lpbtns{display:inline-flex;gap:0;flex-wrap:nowrap;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--in)}
+  .lp{border:0;border-radius:0;border-right:1px solid var(--line2);background:transparent;padding:11px 20px;font-weight:600}
+  .lp:last-child{border-right:0}.lp:hover{background:#ffffff0d}.lp.on{background:var(--btn);color:var(--btnt)}
+  .drop{border-radius:12px;padding:18px}.drop .ic{border-radius:10px}
+  .ytbox{border-radius:12px}.ytbtn{border-radius:8px}
+  .cmd .go{border-radius:10px}.ghostbtn{border-radius:8px}
+  /* settings: labelled fields on a calm grid, thin dividers instead of boxes inside boxes */
+  #settings .sgrp{margin-top:0;padding-top:16px;margin-bottom:2px;border-top:1px solid var(--line)}
+  #settings .sgrp:first-child{border-top:0;padding-top:4px}
+  #settings .slab{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin-bottom:10px}
+  #settings .slab{display:block}
+  #settings .stp{display:inline;background:none;color:var(--dim);width:auto;height:auto;border-radius:0;font-size:12px;margin-right:8px;font-weight:700;vertical-align:baseline}
+  #settings .stp::before{content:"0"}
+  #settings .chanin,.mbox input,.cmpPanel .chanin{border-radius:8px}
+  #settings .fld{font-size:12.5px}
+  #settings .chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:0}
+  #settings .chip{flex-direction:column;align-items:stretch;gap:5px;padding:0;background:none;border:0;border-radius:0;font-size:12.5px;font-weight:700;color:var(--mute)}
+  #settings .chip select{width:100%;background:var(--in);border:1px solid var(--line2);border-radius:8px;padding:11px 10px;font-size:14px}
+  #settings .chip.tg{flex-direction:row;align-items:center;gap:8px}
+  #settings .chip input[type=range]{width:100%!important}
+  .lc{border-radius:10px}.sc{border-radius:10px}.sc canvas{border-radius:6px}
+  .cmpPanel{border-radius:12px;background:var(--panel)}.pickfile{border-radius:10px}.sgc{border-radius:8px}.sgc button{border-radius:6px}
+  .more{border-radius:10px}.tipbox{border-radius:8px}
+  .kit,.cmpidea,.kr{border-radius:10px}
+  @media(max-width:560px){#settings .chips{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -384,10 +414,10 @@
 
       <!-- UPLOAD -->
       <div id="paneFile">
-        <div class="langpick" id="langpick"><div class="lpq">1️⃣ Which captions do you want?</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
+        <div class="langpick" id="langpick"><div class="lpq">Caption language</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
         <div id="drop" class="drop" tabindex="0">
           <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></div>
-          <div><b id="dropTitle">2️⃣ Tap here to pick your video</b><small>🔒 Your video stays on your phone. Nothing is uploaded.</small></div>
+          <div><b id="dropTitle">Choose your video</b><small>It stays on your device. Nothing is uploaded.</small></div>
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
         <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
