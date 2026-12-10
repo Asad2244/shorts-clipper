@@ -527,6 +527,25 @@
   /* real money next to the headline */
   h1 em.usd{background:radial-gradient(circle at 20% 30%,rgba(120,255,170,.5),transparent 60%),radial-gradient(circle at 85% 75%,rgba(60,200,120,.45),transparent 60%),linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border-color:rgba(140,255,190,.35);color:#eafff2;box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 16px rgba(255,255,255,.06),0 14px 40px rgba(60,200,120,.25),0 10px 30px rgba(0,0,0,.5)}
   .usdcap{max-width:640px;margin:-6px auto 18px;color:#a1a1aa;font-size:13.5px;line-height:1.5}.usdcap b{color:#fff;font-weight:700}
+  /* ===== one clear sequence, one column: upload, then every setting in order, then the clips ===== */
+  .cmd,.cmd.picked{max-width:720px!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+  #paneFile.picked{display:block!important}#paneFile.picked>*{grid-column:auto!important}
+  .step1{text-align:left;margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute)}
+  .cmd #settings,.cmd:not(.picked) #settings{margin-top:22px;border:1px solid var(--line);border-radius:18px;padding:6px 22px 22px;background:var(--panel);text-align:left;counter-reset:st 1;display:block!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 44px rgba(0,0,0,.32)}
+  #settings>.sgrp{margin:0;padding:20px 0 4px;border-top:1px solid var(--line)}
+  #settings>.sgrp:first-child{border-top:0}
+  #settings .sgrp>.slab::before{counter-increment:st;content:counter(st,decimal-leading-zero);color:var(--dim);margin-right:12px}
+  #settings .langpick{margin:0;text-align:left}#settings .langpick .lpq{display:none}
+  #settings .lpbtns{justify-content:flex-start}
+  #settings .ytbox{margin:0;border:0;padding:0;background:transparent}#settings .ytbox .ytq{display:none}
+  #settings .ytbar{margin-top:0}
+  #settings>.more{margin-top:20px}
+  #settings>#analyze{margin-top:16px}
+  #status{text-align:left;margin-top:14px}
+  .hero-or{margin-top:14px}
+  .cmd.picked .hero-or{display:none}
+  .preopts{display:none!important}
+  @media(max-width:560px){.cmd #settings,.cmd:not(.picked) #settings{padding:2px 16px 18px}}
 </style>
 </head>
 <body>
@@ -551,6 +570,7 @@
 
       <!-- UPLOAD -->
       <div id="paneFile">
+        <div class="slab step1">01 &nbsp;Upload your video, or paste a link</div>
         <div id="drop" class="drop herobar" tabindex="0" role="button" aria-label="Choose a video">
           <svg class="hb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
           <span class="hb-t" id="dropTitle">Drop a video or choose a file</span>
@@ -558,20 +578,19 @@
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
         <div class="hero-or"><span>or</span><button type="button" class="ghostbtn" id="goLink">Paste a link</button></div>
-        <div class="preopts">
-        <div class="langpick" id="langpick"><div class="lpq">Caption language</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
-        <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload to my YouTube (private)</label></div></div>
-        <div class="qscell"><div class="slab">Quick start <small style="text-transform:none;letter-spacing:0;font-weight:500">(one tap sets the look)</small></div>
-            <div class="qs" id="qs"><button type="button" data-p="podcast">Podcast</button><button type="button" data-p="gaming">Gaming / stream</button><button type="button" data-p="motivation">Motivation</button><button type="button" data-p="news">News / explainer</button></div></div>
-        </div>
         <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
         <div id="settings">
-          <div class="sgrp"><div class="slab"><i class="stp">1</i> Name your clip</div>
+          <div class="sgrp"><div class="slab">Caption language</div>
+        <div class="langpick" id="langpick"><div class="lpq">Caption language</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
+          </div>
+          <div class="sgrp"><div class="slab">Quick style <small>(optional, one tap sets the look)</small></div>
+            <div class="qs" id="qs"><button type="button" data-p="podcast">Podcast</button><button type="button" data-p="gaming">Gaming / stream</button><button type="button" data-p="motivation">Motivation</button><button type="button" data-p="news">News / explainer</button></div></div>
+          <div class="sgrp"><div class="slab">Name your clip</div>
             <div class="two">
               <label class="fld">Channel name<input id="chan" class="chanin" type="text" maxlength="30" placeholder="@YourChannel"></label>
               <label class="fld">Title on top <small>(optional)</small><input id="title" class="chanin" type="text" maxlength="70" placeholder="e.g. You will not believe this…"></label>
             </div></div>
-          <div class="sgrp"><div class="slab"><i class="stp">2</i> Pick a layout</div>
+          <div class="sgrp"><div class="slab">Pick a layout</div>
             <div class="lcards" id="lcards" role="radiogroup" aria-label="Layout">
               <button type="button" class="lc on" data-v="black" role="radio"><span class="ld d-black"></span><b>Middle</b><small>black bars</small></button>
               <button type="button" class="lc" data-v="blur" role="radio"><span class="ld d-blur"></span><b>Middle</b><small>blurred back</small></button>
@@ -598,13 +617,13 @@
                 <li>Use sharp video (720p or better), and only videos you may reuse.</li>
                 <li>Add something of your own: a point of view, a fact, a score.</li></ul></details>
             </div></div>
-          <div class="sgrp"><div class="slab"><i class="stp">3</i> How many clips?</div>
+          <div class="sgrp"><div class="slab">How many clips?</div>
             <div class="chips">
               <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
               <label class="chip">Video type<select id="vkind"><option value="auto" selected>Auto</option><option value="talk">Podcast / talk</option><option value="game">Gaming / stream</option></select></label>
               <label class="chip">Clips<select id="count"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></label>
             </div></div>
-          <div class="sgrp"><div class="slab"><i class="stp">4</i> Caption look</div>
+          <div class="sgrp"><div class="slab">Caption look</div>
             <div class="scards" id="scards" role="radiogroup" aria-label="Caption look"></div>
             <select id="capStyle" class="hidden" aria-hidden="true"><option value="classic" selected>Classic</option><option value="bold">Bold</option><option value="box">Box</option><option value="clean">Clean</option></select></div>
           <details class="more"><summary>⚙️ More options</summary>
@@ -620,6 +639,9 @@
               <label class="chip">Filter<select id="filt"><option value="none">None</option><option value="vivid" selected>Vivid</option><option value="warm">Warm</option><option value="cool">Cool</option><option value="cinema">Cinematic</option><option value="bw">Black &amp; white</option></select></label>
               <label class="chip">Zoom<select id="zoom"><option value="none">None</option><option value="slow" selected>Slow zoom in</option><option value="punch">Punch zoom</option></select></label>
             </div></details>
+          <div class="sgrp"><div class="slab">Upload to YouTube <small>(optional)</small></div>
+        <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload to my YouTube (private)</label></div></div>
+          </div>
           <button class="go" id="analyze" style="width:100%;margin-top:12px">Make my clips ✨</button>
         </div>
         <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
@@ -647,6 +669,18 @@
     </div>
 
     <div class="trust"><span>Free</span><span>No watermark</span><span>Your video never leaves your device</span></div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="rhead">
+      <div><h2 id="rtitle">Your clips 🎉</h2><p>The number on each clip shows how exciting it is. A bigger number is better.</p></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn" id="ytAll">▶️ Upload all to YouTube</button><button class="ghostbtn solid" id="renderAll">Make all clips</button></div>
+    </div>
+    <div class="grid" id="clips"></div>
+    <div class="note postnote">📤 <b>Post your clips:</b> on a phone tap <b>Share</b> under a clip to send it to TikTok or Instagram. On a computer, download it and upload it in the TikTok or Instagram app or website. YouTube can be connected above.</div>
+    <div class="note"><b>Please wait here. ⏳</b> Do not close this page while your clips are being made. For video links, use the <a href="#" id="toApp" style="color:var(--acc)">Windows app</a>.</div>
+    <details class="srcwrap"><summary>Show my original video</summary><video id="player" controls playsinline></video></details>
   </section>
 
   <section class="block" id="proof">
@@ -768,17 +802,6 @@
 
   <div class="ad" id="ad1"><!-- AD SLOT 1: paste AdSense code here later --></div>
 
-  <!-- RESULTS -->
-  <section id="results" class="hidden">
-    <div class="rhead">
-      <div><h2 id="rtitle">Your clips 🎉</h2><p>The number on each clip shows how exciting it is. A bigger number is better.</p></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghostbtn" id="ytAll">▶️ Upload all to YouTube</button><button class="ghostbtn solid" id="renderAll">Make all clips</button></div>
-    </div>
-    <div class="grid" id="clips"></div>
-    <div class="note postnote">📤 <b>Post your clips:</b> on a phone tap <b>Share</b> under a clip to send it to TikTok or Instagram. On a computer, download it and upload it in the TikTok or Instagram app or website. YouTube can be connected above.</div>
-    <div class="note"><b>Please wait here. ⏳</b> Do not close this page while your clips are being made. For video links, use the <a href="#" id="toApp" style="color:var(--acc)">Windows app</a>.</div>
-    <details class="srcwrap"><summary>Show my original video</summary><video id="player" controls playsinline></video></details>
-  </section>
 
 
   <section class="block" id="how">
@@ -1132,6 +1155,7 @@ $('#analyze').addEventListener('click', async () => {
     if (!clips.length) throw new Error('No clear peaks found. Try a different video.');
     const kindName = det.kind === 'game' ? 'game / stream' : 'talk / podcast';
     setBar(1); setTimeout(hideBar, 600);
+    setTimeout(() => $('#results').scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
     status('🎉 Found ' + clips.length + ' clips (looks like a ' + kindName + '). Making them now…');
     renderList(); makeThumbs();
   } catch (e) {
