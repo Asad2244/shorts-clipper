@@ -332,6 +332,34 @@
   .half em{font-style:normal;font-weight:700}.half:not(.on){opacity:.42}
   .half .lbl{position:absolute;left:10px;bottom:10px;background:#000a;border-radius:99px;padding:3px 12px 3px 22px;font-size:12px;font-weight:700}
   .half .lbl:before{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#c6f432}.half .lbl.b:before{background:#ff6b6b}
+  /* settings, redesigned: one clear step at a time */
+  .stp{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#0b0b0d;font-style:normal;font-weight:800;font-size:12px;margin-right:6px}
+  .slab{display:flex;align-items:center}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fld{display:block;font-size:13px;font-weight:700;color:var(--mute);text-align:left}.fld small{font-weight:500;color:var(--dim)}
+  .fld .chanin{margin-top:6px;padding:12px 14px;font-size:15px}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#c6f432}.dot.b{background:#ff6b6b}
+  .lcards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .lc{background:var(--in);border:2px solid var(--line);border-radius:14px;padding:10px 6px 9px;cursor:pointer;color:var(--text);display:grid;justify-items:center;gap:2px;font:600 13px Inter,system-ui;transition:border-color .12s}
+  .lc small{color:var(--dim);font-weight:500;font-size:11.5px}.lc:hover{border-color:var(--line2)}.lc.on{border-color:var(--acc);background:#c6f4321a}
+  .ld{width:38px;height:66px;border-radius:7px;border:1px solid #ffffff2a;margin-bottom:6px;display:block}
+  .d-black{background:linear-gradient(#0a0a0c 0 27%,#6b86d6 27% 73%,#0a0a0c 73%)}
+  .d-blur{background:linear-gradient(#4a5a96 0 27%,#8fa3ec 27% 73%,#4a5a96 73%)}
+  .d-crop{background:linear-gradient(135deg,#8fa3ec,#c47aa0)}
+  .d-stack{background:linear-gradient(#8fa3ec 0 47%,#0a0a0c 47% 53%,#e08a7b 53%)}
+  .cmpPanel{margin-top:12px;border:1px solid var(--line2);border-radius:16px;padding:14px;background:var(--in);display:grid;gap:12px;text-align:left}
+  .cp-h{font-weight:800;font-size:15px}
+  .pickfile{display:flex;align-items:center;gap:12px;border:1.5px dashed var(--line2);border-radius:14px;padding:12px 14px;cursor:pointer;position:relative;background:var(--panel)}
+  .pickfile:hover{border-color:var(--acc)}.pickfile.has{border-style:solid;border-color:var(--acc);background:#c6f43212}
+  .pickfile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .pf-i{font-size:22px}.pf-t b{font-size:14.5px}.pf-t em{font-style:normal;color:var(--dim);font-size:13px}.pf-t small{display:block;color:var(--mute);font-size:13px;margin-top:2px;word-break:break-all}
+  .fld2{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+  .sgc{display:flex;background:var(--panel);border:1px solid var(--line2);border-radius:99px;padding:3px;gap:3px}
+  .sgc button{flex:1;border:0;background:transparent;color:var(--mute);font:600 13.5px Inter,system-ui;padding:9px 8px;border-radius:99px;cursor:pointer}
+  .sgc button.on{background:var(--btn);color:var(--btnt)}
+  .tips{font-size:13.5px;color:var(--mute)}.tips summary{cursor:pointer;font-weight:700;color:var(--text);list-style:none}.tips summary::-webkit-details-marker{display:none}
+  .tips ul{margin:8px 0 0 18px;padding:0;display:grid;gap:5px}.tips a{color:var(--acc)}
+  @media(max-width:560px){.lcards{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -365,25 +393,45 @@
         <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
         <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
         <div id="settings" class="hidden">
-          <div class="sgrp"><div class="slab">✏️ Your channel name</div>
-            <input id="chan" class="chanin" type="text" maxlength="30" placeholder="@YourChannel" aria-label="Your channel name"></div>
-          <div class="sgrp"><div class="slab">🔤 Title on top <small>(optional)</small></div>
-            <input id="title" class="chanin" type="text" maxlength="70" placeholder="e.g. You will not believe this…" aria-label="Title shown on top of the clip"></div>
-          <div class="sgrp"><div class="slab">📐 Look of the clip</div>
-            <div class="chips"><label class="chip">Layout<select id="mode"><option value="black" selected>Video in the middle, black bars</option><option value="blur">Video in the middle, blurred background</option><option value="stack">Two videos: yours on top, another one below</option><option value="crop">Fill the screen (crop)</option></select></label>
-            <label class="chip hidden stk" id="stackWrap">Bottom video<input id="file2" type="file" accept="video/*"></label>
-              <label class="chip hidden stk">How<select id="stackFlow"><option value="seq" selected>One after another (top first, then below)</option><option value="both">Both play together</option></select></label>
-              <label class="chip hidden stk">Sound (together mode)<select id="stackAudio"><option value="top" selected>Top video only</option><option value="bottom">Bottom video only</option><option value="both">Both (bottom quieter)</option></select></label>
-              <label class="chip hidden stk">Name on top<input id="lblTop" maxlength="18" placeholder="e.g. GTA 6" style="width:110px;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
-              <label class="chip hidden stk">Name below<input id="lblBot" maxlength="18" placeholder="e.g. GTA 5" style="width:110px;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label></div>
-            <div class="mini hidden" id="stackNote" style="margin:8px 0 0;text-align:left"><b>A good comparison gets views when it answers a question people ask</b> (for example "GTA 6 or GTA 5: which looks better?").
-<ul style="margin:6px 0 0 18px;padding:0"><li>Pick a second video about the <b>same topic</b>, in a similar style. Open the "Comparison video idea" under your clip, or try the <a href="tools/niche-finder.html" target="_blank" rel="noopener" style="color:var(--acc)">Niche finder</a>, to see what people search.</li><li>Give each half a <b>name</b>. Use clear, sharp video (720p or better).</li><li><b>One after another</b> means the top plays first, then the one below, and the sound and captions follow the one that is playing.</li><li>Use only videos that are yours, or that you may reuse. Add something of your own (a point of view, a fact, a score). That is what makes people watch to the end.</li></ul></div></div>
-          <div class="sgrp"><div class="slab">🎬 How many clips?</div>
+          <div class="sgrp"><div class="slab"><i class="stp">1</i> Name your clip</div>
+            <div class="two">
+              <label class="fld">Channel name<input id="chan" class="chanin" type="text" maxlength="30" placeholder="@YourChannel"></label>
+              <label class="fld">Title on top <small>(optional)</small><input id="title" class="chanin" type="text" maxlength="70" placeholder="e.g. You will not believe this…"></label>
+            </div></div>
+          <div class="sgrp"><div class="slab"><i class="stp">2</i> Pick a layout</div>
+            <div class="lcards" id="lcards" role="radiogroup" aria-label="Layout">
+              <button type="button" class="lc on" data-v="black" role="radio"><span class="ld d-black"></span><b>Middle</b><small>black bars</small></button>
+              <button type="button" class="lc" data-v="blur" role="radio"><span class="ld d-blur"></span><b>Middle</b><small>blurred back</small></button>
+              <button type="button" class="lc" data-v="crop" role="radio"><span class="ld d-crop"></span><b>Fill</b><small>crop sides</small></button>
+              <button type="button" class="lc" data-v="stack" role="radio"><span class="ld d-stack"></span><b>Compare</b><small>2 videos</small></button>
+            </div>
+            <select id="mode" class="hidden" aria-hidden="true"><option value="black" selected>Middle, black bars</option><option value="blur">Middle, blurred background</option><option value="crop">Fill the screen (crop)</option><option value="stack">Two videos</option></select>
+            <div class="cmpPanel hidden" id="cmpPanel">
+              <div class="cp-h">🆚 Comparison video</div>
+              <label class="pickfile" id="stackWrap"><span class="pf-i">📎</span><span class="pf-t"><b>Second video</b> <em>(shows below yours)</em><small id="file2name">Choose a video about the same topic</small></span><input id="file2" type="file" accept="video/*"></label>
+              <div class="two">
+                <label class="fld"><i class="dot a"></i>Name on top<input id="lblTop" class="chanin" maxlength="18" placeholder="e.g. GTA 6"></label>
+                <label class="fld"><i class="dot b"></i>Name below<input id="lblBot" class="chanin" maxlength="18" placeholder="e.g. GTA 5"></label>
+              </div>
+              <div class="fld2"><span>How should they play?</span>
+                <div class="sgc" data-for="stackFlow"><button type="button" data-v="seq">One after another</button><button type="button" data-v="both">Together</button></div></div>
+              <div class="fld2 hidden" id="sndRow"><span>Which sound do you hear?</span>
+                <div class="sgc" data-for="stackAudio"><button type="button" data-v="top">Top</button><button type="button" data-v="bottom">Below</button><button type="button" data-v="both">Both</button></div></div>
+              <select id="stackFlow" class="hidden" aria-hidden="true"><option value="seq" selected>One after another</option><option value="both">Together</option></select>
+              <select id="stackAudio" class="hidden" aria-hidden="true"><option value="top" selected>Top</option><option value="bottom">Below</option><option value="both">Both</option></select>
+              <details class="tips"><summary>💡 How to make a comparison people watch</summary><ul>
+                <li>Both videos must be about the <b>same thing</b>. Ask a question: "Which looks better?"</li>
+                <li>Not sure what to pick? Open <b>Comparison video idea</b> under your clip, or the <a href="tools/niche-finder.html" target="_blank" rel="noopener">Niche finder</a>.</li>
+                <li>Use sharp video (720p or better), and only videos you may reuse.</li>
+                <li>Add something of your own: a point of view, a fact, a score.</li></ul></details>
+            </div></div>
+          <div class="sgrp"><div class="slab"><i class="stp">3</i> How many clips?</div>
             <div class="chips">
               <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
+              <label class="chip">Video type<select id="vkind"><option value="auto" selected>Auto</option><option value="talk">Podcast / talk / interview</option><option value="game">Gaming / streamer</option></select></label>
               <label class="chip">Clips<select id="count"><option>3</option><option selected>5</option><option>8</option><option>12</option></select></label>
             </div></div>
-          <div class="sgrp"><div class="slab">💬 Caption look <small>(tap one)</small></div>
+          <div class="sgrp"><div class="slab"><i class="stp">4</i> Caption look</div>
             <div class="scards" id="scards" role="radiogroup" aria-label="Caption look"></div>
             <select id="capStyle" class="hidden" aria-hidden="true"><option value="classic" selected>Classic</option><option value="bold">Bold</option><option value="box">Box</option><option value="clean">Clean</option></select></div>
           <details class="more"><summary>⚙️ More options</summary>
@@ -722,7 +770,14 @@ drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') 
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', e => { if (!capChosen) { nudgeLang(); return; } if (e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
 fileInput.addEventListener('change', () => { if (fileInput.files[0]) pick(fileInput.files[0]); });
-$('#mode').addEventListener('change', () => { $('#offWrap').classList.toggle('hidden', $('#mode').value !== 'crop'); document.querySelectorAll('.stk').forEach(e => e.classList.toggle('hidden', $('#mode').value !== 'stack')); $('#stackNote').classList.toggle('hidden', $('#mode').value !== 'stack'); });
+$('#mode').addEventListener('change', () => { $('#offWrap').classList.toggle('hidden', $('#mode').value !== 'crop'); $('#cmpPanel').classList.toggle('hidden', $('#mode').value !== 'stack'); });
+/* layout cards and "segmented" buttons stay in step with the hidden selects (so every other part of the page keeps working) */
+document.querySelectorAll('#lcards .lc').forEach(b => b.onclick = () => { $('#mode').value = b.dataset.v; $('#mode').dispatchEvent(new Event('change')); });
+$('#mode').addEventListener('change', () => document.querySelectorAll('#lcards .lc').forEach(b => { const on = b.dataset.v === $('#mode').value; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }));
+document.querySelectorAll('.sgc').forEach(seg => { const sel = $('#' + seg.dataset.for), sync = () => seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === sel.value));
+  seg.querySelectorAll('button').forEach(b => b.onclick = () => { sel.value = b.dataset.v; sel.dispatchEvent(new Event('change')); }); sel.addEventListener('change', sync); sync(); });
+$('#stackFlow').addEventListener('change', () => $('#sndRow').classList.toggle('hidden', $('#stackFlow').value !== 'both'));
+$('#file2').addEventListener('change', () => { const f = $('#file2').files[0]; $('#file2name').textContent = f ? f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)' : 'Choose a video about the same topic'; $('#stackWrap').classList.toggle('has', !!f); });
 
 function pick(f) {
   if (busy) return;
@@ -780,33 +835,55 @@ async function mountInput() {
   }
 }
 
-/* ---------- find exciting moments ---------- */
-function detect(pcm, sr, L, K, total) {
-  const WIN = Math.floor(sr * 0.5), n = Math.floor(pcm.length / WIN);
-  if (n < 4) return [];
+/* ---------- find the best moments (knows the difference between a talk and a game / stream) ---------- */
+function detect(pcm, sr, L, K, total, kind) {
+  const FR = 0.25, WIN = Math.floor(sr * FR), n = Math.floor(pcm.length / WIN), LF = Math.round(L / FR);
+  if (n < LF / 2 || n < 8) return { clips: [], kind: kind || 'talk' };
   const rms = new Float32Array(n);
   for (let i = 0; i < n; i++) { let s = 0; const o = i * WIN; for (let j = 0; j < WIN; j++) { const v = pcm[o + j]; s += v * v; } rms[i] = Math.sqrt(s / WIN); }
-  const sm = new Float32Array(n);
+  const sm = new Float32Array(n);                                   // loudness smoothed over 1 second
   for (let i = 0; i < n; i++) { let s = 0, c = 0; for (let k = -1; k <= 2; k++) { const q = i + k; if (q >= 0 && q < n) { s += rms[q]; c++; } } sm[i] = s / c; }
-  const sorted = Array.from(sm).sort((a, b) => a - b);
-  const gate = sorted[Math.floor(n * 0.6)];
-  const H = 60, score = new Float32Array(n);
+  const sorted = Array.from(sm).sort((a, b) => a - b), med = sorted[n >> 1], p95 = sorted[Math.floor(n * 0.95)];
+  const gate = Math.max(sorted[Math.floor(n * 0.4)], 30), quiet = Math.max(30, med * 0.5);
+  if (!kind || kind === 'auto') kind = p95 / (med + 1) > 3.6 ? 'game' : 'talk';   // bursty sound = game / stream, steady = talk
+  const H = 120, rel = new Float32Array(n), rise = new Float32Array(n), act = new Float32Array(n + 1), burst = new Float32Array(n + 1);
   for (let i = 0; i < n; i++) {
-    const w = []; for (let q = Math.max(0, i - H); q <= Math.min(n - 1, i + H); q += 2) w.push(sm[q]);
-    w.sort((a, b) => a - b); const base = w[w.length >> 1];
-    score[i] = sm[i] >= gate ? sm[i] / (base + 40) : 0;
+    const w = []; for (let q = Math.max(0, i - H); q <= Math.min(n - 1, i + H); q += 3) w.push(sm[q]);
+    w.sort((x, y) => x - y); const base = w[w.length >> 1];
+    rel[i] = sm[i] / (base + 40);
+    rise[i] = i >= 2 ? Math.max(0, sm[i] - sm[i - 2]) / (base + 40) : 0;
   }
-  const order = Array.from(score.keys()).filter(i => score[i] > 0).sort((a, b) => score[b] - score[a]);
-  const picked = [], minGap = L / 0.5;
-  for (const i of order) {
-    if (picked.length >= K) break;
-    if (picked.every(p => Math.abs(p - i) >= minGap)) picked.push(i);
+  for (let i = 0; i < n; i++) {
+    act[i + 1] = act[i] + (sm[i] >= gate ? 1 : 0);
+    burst[i + 1] = burst[i] + (rel[i] > 1.7 && (i === 0 || rel[i - 1] <= 1.7) ? 1 : 0);   // a new burst starts here
   }
-  const best = score[picked[0]] || 1;
-  return picked.map(i => {
-    const t = i * 0.5; let start = Math.max(0, t - L * 0.6); let end = Math.min(total, start + L); start = Math.max(0, end - L);
-    return { start, end, heat: Math.min(1, score[i] / best) };
-  }).sort((a, b) => a.start - b.start);
+  const cands = [];
+  for (let s0 = 0; s0 + LF <= n; s0 += 4) {
+    let pk = 0, pkAt = 0, on = 0, sum = 0, sq = 0;
+    for (let i = s0; i < s0 + LF; i++) { if (rel[i] > pk) { pk = rel[i]; pkAt = i - s0; } if (rise[i] > on) on = rise[i]; sum += sm[i]; sq += sm[i] * sm[i]; }
+    const mean = sum / LF, dyn = Math.sqrt(Math.max(0, sq / LF - mean * mean)) / (mean + 40);
+    const a = (act[s0 + LF] - act[s0]) / LF, bs = burst[s0 + LF] - burst[s0], pkN = Math.min(1, pk / 4), pos = pkAt / LF;
+    let sc = kind === 'game'
+      ? 0.35 * pkN + 0.30 * Math.min(1, bs / 5) + 0.20 * Math.min(1, on) + 0.15 * a
+      : 0.30 * pkN + 0.35 * a + 0.20 * Math.min(1, dyn * 2) + 0.15 * Math.min(1, bs / 4);
+    if (kind !== 'game' && a < 0.5) sc *= 0.6;                         // mostly silence: not a good talk clip
+    if (pos > 0.2 && pos < 0.85) sc += 0.04;                           // the exciting part is inside the clip, not at the very edge
+    cands.push({ s0, sc });
+  }
+  cands.sort((x, y) => y.sc - x.sc);
+  const picked = [];
+  for (const c of cands) { if (picked.length >= K) break; if (picked.every(p => Math.abs(p.s0 - c.s0) >= LF * 0.9)) picked.push(c); }
+  if (!picked.length) return { clips: [], kind };
+  const best = picked[0].sc || 1;
+  /* start and end on a pause, so a clip does not begin or stop in the middle of a sentence */
+  const snap = (f, back) => { let bi = -1, bv = Infinity; for (let i = Math.max(0, f - 8); i <= Math.min(n - 1, f + (back ? 0 : 8)); i++) if (sm[i] < quiet && sm[i] < bv - 1e-6) { bv = sm[i]; bi = i; } return bi < 0 ? f : bi; };
+  const clips = picked.map(c => {
+    let s = snap(c.s0, false) * FR, e = Math.min(total, snap(c.s0 + LF, false) * FR);
+    if (e - s < L * 0.7 || e - s > L * 1.3) { s = c.s0 * FR; e = Math.min(total, s + L); }
+    s = Math.max(0, s);
+    return { start: s, end: Math.min(total, Math.max(e, s + 3)), heat: Math.min(1, c.sc / best) };
+  }).sort((x, y) => x.start - y.start);
+  return { clips, kind };
 }
 
 $('#analyze').addEventListener('click', async () => {
@@ -836,10 +913,12 @@ $('#analyze').addEventListener('click', async () => {
     const pcm = new Int16Array(raw.buffer, raw.byteOffset, raw.byteLength >> 1);
     const total = duration || pcm.length / 8000;
     const L = +$('#len').value, K = +$('#count').value;
-    clips = detect(pcm, 8000, L, K, total).map(c => ({ ...c, url: null, thumb: null }));
+    const det = detect(pcm, 8000, L, K, total, $('#vkind').value);
+    clips = det.clips.map(c => ({ ...c, url: null, thumb: null }));
     if (!clips.length) throw new Error('No clear peaks found. Try a different video.');
+    const kindName = det.kind === 'game' ? 'game / stream' : 'talk / podcast';
     setBar(1); setTimeout(hideBar, 600);
-    status('🎉 Found ' + clips.length + ' clips! Making them now…');
+    status('🎉 Found ' + clips.length + ' clips (looks like a ' + kindName + '). Making them now…');
     renderList(); makeThumbs();
   } catch (e) {
     console.error(e, lastLog.join('\n'));
