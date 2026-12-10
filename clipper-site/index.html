@@ -306,6 +306,15 @@
   .mbox input:focus,.mbox textarea:focus,.mbox select:focus{border-color:var(--acc)}
   .mbox .mini{margin:10px 0 0;font-size:13px;color:var(--mute)}
   .mbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}.mbtn .go{min-height:44px;padding:0 24px}
+  .kit{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--in);padding:2px 12px;font-size:14px}
+  .kit summary{cursor:pointer;font-weight:700;padding:10px 0;list-style:none}.kit summary::-webkit-details-marker{display:none}
+  .kitb{display:grid;gap:8px;padding-bottom:12px}
+  .kr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .kr small{grid-column:1/-1;color:var(--dim);font-weight:700;font-size:11px;letter-spacing:.6px;text-transform:uppercase}
+  .kr p{margin:0;white-space:pre-wrap;word-break:break-word;font-size:14px}
+  .kr .ghostbtn{padding:7px 12px;font-size:13px}
+  .thumb{width:min(440px,100%)}.thumb canvas{width:100%;height:auto;aspect-ratio:9/16;max-height:52vh;object-fit:contain;border-radius:12px;background:#000;margin-top:8px}
+  .tipbox{margin-top:8px;padding:10px 14px;border:1px dashed var(--line2);border-radius:12px;color:var(--mute);font-size:14px;text-align:left}
 </style>
 </head>
 <body>
@@ -957,7 +966,7 @@ async function makeClip(i, langOverride) {
     const ytb = card.querySelector('[data-a=yt]'); if (ytb) ytb.onclick = () => ytUploadClip(i, ytb);
     const shb = card.querySelector('[data-a=sh]'); if (shb) shb.onclick = async () => { try { await navigator.share({ files: [new File([c.blob], fn, { type: 'video/mp4' })], title: 'My Short' }); } catch (_) {} };
     if (ytb && $('#ytAuto').checked && ytToken && ytMeta) ytUploadClip(i, ytb, { ...ytMeta, multi: true });   // automatic upload, only after the user checked the details
-    c.base = base; capUI(i);
+    c.base = base; capUI(i); postKit(i);
     info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · ${Math.round((performance.now() - t0) / 1000)}s`;
     setBar(1); setTimeout(hideBar, 500);
     status('Clip ' + (i + 1) + (c.caps ? ' is ready, with captions! ✅' : lang !== 'off' ? ' is ready (no speech found for captions).' : ' is ready.'));
@@ -971,6 +980,96 @@ async function makeClip(i, langOverride) {
 function canShareClip(c, fn) {
   try { return !!(navigator.canShare && navigator.canShare({ files: [new File([c.blob], fn, { type: 'video/mp4' })] })); } catch (_) { return false; }
 }
+
+
+/* ---------- after the clip: title / description / hashtags and a thumbnail maker (all in the browser) ---------- */
+const STOP = new Set(('the a an and or but if so to of in on at for with from by as is are was were be been being it its this that these those i you he she we they me my your our their his her them us do does did have has had not no yes can could will would should just very really so than then there here what when where which who whom how why all any each more most some such only own same too also about into over after before up down out off again once like get got going go one two make made say said know think see want let ' +
+  'hai hain ka ki ke ko se mein me aur ya ye yeh wo woh to tou bhi hi nahi nahin kya kyun kuch is us in un hum tum aap main mai tha thi the raha rahi rahe kar karo kiya krna jab tab phir abhi bohat bahut aaj kal right time people thing things way back great good well come came look looks take took give gave').split(' '));
+function clipText(c) { return c && c.caps ? c.caps.map(g => g.words.map(w => w.w).join(' ')).join(' ') : ''; }
+function makeKit(c) {
+  const text = clipText(c).replace(/\s+/g, ' ').trim(), user = ($('#title').value || '').trim(), chan = ($('#chan').value || '').trim();
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const sents = text.split(/[.!?]+\s+/).map(t => t.replace(/[.!?]+$/, '').trim()).filter(t => t.split(' ').length >= 4);
+  const clip = (t, n) => { const w = t.split(' '); return w.length > n ? w.slice(0, n).join(' ') + '…' : t; };
+  const titles = [];
+  if (user) titles.push(user);
+  if (sents[0]) titles.push(cap(clip(sents[0], 11)));
+  const best = sents.find(t => /\?|never|always|secret|why|how|best|worst|biggest|mistake|truth/i.test(t)) || sents[1];
+  if (best) titles.push(cap(clip(best, 11)));
+  if (sents[0]) titles.push('Watch this: ' + clip(sents[0].charAt(0).toLowerCase() + sents[0].slice(1), 9));
+  const uniq = [...new Set(titles)].slice(0, 4);
+  if (!uniq.length) uniq.push(user || (c.base || 'My clip').replace(/_/g, ' '));
+  const freq = {};
+  for (const w of text.toLowerCase().match(/[a-z][a-z']{3,}/g) || []) if (!STOP.has(w)) freq[w] = (freq[w] || 0) + 1;
+  const kw = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => '#' + x[0].replace(/'/g, ''));
+  const tags = [...kw, '#shorts', '#viral', '#fyp'].slice(0, 8);
+  const desc = (sents[0] ? cap(clip(sents[0], 20)) + '.\n\n' : '') + (chan ? 'Follow ' + chan + ' for more.\n\n' : '') + tags.join(' ');
+  return { titles: uniq, tags: tags.join(' '), desc };
+}
+function postKit(i) {
+  const c = clips[i], card = $('#clip' + i); if (!c || !c.blob) return;
+  card.querySelector('.kit')?.remove();
+  const el = document.createElement('details'); el.className = 'kit';
+  el.innerHTML = '<summary>📝 Title, description and hashtags</summary><div class="kitb"></div>';
+  card.querySelector('.acts').after(el);
+  const b = el.querySelector('.kitb');
+  const build = () => {
+    const k = makeKit(c); b.innerHTML = '';
+    const row = (label, txt) => { const d = document.createElement('div'); d.className = 'kr'; d.innerHTML = '<small></small><p></p><button type="button" class="ghostbtn">Copy</button>'; d.querySelector('small').textContent = label; d.querySelector('p').textContent = txt;
+      d.querySelector('button').onclick = async e => { try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied ✓'; setTimeout(() => e.target.textContent = 'Copy', 1500); } catch (_) { e.target.textContent = 'Press Ctrl+C'; } }; b.appendChild(d); };
+    k.titles.forEach((t, n) => row('Title idea ' + (n + 1), t));
+    row('Description', k.desc); row('Hashtags', k.tags);
+    const th = document.createElement('button'); th.type = 'button'; th.className = 'ghostbtn solid'; th.textContent = '🖼️ Make a thumbnail'; th.onclick = () => thumbMaker(i, k.titles[0]); b.appendChild(th);
+  };
+  build(); el.addEventListener('toggle', () => { if (el.open) build(); });
+}
+
+/* thumbnail maker: pick a frame, add big text, download a JPG */
+function thumbMaker(i, startText) {
+  const c = clips[i]; if (!c || !c.url) return;
+  const d = document.createElement('div'); d.className = 'mod';
+  d.innerHTML = `<div class="mbox thumb" role="dialog" aria-modal="true" aria-label="Thumbnail maker">
+    <h3>🖼️ Thumbnail maker</h3>
+    <canvas id="thC" width="540" height="960"></canvas>
+    <label>Pick the picture<input id="thT" type="range" min="0" max="100" value="20"></label>
+    <label>Big text<input id="thX" maxlength="60"></label>
+    <div class="mbtn"><button type="button" class="ghostbtn" id="thNo">Close</button><button type="button" class="go" id="thGo">Download JPG</button></div></div>`;
+  document.body.appendChild(d);
+  const q = id => d.querySelector(id), cv = q('#thC'), g = cv.getContext('2d');
+  q('#thX').value = (startText || '').replace(/ #Shorts$/i, '');
+  const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.src = c.url; v.preload = 'auto';
+  const draw = () => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
+    if (v.videoWidth) g.drawImage(v, 0, 0, cv.width, cv.height);
+    const t = q('#thX').value.trim(); if (!t) return;
+    let size = 64, lines = []; const wrap = () => { g.font = '900 ' + size + 'px Arial, Helvetica, sans-serif'; lines = []; let cur = ''; for (const w of t.split(/\s+/)) { const x = cur ? cur + ' ' + w : w; if (g.measureText(x).width > cv.width * 0.86 && cur) { lines.push(cur); cur = w; } else cur = x; } if (cur) lines.push(cur); };
+    wrap(); while (lines.length > 3 && size > 28) { size -= 4; wrap(); }
+    const lh = size * 1.2, y0 = cv.height * 0.2 - (lines.length * lh) / 2 + lh / 2;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = size * 0.16; g.strokeStyle = '#000'; g.fillStyle = '#fff';
+    lines.forEach((l, k) => { g.strokeText(l, cv.width / 2, y0 + k * lh); g.fillText(l, cv.width / 2, y0 + k * lh); });
+  };
+  const seek = () => { if (v.duration) v.currentTime = (q('#thT').value / 100) * (v.duration - 0.1); };
+  v.onloadedmetadata = seek; v.onseeked = draw; q('#thT').oninput = seek; q('#thX').oninput = draw;
+  q('#thNo').onclick = () => d.remove(); d.addEventListener('click', e => { if (e.target === d) d.remove(); });
+  q('#thGo').onclick = () => { draw(); cv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (c.base || 'clip') + '_thumbnail.jpg'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/jpeg', 0.92); };
+}
+
+/* tips while the user waits (clips take a few minutes) */
+const TIPS = [
+  '💡 The first 3 seconds decide if people stay. Start with the best sentence.',
+  '📅 Post 1 to 3 clips every day. Small and steady beats ten in one day.',
+  '🏷️ Use 3 to 5 hashtags, not 30. Put the main one first.',
+  '👀 Look at which clip got the most views. Make more like it.',
+  '🔤 A short title on top of the clip makes people stop scrolling.',
+  '🖼️ A clear thumbnail with big words gets more taps on YouTube.',
+  '🔁 Reply to comments in the first hour. It helps your clip travel.',
+  '⏱️ Shorter is often better. If a clip drags, cut the slow part.'
+];
+(() => {
+  let n = 0; const bar = document.createElement('div'); bar.id = 'tipbox'; bar.className = 'tipbox hidden'; $('#status').after(bar);
+  setInterval(() => { const on = typeof busy !== 'undefined' && busy; bar.classList.toggle('hidden', !on); if (on) { bar.textContent = TIPS[n++ % TIPS.length]; } }, 6000);
+  setInterval(() => { const on = typeof busy !== 'undefined' && busy; if (on && !bar.textContent) bar.textContent = TIPS[0]; if (!on) bar.textContent = ''; }, 800);
+})();
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
