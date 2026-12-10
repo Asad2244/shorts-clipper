@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#000000;--panel:#0b0b0d;--panel2:#18181b;--line:#27272a;--line2:#3f3f46;--text:#ffffff;--mute:#d6d6de;--dim:#a9a9b4;--acc:#c6f432;--acc2:#7ee0a1;--p1:#c6f432;--p2:#7ee0a1;--hot:#ff6b6b;--ok:#c6f432;--in:#121216;--btn:#ffffff;--btnt:#0b0b0d;--navbg:#17171bd9;--cmdbg:linear-gradient(#212127,#1b1b20);--accbg:#c6f432;--shadow:0 24px 60px #00000066;--note:#ffffff0d;--r:16px}
+  :root{--bg:#17171b;--panel:#1f1f25;--panel2:#292930;--line:#35353d;--line2:#46464f;--text:#ffffff;--mute:#d6d6de;--dim:#a9a9b4;--acc:#c6f432;--acc2:#7ee0a1;--p1:#c6f432;--p2:#7ee0a1;--hot:#ff6b6b;--ok:#c6f432;--in:#121216;--btn:#ffffff;--btnt:var(--panel);--navbg:#17171bd9;--cmdbg:linear-gradient(#212127,#1b1b20);--accbg:#c6f432;--shadow:0 24px 60px #00000066;--note:#ffffff0d;--r:16px}
 
   .chip select option{background:#222228;color:#fff}
   .score b{color:#c6f432}
@@ -244,10 +244,10 @@
   .fs{display:flex;gap:14px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
   .fs i{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--line2);display:grid;place-items:center;font-style:normal;font-weight:700;color:var(--acc)}
   .fs b{display:block;font-size:15.5px}.fs small{color:var(--mute);font-size:13.5px}
-  .fs.ok{border-color:#c6f43255;background:#c6f4321a}.fs.ok i{background:var(--acc);color:#0b0b0d;border-color:var(--acc)}
+  .fs.ok{border-color:#c6f43255;background:#c6f4321a}.fs.ok i{background:var(--acc);color:var(--panel);border-color:var(--acc)}
   .s3{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .s3>div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
-  .s3 i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:#0b0b0d;font-style:normal;font-weight:800;margin-bottom:12px}
+  .s3 i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--panel);font-style:normal;font-weight:800;margin-bottom:12px}
   .s3 h3{margin:0 0 8px;font-size:18px;font-weight:700}.s3 p{margin:0;color:var(--mute);font-size:15px}
   .soonT{opacity:.8}.soonT em{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--acc);border:1px solid #c6f43255;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:middle}
   .closing{max-width:1100px;margin:110px auto 0;text-align:center;padding:54px 22px;border:1px solid var(--line);border-radius:26px;background:radial-gradient(120% 140% at 50% 0%,#c6f43222,transparent 60%),var(--panel)}
@@ -281,7 +281,7 @@
   .lhead{text-align:center;padding:10px 8px 4px}.lhead b{font-size:17px}.lhead .mini{margin:6px auto 0;max-width:620px;font-size:14.5px;color:var(--mute)}
   .lsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
   .ls{background:var(--in);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
-  .ls i{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#0b0b0d;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
+  .ls i{width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--panel);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px}
   .ls h4{margin:0;font-size:16px;font-weight:700}.ls h4 small{font-weight:500;color:var(--dim);font-size:13px}
   .ls p{margin:0;color:var(--mute);font-size:14px}
   .ls .dlbtn{margin-top:auto;justify-content:center;font-size:14.5px;padding:11px 14px;text-align:center}
@@ -333,7 +333,7 @@
   .half .lbl{position:absolute;left:10px;bottom:10px;background:#000a;border-radius:99px;padding:3px 12px 3px 22px;font-size:12px;font-weight:700}
   .half .lbl:before{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#c6f432}.half .lbl.b:before{background:#ff6b6b}
   /* settings, redesigned: one clear step at a time */
-  .stp{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#0b0b0d;font-style:normal;font-weight:800;font-size:12px;margin-right:6px}
+  .stp{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--panel);font-style:normal;font-weight:800;font-size:12px;margin-right:6px}
   .slab{display:flex;align-items:center}
   .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .fld{display:block;font-size:13px;font-weight:700;color:var(--mute);text-align:left}.fld small{font-weight:500;color:var(--dim)}
@@ -424,38 +424,63 @@
   .ytbtn{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:1000px!important;font-weight:500;box-shadow:none!important;text-shadow:none;filter:none}
   .ytbtn:hover{background:rgba(255,255,255,.08)!important;transform:none}.ytbtn svg rect{fill:#f00}.ytbtn svg path{fill:#fff}
   .dlbtn{background:#fafafa!important;color:#000!important;border:0!important;border-radius:1000px!important;box-shadow:none!important;text-shadow:none}
-  .go:disabled{background:#27272a!important;color:#71717a!important;opacity:1;cursor:not-allowed}
+  .go:disabled{background:var(--panel2)!important;color:#8a8a95!important;opacity:1;cursor:not-allowed}
   /* containers: thin bordered capsules like the Opus input bar */
-  .lpbtns{display:inline-flex;gap:6px;border:1px solid #27272a;border-radius:1000px;padding:5px;background:transparent;overflow:visible}
+  .lpbtns{display:inline-flex;gap:6px;border:1px solid var(--line);border-radius:1000px;padding:5px;background:transparent;overflow:visible}
   .lp{padding:10px 20px;border-color:transparent!important}.lp:not(.on):hover{border-color:transparent!important}
-  .sgc,.cmd .seg{background:transparent;border:1px solid #27272a;border-radius:1000px;padding:4px;gap:4px}
+  .sgc,.cmd .seg{background:transparent;border:1px solid var(--line);border-radius:1000px;padding:4px;gap:4px}
   .sgc button,.cmd .seg button{border-color:transparent!important}
   .qs{gap:8px}.qs button{padding:11px 6px;font-size:13px}
   /* chips, cards, fields: 10px radius, 1px very light border (Opus tab chips) */
   .lc,.sc,.more,.kit,.cmpidea,.ytbox,.drop,.cmpPanel,.pickfile,.tipbox,#settings .chip select,.chanin,.fld .chanin{border-radius:10px;border-color:rgba(255,255,255,.1)}
   .lc.on,.sc.on{border-color:#fafafa;background:rgba(255,255,255,.06)}
-  .cmd{background:#0b0b0d;border:1px solid #27272a;box-shadow:none;border-radius:20px}
+  .cmd{background:var(--panel);border:1px solid var(--line);box-shadow:none;border-radius:20px}
   .acts button,.acts a{padding:12px 16px}
   /* the "bubble": a frosted glass capsule behind one headline word, as on the OpusClip hero */
-  h1 em{position:relative;display:inline-block;padding:0 .32em;margin:0 .04em;border-radius:1000px;color:#fff;
+  h1 em{position:relative;display:inline-block;padding:.02em .34em .06em;margin:.16em .04em 0;line-height:1.1;border-radius:1000px;color:#fff;
     background:radial-gradient(circle at 18% 30%,rgba(255,140,190,.55),transparent 55%),radial-gradient(circle at 82% 75%,rgba(120,170,255,.5),transparent 55%),linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,.05));
     border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
     box-shadow:inset 0 1px 1px rgba(255,255,255,.55),inset 0 -8px 16px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.5)}
+  /* ===== Opus-style hero: one bar, everything else comes after the video is chosen ===== */
+  .cmd>.seg{display:none}
+  .hero{padding:72px 0 16px}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:#a1a1aa}
+  h1{font-size:clamp(36px,6.2vw,64px);font-weight:600;letter-spacing:-1.8px;line-height:1.22;max-width:880px;margin:18px auto 22px}
+  .lead{font-size:clamp(16px,2vw,18px);color:#a1a1aa;max-width:620px;margin:0 auto 34px}
+  .cmd{max-width:680px;background:transparent;border:0;box-shadow:none;padding:0}
+  .cmd.picked{max-width:1120px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+  .herobar{display:flex;align-items:center;gap:12px;height:64px;padding:0 6px 0 22px;border:1px solid var(--line);border-radius:1000px;background:var(--panel);cursor:pointer;transition:border-color .15s}
+  .herobar:hover,.herobar.over{border-color:#52525b;background:var(--panel)}
+  .hb-ic{width:20px;height:20px;flex:none;color:#a1a1aa}
+  .hb-t{flex:1;text-align:left;color:#a1a1aa;font-size:16px;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hb-btn{flex:none;background:#fafafa;color:#000;border-radius:1000px;padding:0 22px;height:52px;display:grid;place-items:center;font-weight:500;font-size:16px}
+  .hero-or{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:16px;color:#a1a1aa}
+  .hero-or .ghostbtn{height:48px;padding:0 22px;font-size:15px}
+  /* before a video is chosen: just the bar. Language, YouTube and options appear after */
+  .cmd:not(.picked) #langpick,.cmd:not(.picked) .ytbox{display:none}
+  .cmd.picked .hero-or{display:none}
+  .cmd.picked .herobar{height:auto;padding:12px 8px 12px 16px;border-radius:12px}
+  .cmd.picked .hb-btn{height:38px;font-size:14px;padding:0 16px}
+  .cmd.picked .hb-t{color:#fff;font-weight:500}
+  .fchips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px;margin:30px auto 0}
+  .fchips a{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 14px;font-size:14px;font-weight:500;color:#fff;text-decoration:none;transition:background .15s}
+  .fchips a:hover{background:rgba(255,255,255,.07)}
+  .trust span:before{display:none}.trust{gap:6px 18px;margin-top:22px;color:#a1a1aa;font-size:13.5px}.trust span+span:before{display:inline-block;content:"·";width:auto;height:auto;background:none;margin:0 14px 0 -4px;opacity:1}
+  @media(max-width:560px){.hero{padding-top:44px}.herobar{height:58px;padding-left:16px}.hb-btn{height:46px;padding:0 16px;font-size:15px}.hb-t{font-size:14.5px}}
 </style>
 </head>
 <body>
 <div id="topbar"><i id="topfill"></i></div>
 <div class="wrap">
 
-  <div class="announce">🎁 100% free · no watermark · no signup. <a href="#compare">See how we compare →</a></div>
   <nav><a class="logo" href="./"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1L20 20M8.1 15.9L20 4"/></svg></i>Shorts Clipper</a>
     <div class="links"><a href="#proof">Real results</a><a href="#sample">Features</a><a href="#how">How it works</a><a href="#compare">Compare</a><a href="guide.html">Guide</a><a href="tools/">Free tools</a></div>
     <div class="navr"><a class="navcta" href="#top">Get clips free</a></div></nav>
 
   <section class="hero" id="top">
-    <span class="eyebrow">🎁 100% free · No signup · No watermark</span>
-    <h1>Turn one long video <span class="cash" aria-hidden="true"><svg viewBox="0 0 260 150"><defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dfe9cf"/><stop offset=".55" stop-color="#bcd3a3"/><stop offset="1" stop-color="#9fbe84"/></linearGradient><symbol id="bill" viewBox="0 0 240 104"><rect width="240" height="104" rx="5" fill="url(#paper)"/><rect x="6" y="6" width="228" height="92" rx="3" fill="none" stroke="#3d6b42" stroke-width="2.5"/><rect x="11" y="11" width="218" height="82" rx="2" fill="none" stroke="#3d6b42" stroke-width="1" stroke-dasharray="2 2" opacity=".7"/><ellipse cx="120" cy="52" rx="30" ry="36" fill="#e9efd9" stroke="#3d6b42" stroke-width="2"/><circle cx="120" cy="44" r="12" fill="#5f8a5a"/><path d="M98 84c3-15 12-22 22-22s19 7 22 22z" fill="#5f8a5a"/><circle cx="58" cy="52" r="15" fill="none" stroke="#3d6b42" stroke-width="2"/><text x="58" y="58" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="17" fill="#3d6b42">$</text><circle cx="182" cy="52" r="15" fill="#3d6b42" opacity=".85"/><text x="22" y="30" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#2f5536">100</text><text x="218" y="88" text-anchor="end" font-family="Georgia,serif" font-weight="700" font-size="18" fill="#2f5536">100</text><text x="218" y="30" text-anchor="end" font-family="Georgia,serif" font-weight="700" font-size="13" fill="#2f5536">100</text><text x="22" y="88" font-family="Georgia,serif" font-weight="700" font-size="13" fill="#2f5536">100</text></symbol></defs><use href="#bill" width="240" height="104" transform="translate(14 40) rotate(-14 120 52)"/><use href="#bill" width="240" height="104" transform="translate(10 26) rotate(-4 120 52)"/><use href="#bill" width="240" height="104" transform="translate(10 14) rotate(7 120 52)"/></svg></span> into <em>10 Shorts</em> 🚀</h1>
-    <p class="lead">Do you have a long video? 🎬 We find the best parts and cut them into short clips for you. Each clip gets big captions and your channel name. Then you post them and watch your channel grow. 🌱</p>
+    <span class="eyebrow">Free AI video clipper</span>
+    <h1>Turn any long video into <em>10 Shorts</em></h1>
+    <p class="lead">Drop a video. We find the best moments, add captions in English, Roman Urdu or Urdu, and make clips that are ready to post. Free, no watermark.</p>
 
     <div class="cmd">
       <div class="seg">
@@ -465,12 +490,14 @@
 
       <!-- UPLOAD -->
       <div id="paneFile">
-        <div class="langpick" id="langpick"><div class="lpq">Caption language</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
-        <div id="drop" class="drop" tabindex="0">
-          <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg></div>
-          <div><b id="dropTitle">Choose your video</b><small>It stays on your device. Nothing is uploaded.</small></div>
+        <div id="drop" class="drop herobar" tabindex="0" role="button" aria-label="Choose a video">
+          <svg class="hb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+          <span class="hb-t" id="dropTitle">Drop a video or choose a file</span>
+          <span class="hb-btn" id="hbBtn">Choose video</span>
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
+        <div class="hero-or"><span>or</span><button type="button" class="ghostbtn" id="goLink">Paste a link</button></div>
+        <div class="langpick" id="langpick"><div class="lpq">Caption language</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
         <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
         <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
         <div id="settings" class="hidden">
@@ -539,6 +566,7 @@
 
       <!-- LINK -->
       <div id="paneLink" class="hidden">
+        <button type="button" class="ghostbtn" id="backFile" style="margin:0 0 10px">← Choose a video instead</button>
         <div class="lhead"><b>🔗 Use a video link (YouTube and others)</b>
           <p class="mini" id="linkMsg">A website is not allowed to save videos from links. So our free <b>Windows app</b> does that part for you, then makes the clips with captions.</p></div>
         <div class="lsteps">
@@ -555,7 +583,8 @@
       </div>
     </div>
 
-    <div class="trust"><span>🔒 Nothing uploaded</span><span>🎁 Free</span><span>✅ No watermark</span></div>
+    <div class="trust"><span>Free</span><span>No watermark</span><span>Your video never leaves your device</span></div>
+    <div class="fchips" aria-label="What you can do"><a href="#sample">Auto clips</a><a href="#sample">Captions</a><a href="#sample">Comparison videos</a><a href="#features">Layouts and styles</a><a href="#sample">YouTube upload</a><a href="tools/">Free tools</a></div>
   </section>
 
   <section class="block" id="proof">
@@ -801,6 +830,7 @@ function tab(which) {
   $('#tabFile').classList.toggle('on', which === 'file'); $('#tabLink').classList.toggle('on', which === 'link');
 }
 $('#tabFile').onclick = () => tab('file'); $('#tabLink').onclick = () => tab('link');
+$('#goLink').onclick = () => tab('link'); $('#backFile').onclick = () => tab('file');
 $('#toApp').onclick = e => { e.preventDefault(); tab('link'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 const IS_MOBILE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && matchMedia('(pointer:coarse)').matches);
 if (IS_MOBILE) { $('#mobNote').classList.remove('hidden'); $('#quality').value = 'sd'; }   // phones: Fast 720p by default
@@ -848,6 +878,7 @@ function nudgeLang() { const lp = $('#langpick'); $('#lpmsg').textContent = '�
 LP.forEach(b => b.onclick = () => setLang(b.dataset.v, true));
 $('#capLang').addEventListener('change', () => { const v = $('#capLang').value; LP.forEach(b => b.classList.toggle('on', b.dataset.v === v)); if (v !== 'auto') capChosen = true; });
 try { const sv = localStorage.getItem('capLang'); if (sv && ['english', 'roman', 'urdu'].includes(sv)) setLang(sv, false); } catch (_) {}
+if (!capChosen) setLang('english', false);   // English by default; it can be changed after the video is chosen
 const openPicker = () => { if (!capChosen) { nudgeLang(); return; } fileInput.click(); };
 drop.addEventListener('click', openPicker);
 drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); } });
@@ -868,7 +899,7 @@ function pick(f) {
   if (busy) return;
   file = f; clips = []; duration = 0;
   $('#dropTitle').textContent = f.name + '  (' + (f.size / 1048576).toFixed(0) + ' MB)';
-  $('#settings').classList.remove('hidden'); setGo();
+  $('#settings').classList.remove('hidden'); setGo(); $('.cmd').classList.add('picked'); $('#paneFile').classList.add('picked'); $('#hbBtn').textContent = 'Change';
   $('#results').classList.add('hidden');
   const p = $('#player');
   if (srcUrl) URL.revokeObjectURL(srcUrl);
@@ -973,7 +1004,7 @@ function detect(pcm, sr, L, K, total, kind) {
 
 /* on a wide screen the options are visible from the start (so people see what the tool can do); the button waits for a video */
 function setGo() { const go = $('#analyze'); go.disabled = !file || busy; go.textContent = file ? 'Make my clips ✨' : 'Choose a video first'; }
-if (matchMedia('(min-width:1000px)').matches) { $('#settings').classList.remove('hidden'); setGo(); }
+
 $('#analyze').addEventListener('click', async () => {
   if (busy || !file) return;
   if ($('#mode').value === 'stack') {   // a comparison needs its second video before we start (not after minutes of work)
