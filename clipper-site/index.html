@@ -298,6 +298,14 @@
   .acts .yt{display:inline-flex;align-items:center;gap:8px}
   .acts .sh{background:var(--panel2);color:var(--text);border:1px solid var(--line2);display:inline-flex;align-items:center;gap:8px}
   .postnote{margin-top:12px}
+  .mod{position:fixed;inset:0;z-index:200;background:#000000b3;display:grid;place-items:center;padding:16px;overflow:auto}
+  .mbox{width:min(520px,100%);background:var(--panel);border:1px solid var(--line2);border-radius:22px;padding:22px;box-shadow:var(--shadow);text-align:left}
+  .mbox h3{margin:0 0 4px;font-size:19px;display:flex;align-items:center;gap:10px}
+  .mbox label{display:block;margin-top:12px;font-weight:700;font-size:14px}
+  .mbox input,.mbox textarea,.mbox select{display:block;width:100%;margin-top:6px;background:var(--in);border:1px solid var(--line2);border-radius:12px;color:var(--text);font:500 15px Inter,system-ui;padding:11px 13px;outline:0;box-sizing:border-box}
+  .mbox input:focus,.mbox textarea:focus,.mbox select:focus{border-color:var(--acc)}
+  .mbox .mini{margin:10px 0 0;font-size:13px;color:var(--mute)}
+  .mbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}.mbtn .go{min-height:44px;padding:0 24px}
 </style>
 </head>
 <body>
@@ -333,6 +341,10 @@
         <div id="settings" class="hidden">
           <div class="sgrp"><div class="slab">✏️ Your channel name</div>
             <input id="chan" class="chanin" type="text" maxlength="30" placeholder="@YourChannel" aria-label="Your channel name"></div>
+          <div class="sgrp"><div class="slab">🔤 Title on top <small>(optional)</small></div>
+            <input id="title" class="chanin" type="text" maxlength="70" placeholder="e.g. You will not believe this…" aria-label="Title shown on top of the clip"></div>
+          <div class="sgrp"><div class="slab">📐 Look of the clip</div>
+            <div class="chips"><label class="chip">Layout<select id="mode"><option value="black" selected>Video in the middle, black bars</option><option value="blur">Video in the middle, blurred background</option><option value="crop">Fill the screen (crop)</option></select></label></div></div>
           <div class="sgrp"><div class="slab">🎬 How many clips?</div>
             <div class="chips">
               <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
@@ -344,7 +356,6 @@
           <details class="more"><summary>⚙️ More options</summary>
             <div class="chips">
               <label class="chip">Quality<select id="quality"><option value="hd" selected>HD 1080p</option><option value="sd">Fast 720p</option></select></label>
-              <label class="chip">Layout<select id="mode"><option value="blur" selected>Fit + blur</option><option value="crop">Center crop</option></select></label>
               <label class="chip tg"><input type="checkbox" id="enh" checked> Enhance</label>
               <label class="chip hidden" id="offWrap">Crop pos<input id="off" type="range" min="0" max="100" value="50" style="width:90px"></label>
               <label class="chip">Captions<select id="capLang"><option value="auto" selected>Auto</option><option value="english">English</option><option value="urdu">Urdu</option><option value="roman">Roman Urdu</option><option value="hindi">Hindi</option><option value="off">Off</option></select></label>
@@ -572,6 +583,19 @@ async function chanPng(name, W, H) {
   g.fillStyle = '#fff'; g.fillText(name, x + size * 0.7, y + ph / 2 + 1);
   const b = await new Promise(r => cv.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer());
 }
+/* title text on top of the clip (a hook line), as a transparent PNG */
+async function titlePng(text, W, H, yc) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  let size = Math.round(W * 0.07), lines = [];
+  const wrap = () => { g.font = '900 ' + size + 'px Arial, Helvetica, sans-serif'; lines = []; let cur = '';
+    for (const w of text.split(/\s+/)) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > W * 0.86 && cur) { lines.push(cur); cur = w; } else cur = t; }
+    if (cur) lines.push(cur); };
+  wrap(); while (lines.length > 3 && size > 24) { size -= 4; wrap(); }
+  const lh = size * 1.22, y0 = yc - (lines.length * lh) / 2 + lh / 2;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = Math.max(4, size * 0.16); g.strokeStyle = '#000'; g.fillStyle = '#fff';
+  lines.forEach((l, k) => { g.strokeText(l, W / 2, y0 + k * lh); g.fillText(l, W / 2, y0 + k * lh); });
+  const b = await new Promise(r => cv.toBlob(r, 'image/png')); return new Uint8Array(await b.arrayBuffer());
+}
 try { $('#chan').value = localStorage.getItem('chan') || ''; } catch (_) {}
 $('#chan').addEventListener('change', () => { try { localStorage.setItem('chan', $('#chan').value.trim()); } catch (_) {} });
 
@@ -732,6 +756,8 @@ $('#analyze').addEventListener('click', async () => {
   busy = true; $('#analyze').disabled = true; $('#results').classList.add('hidden');
   try {
     if ($('#ytAuto').checked && !(ytToken && Date.now() < ytExp - 60000)) { try { status('▶️ Connecting to YouTube…'); await ytGetToken(); ytState(true); } catch (e) { $('#ytAuto').checked = false; ytState(false); } }
+    ytMeta = null;
+    if ($('#ytAuto').checked) { ytMeta = await ytAsk({ ...ytDefaults(null), multi: true, title: (($('#title').value.trim() || file.name.replace(/\.[^.]+$/, '').replace(/[_\-]+/g, ' ')) + ' #Shorts').trim() }); if (!ytMeta) $('#ytAuto').checked = false; }
     await ensureEngine();
     status('📂 Opening your video…'); setBar(0.02);
     await mountInput();
@@ -854,7 +880,16 @@ async function makeClip(i, langOverride) {
       }
     }
     const args = seg ? ['-i', 'seg.mp4'] : ['-ss', c.start.toFixed(2), '-i', inputPath];
-    if (chan) { await ff.writeFile('chan.png', await chanPng(chan, W, H)); args.push('-i', 'chan.png'); tmp.push('chan.png'); }
+    let nIn = 0, ci = 0, ti = 0, capIdx = 0;
+    const layout = $('#mode').value, ttl = $('#title').value.trim();
+    let fw = W, fh = Math.round(W * vh / vw / 2) * 2;                    // size of the video inside a "middle" layout
+    if (fh > H) { fh = H; fw = Math.round(H * vw / vh / 2) * 2; }
+    if (chan) { await ff.writeFile('chan.png', await chanPng(chan, W, H)); args.push('-i', 'chan.png'); tmp.push('chan.png'); ci = ++nIn; }
+    if (ttl) {
+      const barH = layout === 'black' ? (H - fh) / 2 : 0, top = H * 0.055 + W * 0.045 * 1.8;
+      const yc = layout === 'black' && barH > H * 0.2 ? (top + barH) / 2 : H * 0.15;
+      await ff.writeFile('title.png', await titlePng(ttl, W, H, yc)); args.push('-i', 'title.png'); tmp.push('title.png'); ti = ++nIn;
+    }
     /* captions: listen to this clip's audio first, then draw them in the same ffmpeg pass (smooth, in sync) */
     const lang = langOverride || $('#capLang').value; let capY = -1; c.caps = null;
     if (lang !== 'off') {
@@ -871,28 +906,31 @@ async function makeClip(i, langOverride) {
           const tr = await lib.capTrack(c.caps, W, H);
           for (const f of tr.files) { await ff.writeFile(f.name, f.data); tmp.push(f.name); }
           await ff.writeFile('caps.txt', new TextEncoder().encode(tr.list)); tmp.push('caps.txt');
-          args.push('-f', 'concat', '-safe', '0', '-i', 'caps.txt'); capY = tr.y;
+          args.push('-f', 'concat', '-safe', '0', '-i', 'caps.txt'); capY = tr.y; capIdx = ++nIn;
         }
       }
     }
     args.push('-t', dur.toFixed(2));
     const FILT = FILTERS[$('#filt').value] || '';
     const nf = Math.max(1, Math.round(dur * 30)), zm = $('#zoom').value;
-    const ZOOM = zm === 'slow' ? `,zoompan=z='1+0.12*on/${nf}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${W}x${H}:fps=30`
-      : zm === 'punch' ? `,zoompan=z='if(lt(mod(on,180),90),1,1.14)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${W}x${H}:fps=30` : '';
-    const POST = FILT + ZOOM, capIn = chan ? 2 : 1;
-    const out = (chan || capY >= 0) ? '[v0]' : '[v]';
-    const logo = (chan ? `;[v0][1:v]overlay=0:0:eof_action=repeat${capY >= 0 ? '[v1]' : '[v]'}` : '')
-      + (capY >= 0 ? `;${chan ? '[v1]' : '[v0]'}[${capIn}:v]overlay=0:${capY}:eof_action=repeat[v]` : '');
-    if ($('#mode').value === 'crop') {
+    const zoomFor = (w, h) => zm === 'slow' ? `,zoompan=z='1+0.12*on/${nf}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${w}x${h}:fps=30`
+      : zm === 'punch' ? `,zoompan=z='if(lt(mod(on,180),90),1,1.14)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${w}x${h}:fps=30` : '';
+    const ovs = [];   // pictures laid over the clip: channel badge, title, captions
+    if (ci) ovs.push([ci, '0:0']); if (ti) ovs.push([ti, '0:0']); if (capIdx) ovs.push([capIdx, '0:' + capY]);
+    const out = ovs.length ? '[v0]' : '[v]';
+    const logo = ovs.map(([src, pos], k) => `;${k === 0 ? '[v0]' : '[o' + (k - 1) + ']'}[${src}:v]overlay=${pos}:eof_action=repeat${k === ovs.length - 1 ? '[v]' : '[o' + k + ']'}`).join('');
+    if (layout === 'crop') {
       const cw = Math.floor(vh * 9 / 16 / 2) * 2;
       let vf;
       if (vw > cw) { const x = Math.round((vw - cw) * ($('#off').value / 100) / 2) * 2; vf = `crop=${cw}:${vh}:${x}:0,scale=${W}:${H}:flags=lanczos${ENH},setsar=1`; }
       else vf = `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}${ENH},setsar=1`;
-      args.push('-filter_complex', `[0:v]${vf}${POST}${out}${logo}`, '-map', '[v]', '-map', '0:a?');
+      args.push('-filter_complex', `[0:v]${vf}${FILT}${zoomFor(W, H)}${out}${logo}`, '-map', '[v]', '-map', '0:a?');
+    } else if (layout === 'black') {
+      // the video sits in the middle, plain black above and below (no blur)
+      args.push('-filter_complex', `[0:v]scale=${fw}:${fh}:flags=lanczos${ENH}${FILT}${zoomFor(fw, fh)},pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:black,setsar=1${out}${logo}`, '-map', '[v]', '-map', '0:a?');
     } else {
       args.push('-filter_complex',
-        `[0:v]split[a][b];[a]scale=${W / 10}:${H / 10}:force_original_aspect_ratio=increase,crop=${W / 10}:${H / 10},scale=${W}:${H}:flags=bilinear,eq=brightness=-0.08[bg];[b]scale=${W}:-2:flags=lanczos${ENH}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1${POST}${out}${logo}`,
+        `[0:v]split[a][b];[a]scale=${W / 10}:${H / 10}:force_original_aspect_ratio=increase,crop=${W / 10}:${H / 10},scale=${W}:${H}:flags=bilinear,eq=brightness=-0.08[bg];[b]scale=${W}:-2:flags=lanczos${ENH}[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1${FILT}${zoomFor(W, H)}${out}${logo}`,
         '-map', '[v]', '-map', '0:a?');
     }
     if (enh) args.push('-af', 'dynaudnorm');
@@ -918,7 +956,7 @@ async function makeClip(i, langOverride) {
     card.querySelector('.acts').innerHTML = `<a class="dl" href="${c.url}" download="${fn}">⬇ Download${c.caps ? ' (with captions)' : ' MP4'}</a>` + (YT_CLIENT_ID ? `<button class="yt" data-a="yt"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> Upload to YouTube</button><div class="ytmsg"></div>` : '') + (canShareClip(c, fn) ? `<button class="sh" data-a="sh">📤 Share (TikTok, Instagram…)</button>` : '');
     const ytb = card.querySelector('[data-a=yt]'); if (ytb) ytb.onclick = () => ytUploadClip(i, ytb);
     const shb = card.querySelector('[data-a=sh]'); if (shb) shb.onclick = async () => { try { await navigator.share({ files: [new File([c.blob], fn, { type: 'video/mp4' })], title: 'My Short' }); } catch (_) {} };
-    if (ytb && $('#ytAuto').checked && ytToken) ytUploadClip(i, ytb);   // automatic upload when the user asked for it
+    if (ytb && $('#ytAuto').checked && ytToken && ytMeta) ytUploadClip(i, ytb, { ...ytMeta, multi: true });   // automatic upload, only after the user checked the details
     c.base = base; capUI(i);
     info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · ${Math.round((performance.now() - t0) / 1000)}s`;
     setBar(1); setTimeout(hideBar, 500);
@@ -971,9 +1009,10 @@ async function ytGetToken() {
     tc.requestAccessToken();
   });
 }
-function ytSend(blob, title, description, onProg) {
+function ytSend(blob, title, description, onProg, opt) {
+  opt = opt || {};
   return ytGetToken().then(async token => {
-    const meta = { snippet: { title: title.slice(0, 100), description: description.slice(0, 4900), categoryId: '22' }, status: { privacyStatus: 'private', selfDeclaredMadeForKids: false } };
+    const meta = { snippet: { title: title.slice(0, 100), description: description.slice(0, 4900), categoryId: '22' }, status: { privacyStatus: opt.privacy || 'private', selfDeclaredMadeForKids: !!opt.kids } };
     const init = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Length': String(blob.size), 'X-Upload-Content-Type': 'video/mp4' },
@@ -992,18 +1031,43 @@ function ytSend(blob, title, description, onProg) {
     });
   });
 }
-async function ytUploadClip(i, btn) {
+/* a small box asks the user to check title, description and who can watch BEFORE anything is uploaded */
+let ytMeta = null;   // answers saved for "upload all" and automatic upload
+function ytAsk(o) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'mod';
+    d.innerHTML = `<div class="mbox" role="dialog" aria-modal="true" aria-label="Check before uploading">
+      <h3><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> Check before we upload</h3>
+      <p class="mini">${o.multi ? 'These details are used for all your clips. Each title gets a number.' : 'Nothing is uploaded until you press Upload.'}</p>
+      <label>Title<input id="ytT" maxlength="95"></label>
+      <label>Description<textarea id="ytD" rows="4"></textarea></label>
+      <label>Who can watch<select id="ytP"><option value="private">Private (only me), the safest</option><option value="unlisted">Unlisted (anyone with the link)</option><option value="public">Public</option></select></label>
+      <label>Is it made for kids?<select id="ytK"><option value="no">No</option><option value="yes">Yes</option></select></label>
+      <p class="mini">Google may keep videos from new apps private until the app is checked. You can change this later in YouTube Studio.</p>
+      <div class="mbtn"><button type="button" class="ghostbtn" id="ytNo">Cancel</button><button type="button" class="go" id="ytYes">Upload</button></div></div>`;
+    document.body.appendChild(d);
+    const q = id => d.querySelector(id); q('#ytT').value = o.title || ''; q('#ytD').value = o.desc || ''; q('#ytT').focus();
+    const done = v => { d.remove(); res(v); };
+    q('#ytNo').onclick = () => done(null);
+    d.addEventListener('click', e => { if (e.target === d) done(null); });
+    q('#ytYes').onclick = () => { const t = q('#ytT').value.trim(); if (!t) { q('#ytT').focus(); return; } done({ title: t, desc: q('#ytD').value, privacy: q('#ytP').value, kids: q('#ytK').value === 'yes', multi: !!o.multi }); };
+  });
+}
+function ytDefaults(c) {
+  const first = c && c.caps && c.caps[0] ? c.caps[0].words.map(w => w.w).join(' ') : '';
+  const chan = ($('#chan').value || '').trim();
+  return { title: (($('#title').value.trim() || first || ((c && c.base) || 'My clip').replace(/_/g, ' ')) + ' #Shorts').trim(), desc: (chan ? 'By ' + chan + '\n\n' : '') + '#Shorts' };
+}
+async function ytUploadClip(i, btn, meta) {
   const c = clips[i], card = $('#clip' + i), msg = card.querySelector('.ytmsg'), old = btn.textContent;
   if (!c || !c.blob) return;
+  if (!meta) { meta = await ytAsk(ytDefaults(c)); if (!meta) return; }
   btn.disabled = true; msg.className = 'ytmsg'; msg.textContent = '';
-  const first = c.caps && c.caps[0] ? c.caps[0].words.map(w => w.w).join(' ') : '';
-  const title = ((first || (c.base || 'My clip').replace(/_/g, ' ')) + ' #Shorts').trim();
-  const chan = ($('#chan').value || '').trim();
-  const desc = (chan ? 'By ' + chan + '\n\n' : '') + '#Shorts';
+  const title = meta.multi ? meta.title.replace(/\s*#Shorts\s*$/i, '') + ' ' + (i + 1) + ' #Shorts' : meta.title;
   try {
-    const r = await ytSend(c.blob, title, desc, f => { btn.textContent = 'Uploading… ' + Math.round(f * 100) + '%'; });
+    const r = await ytSend(c.blob, title, meta.desc, f => { btn.textContent = 'Uploading… ' + Math.round(f * 100) + '%'; }, { privacy: meta.privacy, kids: meta.kids });
     btn.textContent = '✅ Uploaded';
-    msg.innerHTML = 'Saved on your channel as <b>private</b>. ' + (r.id ? '<a href="https://studio.youtube.com/video/' + r.id + '/edit" target="_blank" rel="noopener">Open in YouTube Studio</a> to check it and make it public.' : 'Open YouTube Studio to check it.');
+    msg.innerHTML = 'Saved on your channel as <b>' + ({ private: 'private', unlisted: 'unlisted', public: 'public' }[meta.privacy] || 'private') + '</b>. ' + (r.id ? '<a href="https://studio.youtube.com/video/' + r.id + '/edit" target="_blank" rel="noopener">Open in YouTube Studio</a> to check it.' : 'Open YouTube Studio to check it.');
   } catch (e) { btn.textContent = old; btn.disabled = false; msg.className = 'ytmsg err'; msg.textContent = e.message || String(e); }
 }
 $('#ytConnect').onclick = async () => {
@@ -1014,10 +1078,11 @@ $('#ytConnect').onclick = async () => {
 function ytState(ok) { $('#ytLabel').textContent = ok ? 'YouTube connected ✓' : 'Connect YouTube'; $('#ytConnect').classList.toggle('on', !!ok); }
 $('#ytAll').onclick = async () => {
   const b = $('#ytAll'); if (!clips.some(c => c.blob)) { status('Make your clips first, then upload them. ⏳', true); return; }
+  const first = clips.find(c => c.blob); const meta = ytMeta || await ytAsk({ ...ytDefaults(first), multi: true }); if (!meta) return;
   b.disabled = true;
   try {
     await ytGetToken(); ytState(true);
-    for (let i = 0; i < clips.length; i++) { const btn = document.querySelector('#clip' + i + ' [data-a=yt]'); if (clips[i].blob && btn && !btn.disabled) await ytUploadClip(i, btn); }
+    for (let i = 0; i < clips.length; i++) { const btn = document.querySelector('#clip' + i + ' [data-a=yt]'); if (clips[i].blob && btn && !btn.disabled) await ytUploadClip(i, btn, { ...meta, multi: true }); }
   } catch (e) { status(e.message || String(e), true); }
   b.disabled = false;
 };
