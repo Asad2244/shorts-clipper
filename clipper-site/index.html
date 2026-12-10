@@ -271,12 +271,12 @@
   /* wide screens: after a video is picked, the card uses the full width (left: video + status, right: settings) */
   .cmd,#paneFile{transition:max-width .2s}
   @media(min-width:1000px){
-    .cmd:has(#settings:not(.hidden)){max-width:1120px}
-    #paneFile:has(#settings:not(.hidden)){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:24px;align-items:start;padding:6px 8px 8px}
-    #paneFile:has(#settings:not(.hidden))>*{grid-column:1}
-    #paneFile:has(#settings:not(.hidden))>#settings{grid-column:2;grid-row:1/span 8;margin-top:0}
-    #paneFile:has(#settings:not(.hidden)) .langpick{margin-top:0}
-    #paneFile:has(#settings:not(.hidden)) .sgrp:first-child{margin-top:0}
+    .cmd.picked{max-width:1120px}
+    #paneFile.picked{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:24px;align-items:start;padding:6px 8px 8px}
+    #paneFile.picked>*{grid-column:1}
+    #paneFile.picked>#settings{grid-column:2;grid-row:1/span 8;margin-top:0}
+    #paneFile.picked .langpick{margin-top:0}
+    #paneFile.picked .sgrp:first-child{margin-top:0}
   }
   .lhead{text-align:center;padding:10px 8px 4px}.lhead b{font-size:17px}.lhead .mini{margin:6px auto 0;max-width:620px;font-size:14.5px;color:var(--mute)}
   .lsteps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
@@ -481,6 +481,28 @@
   .lgrid>div{display:grid;justify-items:center;gap:8px;background:var(--in);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:14px 6px}.lgrid b{font-size:12.5px;font-weight:600}
   .lgrid .ld{width:46px;height:80px}
   @media(max-width:820px){.sc-pane.on{grid-template-columns:1fr;gap:20px}.showcase{padding:20px}}
+  /* ===== options at upload time (language, YouTube, quick start) sit under the bar ===== */
+  .cmd:not(.picked) #langpick,.cmd:not(.picked) .ytbox{display:block}
+  .preopts{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:22px;text-align:left;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
+  .preopts .langpick{margin:0;text-align:left}.preopts .lpbtns{justify-content:flex-start}
+  .preopts .ytbox{margin:0;border:0;padding:0;background:transparent}
+  .preopts .qscell{grid-column:1/-1;border-top:1px solid var(--line);padding-top:14px}
+  .preopts .qscell .slab{margin-bottom:10px}
+  .cmd.picked .preopts{display:contents}
+  .cmd.picked .preopts .qscell{border:0;padding:0;grid-column:auto}
+  @media(max-width:700px){.preopts{grid-template-columns:1fr}}
+  #features-show{margin-top:70px}
+  .sc-vis .cmpmock{width:100%;max-width:320px}
+  /* ===== before a video is chosen the options are already there, in one calm card under the bar ===== */
+  .cmd:not(.picked) #settings{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--panel);text-align:left;display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+  .cmd:not(.picked) #settings>.sgrp:nth-child(1){grid-column:1;grid-row:1}
+  .cmd:not(.picked) #settings>.sgrp:nth-child(3){grid-column:2;grid-row:1}
+  .cmd:not(.picked) #settings>.sgrp:nth-child(2){grid-column:1/-1;grid-row:2}
+  .cmd:not(.picked) #settings>.sgrp:nth-child(4){grid-column:1/-1;grid-row:3}
+  .cmd:not(.picked) #settings>.more,.cmd:not(.picked) #settings>#analyze{grid-column:1/-1}
+  .qscell .slab{font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin-bottom:10px;display:block}
+  @media(max-width:700px){.cmd:not(.picked) #settings{grid-template-columns:1fr;padding:16px}.cmd:not(.picked) #settings>.sgrp{grid-column:1!important;grid-row:auto!important}}
+  .pshot figcaption{margin-top:10px;text-align:center;color:#a1a1aa;font-size:13.5px}.pshot figcaption b{color:#fff;font-weight:700}
 </style>
 </head>
 <body>
@@ -511,12 +533,14 @@
           <input id="file" type="file" accept="video/*" class="hidden">
         </div>
         <div class="hero-or"><span>or</span><button type="button" class="ghostbtn" id="goLink">Paste a link</button></div>
+        <div class="preopts">
         <div class="langpick" id="langpick"><div class="lpq">Caption language</div><div class="lpbtns"><button type="button" class="lp" data-v="english">English</button><button type="button" class="lp" data-v="roman">Roman Urdu</button><button type="button" class="lp" data-v="urdu">اردو &nbsp;Urdu</button></div><div class="lpmsg" id="lpmsg"></div></div>
         <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload my clips to my YouTube (saved as private)</label></div></div>
-        <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
-        <div id="settings" class="hidden">
-          <div class="sgrp"><div class="slab">Quick start <small style="text-transform:none;letter-spacing:0;font-weight:500">(one tap sets the look)</small></div>
+        <div class="qscell"><div class="slab">Quick start <small style="text-transform:none;letter-spacing:0;font-weight:500">(one tap sets the look)</small></div>
             <div class="qs" id="qs"><button type="button" data-p="podcast">Podcast</button><button type="button" data-p="gaming">Gaming / stream</button><button type="button" data-p="motivation">Motivation</button><button type="button" data-p="news">News / explainer</button></div></div>
+        </div>
+        <div class="note hidden" id="mobNote">👍 Tip: a video under 500 MB works best on a phone.</div>
+        <div id="settings">
           <div class="sgrp"><div class="slab"><i class="stp">1</i> Name your clip</div>
             <div class="two">
               <label class="fld">Channel name<input id="chan" class="chanin" type="text" maxlength="30" placeholder="@YourChannel"></label>
@@ -598,6 +622,32 @@
     </div>
 
     <div class="trust"><span>Free</span><span>No watermark</span><span>Your video never leaves your device</span></div>
+  </section>
+
+  <section class="block" id="proof">
+    <div class="kicker">Real results</div>
+    <h2 class="sec">Real money, from just uploading videos 💰</h2>
+    <p class="sub">This is my own YouTube channel. I upload videos, and YouTube pays me. These are real screenshots from YouTube Studio (estimated revenue). Tap a button to see more.</p>
+    <div class="ptabs" role="tablist">
+      <button class="ptab on" data-p="p28" role="tab"><b>$302.82</b><span>last 28 days</span></button>
+      <button class="ptab" data-p="p90" role="tab"><b>$701.89</b><span>last 90 days</span></button>
+      <button class="ptab" data-p="p365" role="tab"><b>$1.8K</b><span>last 365 days</span></button>
+      <button class="ptab" data-p="plife" role="tab"><b>$6.4K</b><span>lifetime (since Nov 2022)</span></button>
+      <button class="ptab" data-p="pnov" role="tab"><b>$324.74</b><span>November 2026</span></button>
+      <button class="ptab" data-p="pdec" role="tab"><b>$94.03</b><span>December (to Dec 8)</span></button>
+    </div>
+    <div class="pshots">
+      <figure id="p28" class="pshot"><img src="proof-revenue.jpg" width="1800" height="592" alt="YouTube Studio: estimated revenue $302.82 in the last 28 days" loading="lazy"><figcaption>Estimated revenue: <b>$302.82</b> in the last 28 days (Nov 11 to Dec 8, 2026). Screenshot from YouTube Studio, my own channel.</figcaption></figure>
+      <figure id="p90" class="pshot hidden"><img src="proof-90d.jpg" width="1765" height="407" alt="YouTube Studio: estimated revenue $701.89 in the last 90 days" loading="lazy"><figcaption>Estimated revenue: <b>$701.89</b> in the last 90 days. Screenshot from YouTube Studio, my own channel.</figcaption></figure>
+      <figure id="p365" class="pshot hidden"><img src="proof-365d.jpg" width="1781" height="399" alt="YouTube Studio: estimated revenue $1.8K in the last 365 days" loading="lazy"><figcaption>Estimated revenue: <b>$1.8K</b> in the last 365 days. Screenshot from YouTube Studio, my own channel.</figcaption></figure>
+      <figure id="plife" class="pshot hidden"><img src="proof-lifetime.jpg" width="1754" height="589" alt="YouTube Studio: estimated revenue $6.4K lifetime, Nov 9 2022 to Dec 8 2026" loading="lazy"><figcaption>Estimated revenue: <b>$6.4K</b> lifetime (Nov 9, 2022 to Dec 8, 2026). Screenshot from YouTube Studio, my own channel.</figcaption></figure>
+      <figure id="pnov" class="pshot hidden"><img src="proof-nov.jpg" width="1706" height="407" alt="YouTube Studio: estimated revenue $324.74 in November 2026" loading="lazy"><figcaption>Estimated revenue: <b>$324.74</b> in November 2026. Screenshot from YouTube Studio, my own channel.</figcaption></figure>
+      <figure id="pdec" class="pshot hidden"><img src="proof-dec.jpg" width="1813" height="391" alt="YouTube Studio: estimated revenue $94.03 in December 2026" loading="lazy"><figcaption>Estimated revenue: <b>$94.03</b> in December 2026 (to Dec 8). Screenshot from YouTube Studio, my own channel.</figcaption></figure>
+    </div>
+    <p class="pnote">📸 Real screenshots from my own channel, taken on Dec 9 and 10, 2026. Your results will be different, and we cannot promise any amount. Money comes from good videos, hard work and time. Shorts Clipper saves you editing time. It does not guarantee views or earnings.</p>
+  </section>
+
+  <section class="block" id="features-show">
     <div class="fchips" id="ftabs" role="tablist" aria-label="What you can do">
       <button type="button" class="on" data-t="clips" role="tab">Auto clips</button>
       <button type="button" data-t="caps" role="tab">Captions</button>
@@ -627,29 +677,6 @@
         <div class="sc-vis"><div class="flow"><div class="fs"><i>1</i><div><b>Connect YouTube</b><small>Sign in with Google</small></div></div><div class="fs"><i>2</i><div><b>Check the details</b><small>Title, description, who can watch</small></div></div><div class="fs ok"><i>✓</i><div><b>Uploaded</b><small>You decide when to publish</small></div></div></div></div>
       </div>
     </div>
-  </section>
-
-  <section class="block" id="proof">
-    <div class="kicker">Real results</div>
-    <h2 class="sec">Real money, from just uploading videos 💰</h2>
-    <p class="sub">This is my own YouTube channel. I upload videos, and YouTube pays me. These are real screenshots from YouTube Studio (estimated revenue). Tap a button to see more.</p>
-    <div class="ptabs" role="tablist">
-      <button class="ptab on" data-p="p28" role="tab"><b>$302.82</b><span>last 28 days</span></button>
-      <button class="ptab" data-p="p90" role="tab"><b>$701.89</b><span>last 90 days</span></button>
-      <button class="ptab" data-p="p365" role="tab"><b>$1.8K</b><span>last 365 days</span></button>
-      <button class="ptab" data-p="plife" role="tab"><b>$6.4K</b><span>lifetime (since Nov 2022)</span></button>
-      <button class="ptab" data-p="pnov" role="tab"><b>$324.74</b><span>November 2026</span></button>
-      <button class="ptab" data-p="pdec" role="tab"><b>$94.03</b><span>December (to Dec 8)</span></button>
-    </div>
-    <div class="pshots">
-      <figure id="p28" class="pshot"><img src="proof-revenue.jpg" width="1800" height="592" alt="YouTube Studio: estimated revenue $302.82 in the last 28 days" loading="lazy"></figure>
-      <figure id="p90" class="pshot hidden"><img src="proof-90d.jpg" width="1765" height="407" alt="YouTube Studio: estimated revenue $701.89 in the last 90 days" loading="lazy"></figure>
-      <figure id="p365" class="pshot hidden"><img src="proof-365d.jpg" width="1781" height="399" alt="YouTube Studio: estimated revenue $1.8K in the last 365 days" loading="lazy"></figure>
-      <figure id="plife" class="pshot hidden"><img src="proof-lifetime.jpg" width="1754" height="589" alt="YouTube Studio: estimated revenue $6.4K lifetime, Nov 9 2022 to Dec 8 2026" loading="lazy"></figure>
-      <figure id="pnov" class="pshot hidden"><img src="proof-nov.jpg" width="1706" height="407" alt="YouTube Studio: estimated revenue $324.74 in November 2026" loading="lazy"></figure>
-      <figure id="pdec" class="pshot hidden"><img src="proof-dec.jpg" width="1813" height="391" alt="YouTube Studio: estimated revenue $94.03 in December 2026" loading="lazy"></figure>
-    </div>
-    <p class="pnote">📸 Real screenshots from my own channel, taken on Dec 9 and 10, 2026. Your results will be different, and we cannot promise any amount. Money comes from good videos, hard work and time. Shorts Clipper saves you editing time. It does not guarantee views or earnings.</p>
   </section>
 
   <section class="stats" aria-label="At a glance">
@@ -1047,6 +1074,7 @@ function detect(pcm, sr, L, K, total, kind) {
 /* on a wide screen the options are visible from the start (so people see what the tool can do); the button waits for a video */
 function setGo() { const go = $('#analyze'); go.disabled = !file || busy; go.textContent = file ? 'Make my clips ✨' : 'Choose a video first'; }
 
+setGo();
 $('#analyze').addEventListener('click', async () => {
   if (busy || !file) return;
   if ($('#mode').value === 'stack') {   // a comparison needs its second video before we start (not after minutes of work)
