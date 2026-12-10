@@ -376,7 +376,8 @@
               <label class="chip hidden stk">Sound (together mode)<select id="stackAudio"><option value="top" selected>Top video only</option><option value="bottom">Bottom video only</option><option value="both">Both (bottom quieter)</option></select></label>
               <label class="chip hidden stk">Name on top<input id="lblTop" maxlength="18" placeholder="e.g. GTA 6" style="width:110px;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label>
               <label class="chip hidden stk">Name below<input id="lblBot" maxlength="18" placeholder="e.g. GTA 5" style="width:110px;background:transparent;border:0;color:inherit;font:inherit;outline:0"></label></div>
-            <p class="mini hidden" id="stackNote" style="margin:8px 0 0;text-align:left">The second video plays under yours and repeats until the clip ends. Pick a video about the SAME topic, so the comparison makes sense. Use your own video, or one you may use (up to 80 MB). Choose whose sound you hear, so two voices never talk over each other.</p></div>
+            <div class="mini hidden" id="stackNote" style="margin:8px 0 0;text-align:left"><b>A good comparison gets views when it answers a question people ask</b> (for example "GTA 6 or GTA 5: which looks better?").
+<ul style="margin:6px 0 0 18px;padding:0"><li>Pick a second video about the <b>same topic</b>, in a similar style. Open the "Comparison video idea" under your clip, or try the <a href="tools/niche-finder.html" target="_blank" rel="noopener" style="color:var(--acc)">Niche finder</a>, to see what people search.</li><li>Give each half a <b>name</b>. Use clear, sharp video (720p or better).</li><li><b>One after another</b> means the top plays first, then the one below, and the sound and captions follow the one that is playing.</li><li>Use only videos that are yours, or that you may reuse. Add something of your own (a point of view, a fact, a score). That is what makes people watch to the end.</li></ul></div></div>
           <div class="sgrp"><div class="slab">🎬 How many clips?</div>
             <div class="chips">
               <label class="chip">Length<select id="len"><option value="15">15s</option><option value="20">20s</option><option value="30" selected>30s</option><option value="45">45s</option><option value="60">60s</option></select></label>
@@ -810,6 +811,11 @@ function detect(pcm, sr, L, K, total) {
 
 $('#analyze').addEventListener('click', async () => {
   if (busy || !file) return;
+  if ($('#mode').value === 'stack') {   // a comparison needs its second video before we start (not after minutes of work)
+    const f2 = $('#file2').files[0];
+    if (!f2) { status('Pick the bottom video first (under "Look of the clip"), or choose another layout. 👇', true); $('#stackWrap').scrollIntoView({ block: 'center' }); return; }
+    if (f2.size > 80 * 1048576) { status('The bottom video is too big. Please use one under 80 MB.', true); return; }
+  }
   busy = true; $('#analyze').disabled = true; $('#results').classList.add('hidden');
   try {
     if ($('#ytAuto').checked && !(ytToken && Date.now() < ytExp - 60000)) { try { status('▶️ Connecting to YouTube…'); await ytGetToken(); ytState(true); } catch (e) { $('#ytAuto').checked = false; ytState(false); } }
@@ -966,21 +972,33 @@ async function makeClip(i, langOverride) {
     if (lang !== 'off') {
       const tag = 'Clip ' + (i + 1) + ' of ' + clips.length + ' · '; status(tag + 'Step 1 of 3: listening 👂'); btn.textContent = 'Listening…';
       lastLog = [];
-      const rc = await ff.exec((seg ? ['-i', 'seg.mp4'] : ['-ss', c.start.toFixed(2), '-i', inputPath]).concat(['-t', dur.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-y', 'a.wav']));
-      if (rc === 0) {
-        const wav = await ff.readFile('a.wav'); await ff.deleteFile('a.wav');
-        const lib = await capLib();
-        const words = await lib.transcribe(new Blob([wav.buffer], { type: 'audio/wav' }), lang, t => status(tag + 'Step 2 of 3: writing the words ✍️'));
-        if (words.length) {
-          c.caps = lib.groups(words); c.capLang = lang;
-          lib.setCapStyle($('#capStyle').value, layout === 'stack' ? 'middle' : $('#capPos').value, $('#capHl').value, $('#capSize').value);
-          const seqCmp = layout === 'stack' && $('#stackFlow').value === 'seq', half = Math.round(dur * 5) / 10;
-          const useCaps = seqCmp ? c.caps.filter(g => g.s < half - 0.3).map(g => ({ ...g, e: Math.min(g.e, half) })) : c.caps;
-          const tr = await lib.capTrack(useCaps, W, H);
-          for (const f of tr.files) { await ff.writeFile(f.name, f.data); tmp.push(f.name); }
-          await ff.writeFile('caps.txt', new TextEncoder().encode(tr.list)); tmp.push('caps.txt');
-          args.push('-f', 'concat', '-safe', '0', '-i', 'caps.txt'); capY = tr.y; capIdx = ++nIn;
+      const lib = await capLib();
+      const stk = layout === 'stack', seq = stk && $('#stackFlow').value === 'seq', sndSel = $('#stackAudio').value, half = Math.round(dur * 5) / 10;
+      const srcMain = seg ? ['-i', 'seg.mp4'] : ['-ss', c.start.toFixed(2), '-i', inputPath], srcBot = ['-stream_loop', '-1', '-i', 'bottom.mp4'];
+      /* listen to one video's sound for t seconds and return the words (the comparison has two voices, so each gets its own captions) */
+      const hear = async (src, t) => {
+        lastLog = [];
+        const r = await ff.exec(src.concat(['-t', t.toFixed(2), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', '-y', 'a.wav']));
+        if (r !== 0) return [];
+        const wv = await ff.readFile('a.wav'); await ff.deleteFile('a.wav');
+        return lib.transcribe(new Blob([wv.buffer], { type: 'audio/wav' }), lang, t2 => status(tag + 'Step 2 of 3: writing the words ✍️'));
+      };
+      let gs = [];
+      if (stk && !seq && bottomAudio && sndSel === 'bottom') gs = lib.groups(await hear(srcBot, dur));          // only the bottom voice is heard: caption that one
+      else {
+        gs = lib.groups(await hear(srcMain, seq ? half : dur));
+        if (seq && bottomAudio) {                                                                                  // one after another: the bottom voice speaks in the second half
+          const bw = (await hear(srcBot, dur - half)).map(w => ({ ...w, s: w.s + half, e: w.e + half }));
+          gs = gs.concat(lib.groups(bw));
         }
+      }
+      if (gs.length) {
+        c.caps = gs; c.capLang = lang;
+        lib.setCapStyle($('#capStyle').value, stk ? 'middle' : $('#capPos').value, $('#capHl').value, $('#capSize').value);
+        const tr = await lib.capTrack(gs, W, H);
+        for (const f of tr.files) { await ff.writeFile(f.name, f.data); tmp.push(f.name); }
+        await ff.writeFile('caps.txt', new TextEncoder().encode(tr.list)); tmp.push('caps.txt');
+        args.push('-f', 'concat', '-safe', '0', '-i', 'caps.txt'); capY = tr.y; capIdx = ++nIn;
       }
     }
     args.push('-t', dur.toFixed(2));
@@ -1166,7 +1184,10 @@ const TIPS = [
   '🔤 A short title on top of the clip makes people stop scrolling.',
   '🖼️ A clear thumbnail with big words gets more taps on YouTube.',
   '🔁 Reply to comments in the first hour. It helps your clip travel.',
-  '⏱️ Shorter is often better. If a clip drags, cut the slow part.'
+  '⏱️ Shorter is often better. If a clip drags, cut the slow part.',
+  '🎯 Make one clip answer one question. People watch when they want the answer.',
+  '✅ Better few good clips than many weak ones. Quality brings people back.',
+  '🆚 In a comparison, both videos must be about the same thing, with a clear winner or a point.'
 ];
 (() => {
   let n = 0; const bar = document.createElement('div'); bar.id = 'tipbox'; bar.className = 'tipbox hidden'; $('#status').after(bar);
