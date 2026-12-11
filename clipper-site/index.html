@@ -701,11 +701,12 @@
       <div id="paneLink" class="hidden">
         <button type="button" class="ghostbtn" id="backFile" style="margin:0 0 10px">← Choose a video instead</button>
         <div class="lhead"><b>🔗 Paste a video link</b>
-          <p class="mini" id="linkMsg">Paste a direct video link (a .mp4 file, Dropbox, or Google Drive "anyone with the link"). Your browser downloads it and makes the clips. Nothing goes to our server.</p></div>
+          <p class="mini" id="linkMsg">Works with a direct .mp4 link, Dropbox, or Google Drive ("anyone with the link"). Your browser does everything.</p></div>
         <div class="inrow applink"><input type="url" id="linkIn2" placeholder="https://.../video.mp4"><button class="go" id="getLink">Get my clips</button></div>
         <div class="mini" id="linkProg"></div>
-        <div class="lhead" style="margin-top:18px"><b>YouTube, TikTok or Instagram link?</b>
-          <p class="mini">Those websites do not let other websites save their videos, so no website can do it for you (and our ads partner would not allow it). The free <b>Windows app</b> does it on your own computer, then makes the clips with captions.</p></div>
+        <div id="ytHelp" class="hidden">
+        <div class="lhead" style="margin-top:14px"><b>Use the free Windows app</b>
+          <p class="mini">It saves the video on your own computer from the link, then makes the clips.</p></div>
         <div class="lsteps">
           <div class="ls"><i>1</i><h4>Get the app <small>(one time)</small></h4>
             <p>About 105 MB. Open the file and click Next.</p>
@@ -717,6 +718,7 @@
             <p>The app makes your clips with captions. They are saved in your <b>Videos</b> folder.</p></div>
         </div>
         <details class="winwarn"><summary>Windows shows a warning? 🛡️</summary><p>The app is new, so Windows may say it does not know it. Tap <b>More info</b>, then <b>Run anyway</b>. It is safe, and the code is open for everyone to see on GitHub.</p></details>
+        </div>
       </div>
     </div>
     <aside class="liveprev" id="liveprev" aria-label="Live preview">
@@ -1071,10 +1073,8 @@ $('#getLink').onclick = async () => {
   const host = url.hostname.replace(/^www\./, '');
   if (/(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)$/.test(host)) {
     $('#linkIn').value = u;
-    $('#linkProg').innerHTML = '<b>This is a YouTube / social link.</b> A website cannot save these videos, so here is the quickest way:<br>' +
-      '• <b>Your own video?</b> Open <b>YouTube Studio</b> → Content → tap ⋮ on the video → <b>Download</b>. It saves to your device. Then choose that file here.<br>' +
-      '• <b>On a computer?</b> Use the free <b>Windows app</b> below. It takes the link directly.<br>' +
-      '• Only clip videos you own or have permission to use.'; return;
+    $('#linkProg').innerHTML = '<b>YouTube / social link.</b> A website cannot save these videos.<br>• <b>Your own video?</b> YouTube Studio → Content → ⋮ → <b>Download</b>, then choose the file here.<br>• <b>On a computer?</b> Use the free Windows app below. Only clip videos you own or may use.';
+    $('#ytHelp').classList.remove('hidden'); return;
   }
   if (/dropbox\.com$/.test(host)) { url.hostname = 'dl.dropboxusercontent.com'; url.searchParams.delete('dl'); u = url.href; }
   const gd = /drive\.google\.com\/file\/d\/([^/]+)/.exec(u) || /drive\.google\.com\/open\?id=([^&]+)/.exec(u);
