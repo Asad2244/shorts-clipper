@@ -1028,8 +1028,9 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
     } catch (e) {}
   } else if (q.get('sharedlink')) {
     history.replaceState(null, '', location.pathname);
-    $('#tabLink').click(); $('#linkIn').value = q.get('sharedlink'); $('#linkIn2').value = q.get('sharedlink');
-    $('#linkMsg').innerHTML = 'A phone cannot download YouTube links. <b>Download the video first</b> (YouTube app, Download), then share the <b>video file</b> to Shorts Clipper, or upload it here.';
+    const sl = q.get('sharedlink') || '', m = sl.match(/https?:\/\/\S+/), lk = m ? m[0] : sl;
+    $('#tabLink').click(); $('#linkIn').value = lk; $('#linkIn2').value = lk;
+    if (lk) setTimeout(() => $('#getLink').click(), 400);   // the handler is attached further down the page
   }
 })();
 
