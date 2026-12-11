@@ -579,6 +579,10 @@
   .half .wt{font-size:12px;color:#d4d4d8}
   .cmpcap span{opacity:0}.cmpcap .c1{animation:tA 6s infinite}.cmpcap .c2{animation:tB 6s infinite}
   .sc-vis .cmpvid{max-width:240px;margin:0 auto}.sc-vis .cmpvid figcaption{font-size:12.5px;line-height:1.45}
+  .autobar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(190,242,100,.1);border:1px solid rgba(190,242,100,.35);font-size:14px}
+  .autobar button{background:#fafafa;color:#000;border:0;border-radius:1000px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:13px}
+  .autoopt{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;color:#a1a1aa;cursor:pointer}
+  #linkProg{min-height:18px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -684,6 +688,8 @@
           <div class="sgrp"><div class="slab">Upload to YouTube <small>(optional)</small></div>
         <div class="ytbox"><div class="ytq"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg> YouTube <span>(optional)</span></div><div class="ytbar"><button type="button" class="ytbtn" id="ytConnect"><svg class="yti" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.5" fill="#ff0000"/><path d="M11.2 5.8v8.4L18.6 10z" fill="#fff"/></svg><span id="ytLabel">Connect YouTube</span></button><label class="chip tg"><input type="checkbox" id="ytAuto"> Upload to my YouTube (private)</label></div></div>
           </div>
+          <div class="autobar hidden" id="autoBar"><span id="autoTxt"></span><button type="button" id="autoCancel">Wait, I want to change settings</button></div>
+          <label class="autoopt"><input type="checkbox" id="autoOn" checked> Start automatically after I choose a video</label>
           <button class="go" id="analyze" style="width:100%;margin-top:12px">Make my clips ✨</button>
         </div>
         <div class="bar hidden" id="barWrap"><i id="bar"></i></div>
@@ -694,8 +700,12 @@
       <!-- LINK -->
       <div id="paneLink" class="hidden">
         <button type="button" class="ghostbtn" id="backFile" style="margin:0 0 10px">← Choose a video instead</button>
-        <div class="lhead"><b>🔗 Use a video link (YouTube and others)</b>
-          <p class="mini" id="linkMsg">A website is not allowed to save videos from links. So our free <b>Windows app</b> does that part for you, then makes the clips with captions.</p></div>
+        <div class="lhead"><b>🔗 Paste a video link</b>
+          <p class="mini" id="linkMsg">Paste a direct video link (a .mp4 file, Dropbox, or Google Drive "anyone with the link"). Your browser downloads it and makes the clips. Nothing goes to our server.</p></div>
+        <div class="inrow applink"><input type="url" id="linkIn2" placeholder="https://.../video.mp4"><button class="go" id="getLink">Get my clips</button></div>
+        <div class="mini" id="linkProg"></div>
+        <div class="lhead" style="margin-top:18px"><b>YouTube, TikTok or Instagram link?</b>
+          <p class="mini">Those websites do not let other websites save their videos, so no website can do it for you (and our ads partner would not allow it). The free <b>Windows app</b> does it on your own computer, then makes the clips with captions.</p></div>
         <div class="lsteps">
           <div class="ls"><i>1</i><h4>Get the app <small>(one time)</small></h4>
             <p>About 105 MB. Open the file and click Next.</p>
@@ -1018,7 +1028,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
     } catch (e) {}
   } else if (q.get('sharedlink')) {
     history.replaceState(null, '', location.pathname);
-    $('#tabLink').click(); $('#linkIn').value = q.get('sharedlink');
+    $('#tabLink').click(); $('#linkIn').value = q.get('sharedlink'); $('#linkIn2').value = q.get('sharedlink');
     $('#linkMsg').innerHTML = 'A phone cannot download YouTube links. <b>Download the video first</b> (YouTube app, Download), then share the <b>video file</b> to Shorts Clipper, or upload it here.';
   }
 })();
@@ -1031,6 +1041,58 @@ $('#openApp').onclick = () => {
   if (!/^https?:\/\//i.test(u)) { $('#linkMsg').textContent = 'Paste a full link that starts with https://'; return; }
   $('#linkMsg').textContent = 'Opening the app… if nothing happens, install the app first (button below), then paste the link inside it.';
   location.href = 'clipper://?url=' + encodeURIComponent(u);
+};
+
+
+/* ---------- start by itself (one less tap): a short, cancellable countdown after the video is chosen ---------- */
+let autoT = null;
+function cancelAuto() { if (autoT) { clearInterval(autoT); autoT = null; } $('#autoBar').classList.add('hidden'); }
+function autoStart() {
+  cancelAuto();
+  if (!$('#autoOn').checked || busy || $('#mode').value === 'stack' || $('#ytAuto').checked) return;
+  let n = 4; $('#autoBar').classList.remove('hidden');
+  const tick = () => { if (n <= 0) { cancelAuto(); $('#analyze').click(); return; } $('#autoTxt').textContent = '⚡ Starting in ' + n + ' s with the best settings…'; n--; };
+  tick(); autoT = setInterval(tick, 1000);
+  setTimeout(() => $('#autoBar').scrollIntoView({ block: 'center', behavior: 'smooth' }), 150);
+}
+$('#autoCancel').onclick = cancelAuto;
+$('#settings').addEventListener('input', cancelAuto); $('#settings').addEventListener('click', e => { if (!e.target.closest('#analyze')) cancelAuto(); });
+$('#analyze').addEventListener('click', cancelAuto, true);
+try { const a = localStorage.getItem('autoOn'); if (a === '0') $('#autoOn').checked = false; } catch (_) {}
+$('#autoOn').addEventListener('change', () => { try { localStorage.setItem('autoOn', $('#autoOn').checked ? '1' : '0'); } catch (_) {} if (!$('#autoOn').checked) cancelAuto(); });
+
+/* ---------- paste a direct video link: the browser downloads it by itself ---------- */
+$('#getLink').onclick = async () => {
+  const msg = t => { $('#linkProg').textContent = t; }, m = $('#linkMsg');
+  let u = $('#linkIn2').value.trim();
+  if (!/^https?:\/\//i.test(u)) { msg('Paste a full link that starts with https://'); return; }
+  let url; try { url = new URL(u); } catch (_) { msg('This link does not look right.'); return; }
+  const host = url.hostname.replace(/^www\./, '');
+  if (/(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)$/.test(host)) {
+    $('#linkIn').value = u;
+    msg('This is a YouTube / social link. Websites cannot save these videos. Use the free Windows app below, or save the video to your phone first and choose the file here.'); return;
+  }
+  if (/dropbox\.com$/.test(host)) { url.hostname = 'dl.dropboxusercontent.com'; url.searchParams.delete('dl'); u = url.href; }
+  const gd = /drive\.google\.com\/file\/d\/([^/]+)/.exec(u) || /drive\.google\.com\/open\?id=([^&]+)/.exec(u);
+  if (gd) u = 'https://drive.google.com/uc?export=download&confirm=t&id=' + gd[1];
+  const btn = $('#getLink'); btn.disabled = true; msg('Connecting…');
+  try {
+    const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const ct = (r.headers.get('content-type') || '').toLowerCase();
+    if (ct.includes('text/html')) throw new Error('page');
+    const total = +r.headers.get('content-length') || 0;
+    if (total > 2 * 1073741824) throw new Error('big');
+    const rd = r.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; msg('Downloading… ' + (got / 1048576).toFixed(0) + (total ? ' of ' + (total / 1048576).toFixed(0) : '') + ' MB'); }
+    const nm = decodeURIComponent((url.pathname.split('/').pop() || 'video.mp4')).replace(/[^\w.\- ]+/g, '_') || 'video.mp4';
+    const name = /\.[a-z0-9]{2,4}$/i.test(nm) ? nm : nm + '.mp4';
+    tab('file'); pick(new File([new Blob(parts, { type: ct.startsWith('video/') ? ct : 'video/mp4' })], name, { type: ct.startsWith('video/') ? ct : 'video/mp4' }));
+    msg('');
+  } catch (e) {
+    msg(e.message === 'page' ? 'This link opens a web page, not a video file. Open it, find the download button, and paste that direct link.'
+      : e.message === 'big' ? 'This video is over 2 GB. Please trim it first.'
+      : 'The website that holds this video does not let other websites download it. Save the video to your phone or computer, then choose the file here.');
+  } finally { btn.disabled = false; }
 };
 
 /* ---------- file picking ---------- */
@@ -1076,6 +1138,7 @@ function pick(f) {
   p.onloadedmetadata = () => { duration = p.duration; };
   status(f.size > 1.6 * 1073741824 ? 'Warning: very large file. If it fails, trim it first or try a smaller one.' : '✅ Video is ready. Type your channel name, then press "Make my clips".');
   preloadSpeech();
+  autoStart();
 }
 
 /* get the speech model ready in the background while the user chooses options and clips are found */
