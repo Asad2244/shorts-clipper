@@ -1070,7 +1070,10 @@ $('#getLink').onclick = async () => {
   const host = url.hostname.replace(/^www\./, '');
   if (/(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|facebook\.com|fb\.watch|x\.com|twitter\.com)$/.test(host)) {
     $('#linkIn').value = u;
-    msg('This is a YouTube / social link. Websites cannot save these videos. Use the free Windows app below, or save the video to your phone first and choose the file here.'); return;
+    $('#linkProg').innerHTML = '<b>This is a YouTube / social link.</b> A website cannot save these videos, so here is the quickest way:<br>' +
+      '• <b>Your own video?</b> Open <b>YouTube Studio</b> → Content → tap ⋮ on the video → <b>Download</b>. It saves to your device. Then choose that file here.<br>' +
+      '• <b>On a computer?</b> Use the free <b>Windows app</b> below. It takes the link directly.<br>' +
+      '• Only clip videos you own or have permission to use.'; return;
   }
   if (/dropbox\.com$/.test(host)) { url.hostname = 'dl.dropboxusercontent.com'; url.searchParams.delete('dl'); u = url.href; }
   const gd = /drive\.google\.com\/file\/d\/([^/]+)/.exec(u) || /drive\.google\.com\/open\?id=([^&]+)/.exec(u);
