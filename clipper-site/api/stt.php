@@ -114,8 +114,9 @@ function geminiText($key, $path, $mime) {
   global $ROM_DBG;
   $ask = 'Write exactly what is said in this audio, in Urdu script with correct Urdu spelling. Do not translate, summarise or add anything. If a part cannot be made out, leave it out. Reply with the spoken words only.';
   $body = json_encode(['contents' => [['parts' => [['text' => $ask], ['inline_data' => ['mime_type' => $mime, 'data' => base64_encode(file_get_contents($path))]]]]], 'generationConfig' => ['temperature' => 0]], JSON_UNESCAPED_UNICODE);
-  $end = time() + 30;   // the visitor's browser is waiting, so never spend longer than this
-  foreach (['gemini-flash-latest', 'gemini-flash-lite-latest'] as $model) {
+  $end = time() + 40;   // the visitor's browser is waiting, so never spend longer than this
+  // only the small fast models: the big ones took 50 to 180 seconds for one clip
+  foreach (['gemini-3.5-flash-lite', 'gemini-flash-lite-latest'] as $model) {
     $left = $end - time();
     if ($left < 6) break;
     $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent');
@@ -243,4 +244,5 @@ if (count($words) > 0 && ($mode === 'roman' || ($mode === 'urdu' && $engine === 
 }
 $resp = ['words' => $words, 'lang' => $j['language'] ?? '', 'roman' => ($mode === 'roman' && $fixed && $ROM_FAILED === 0), 'fixed' => $fixed, 'engine' => $engine, 'failed_pieces' => $ROM_FAILED];
 if (($mode === 'roman' || $mode === 'urdu') && (!$fixed || $ROM_FAILED > 0)) { $resp['dbg'] = substr($ROM_DBG, 0, 600); }
+if ($isUrdu && $engine === 'whisper' && gemini_key() !== '') $resp['dbg'] = 'gemini not used | ' . substr($ROM_DBG, 0, 600);
 out(200, $resp);
