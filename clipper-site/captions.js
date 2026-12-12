@@ -122,7 +122,8 @@ export function drawCaption(ctx, W, H, g, t) {
   if (!g) return;
   const rtl = /[֐-ࣿיִ-﻿]/.test(g.words.map(w => w.w).join(''));   // Urdu / Arabic: first word on the right
   const T = w => (ST.upper && !rtl ? w.w.toUpperCase() : w.w);
-  let size = Math.round(W * ST.size); ctx.textBaseline = 'alphabetic';
+  // Urdu letters look much smaller than Latin at the same size, so they get a bigger size and a heavier outline
+  let size = Math.round(W * ST.size * (rtl ? 1.55 : 1)); ctx.textBaseline = 'alphabetic';
   const fit = () => { ctx.font = '800 ' + size + 'px ' + ST.font; };
   fit(); const sp = () => ctx.measureText(' ').width;
   const total = () => g.words.reduce((a, w) => a + ctx.measureText(T(w)).width, 0) + sp() * (g.words.length - 1);
@@ -134,7 +135,7 @@ export function drawCaption(ctx, W, H, g, t) {
     ctx.moveTo(bx + r, by); ctx.arcTo(bx + bw, by, bx + bw, by + bh, r); ctx.arcTo(bx + bw, by + bh, bx, by + bh, r);
     ctx.arcTo(bx, by + bh, bx, by, r); ctx.arcTo(bx, by, bx + bw, by, r); ctx.closePath(); ctx.fill();
   }
-  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, size * ST.stroke); ctx.strokeStyle = '#000';
+  ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2, size * (rtl && !ST.box ? Math.max(ST.stroke, 0.2) : ST.stroke)); ctx.strokeStyle = '#000';
   if (ST.shadow) { ctx.shadowColor = 'rgba(0,0,0,0.85)'; ctx.shadowBlur = size * 0.25; ctx.shadowOffsetY = size * 0.05; }
   for (const w of (rtl ? [...g.words].reverse() : g.words)) {
     const on = t >= w.s - 0.02 && t <= w.e + 0.05;

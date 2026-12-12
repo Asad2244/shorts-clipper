@@ -1558,7 +1558,7 @@ async function makeClip(i, langOverride) {
     const shb = card.querySelector('[data-a=sh]'); if (shb) shb.onclick = async () => { try { await navigator.share({ files: [new File([c.blob], fn, { type: 'video/mp4' })], title: 'My Short' }); } catch (_) {} };
     if (ytb && $('#ytAuto').checked && ytToken && ytMeta) ytUploadClip(i, ytb, { ...ytMeta, multi: true });   // automatic upload, only after the user checked the details
     c.base = base; capUI(i); postKit(i);
-    info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · ${Math.round((performance.now() - t0) / 1000)}s`;
+    info.textContent = `${W}×${H} · ${(data.byteLength / 1048576).toFixed(1)} MB · made in ${Math.round((performance.now() - t0) / 1000)}s`;
     setBar(1); setTimeout(hideBar, 500);
     status('Clip ' + (i + 1) + (c.caps ? ' is ready, with captions! ✅' : lang !== 'off' ? ' is ready (no speech found for captions).' : ' is ready.'));
   } catch (e) {
