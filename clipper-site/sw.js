@@ -1,5 +1,5 @@
 // Tiny service worker. Its only job: receive a video that the user shares to the installed app
-// (Android: Share > Shorts Clipper), keep it in a cache for one page load, then open the page.
+// (Android: Share > Apksmok), keep it in a cache for one page load, then open the page.
 // It does not cache the site and never sends the video anywhere.
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
