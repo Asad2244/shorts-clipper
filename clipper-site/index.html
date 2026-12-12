@@ -595,6 +595,98 @@
 <meta name="google-site-verification" content="BG2GPRVjGUaERIodUrWbKtRysPfvboDJi3WzKOkOl_U">
 <meta property="og:site_name" content="Apksmok">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Apksmok","alternateName":"apksmok.com","url":"https://apksmok.com/"}</script>
+
+<style id="redesign">
+  body{background:#0f1012!important}
+  body::before,body::after,.hero::before,.hero::after{display:none!important}
+  .wrap{max-width:1280px}
+  .hero{padding:28px 0 16px!important;text-align:left}
+  .hero .eyebrow,.hero .usdcap,.hero h1 em.usd,.heroproof{display:none!important}
+  .hero h1{font-size:34px!important;line-height:1.2!important;letter-spacing:-.5px;margin:0 0 8px!important;text-align:left;max-width:none}
+  .hero h1 em{all:unset}
+  .hero .lead{margin:0 0 22px!important;max-width:720px;text-align:left;font-size:15px}
+  .seg,.hero-or span,.lpmsg{display:none!important}
+  #settings>.sgrp.qsgrp{display:none!important}
+  .step1{display:none}
+  .vstep{margin-bottom:12px}
+  @media(min-width:1100px){
+    .toolgrid{grid-template-columns:minmax(0,1fr) 320px!important;max-width:none!important;gap:28px!important}
+    .cmd,.cmd.picked{max-width:none!important}
+    .liveprev{top:20px!important}
+    .phone{width:300px!important;box-shadow:none!important}
+  }
+  .cmd #settings,.cmd:not(.picked) #settings{margin-top:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex!important;flex-direction:column;gap:12px}
+  #settings>.sgrp,#settings>.sgrp:first-child,.vstep{display:grid!important;grid-template-columns:220px minmax(0,1fr);gap:24px;align-items:start;margin:0!important;padding:20px 22px!important;background:#17181b;border:1px solid #2a2b30!important;border-radius:12px}
+  #settings .sgrp>.slab,.vstep>.vlab{margin:0!important;font-size:15px!important;letter-spacing:0!important;text-transform:none!important;color:#f4f4f5!important;line-height:1.35}
+  #settings .sgrp>.slab::before{content:counter(st)!important;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#f4f4f5;color:#000!important;font-size:12.5px;margin-right:10px;vertical-align:middle}
+  #settings{counter-reset:st 1!important}
+  .vstep .vn{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#f4f4f5;color:#000;font-size:12.5px;font-weight:700;margin-right:10px;vertical-align:middle}
+  .hint{display:block;margin:6px 0 0 34px;font-size:12.5px;font-weight:400;color:#8b8d94}
+  #settings .sgrp>:not(.slab){grid-column:2;min-width:0}
+  #drop.herobar{box-shadow:none!important;border-radius:10px;border-style:dashed}
+  .hero-or{justify-content:flex-start;margin-top:8px}
+  .hero-or .ghostbtn{height:36px;font-size:13.5px;padding:0 14px}
+  #settings .lcards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .lc,.sc{box-shadow:none!important;border-radius:10px!important}
+  #settings>.more{margin:0!important;padding:14px 22px;background:#17181b;border:1px solid #2a2b30;border-radius:12px}
+  #settings>#analyze{margin:4px 0 0!important;height:56px;font-size:17px;border-radius:10px;box-shadow:none!important;background:#f4f4f5;color:#000}
+  .autoopt{margin:0!important}
+  @media(max-width:700px){#settings>.sgrp,#settings>.sgrp:first-child,.vstep{grid-template-columns:1fr;gap:12px;padding:16px!important}#settings .sgrp>:not(.slab){grid-column:1}#settings .lcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+  /* v2: one calm card, four steps */
+  body{background:#0e0f11!important}
+  nav{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+  .hero{padding-top:36px!important}
+  .hero h1{font-size:32px!important}
+  .hero .lead{color:#9a9ca4;margin-bottom:28px!important}
+  .vflow{border:1px solid #25262b;border-radius:16px;background:#151619;overflow:hidden}
+  .cmd #settings,.cmd:not(.picked) #settings{gap:0}
+  .vflow .vstep,.vflow #settings>.sgrp,.vflow #settings>.sgrp:first-child{grid-template-columns:170px minmax(0,1fr)!important;margin:0!important;padding:26px 28px!important;background:transparent!important;border:0!important;border-radius:0!important}
+  .vflow #settings>.sgrp{border-top:1px solid #25262b!important}
+  .vflow .hint{display:none}
+  .vflow .slab,.vflow .vlab{padding-top:8px}
+  .vflow .sgrp>.slab::before,.vflow .vn{background:transparent!important;color:#c6f432!important;border:1.5px solid #c6f432;box-sizing:border-box}
+  #drop.herobar{height:60px;padding-left:18px;background:transparent}
+  #drop .hb-btn,#drop.herobar .hb-btn{box-shadow:none!important;background:#c6f432;color:#111}
+  .hero-or{margin-top:10px}
+  .hero-or .ghostbtn{height:auto;border:0;background:none;padding:0;color:#9a9ca4;text-decoration:underline;font-size:13px}
+  .lc,.sc{background:#1b1c20!important;border:1.5px solid transparent!important}
+  .lc.on,.sc.on,.sc[aria-checked="true"]{border-color:#c6f432!important}
+  .sub{font-size:12px;color:#8b8d94;margin:18px 0 8px;font-weight:600}
+  .vflow .langpick{margin:0}
+  .vflow .two{margin-top:14px}
+  #settings>.more{margin:0!important;border:0!important;border-top:1px solid #25262b!important;border-radius:0!important;background:transparent!important;padding:16px 28px!important;color:#9a9ca4}
+  #settings>.more>summary{font-size:14px;font-weight:600;color:#9a9ca4}
+  .more .ytbox{margin-top:16px}
+  .vfoot{margin-top:16px}
+  #settings .autoopt{justify-content:center;margin-top:10px!important}
+  #analyze{width:100%;height:56px;font-size:17px;border-radius:12px!important;box-shadow:none!important;background:#c6f432!important;color:#111!important;border:0!important}
+  #analyze:disabled{background:#1d1e22!important;color:#6f7178!important}
+  .trust{margin-top:20px}
+  .phone{border-color:#2c2d33!important}
+  @media(max-width:700px){.vflow .vstep,.vflow #settings>.sgrp,.vflow #settings>.sgrp:first-child{grid-template-columns:1fr!important;padding:18px 16px!important;gap:12px}.vflow .slab,.vflow .vlab{padding-top:0}#settings>.more{padding:14px 16px!important}.hero h1{font-size:27px!important}.vflow .chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}.vflow .two{grid-template-columns:1fr!important}}
+
+  .vflow #settings .sgrp>.slab::before,.vflow .vstep .vn{color:#c6f432!important;background:transparent!important}
+  nav{background:#0e0f11!important}
+  .vflow .vstep>div,.vflow .sgrp>div{min-width:0}
+  .vflow .sub{text-align:left}
+  .hero-or{justify-content:flex-start!important}
+  .hero-or .ghostbtn{border:0!important}
+  @media(max-width:700px){.vflow .vstep,.vflow #settings>.sgrp,.vflow #settings>.sgrp:first-child{grid-template-columns:minmax(0,1fr)!important}#drop.herobar{padding-left:12px;gap:8px}#drop .hb-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}#drop .hb-btn{flex:none;padding:0 14px}#drop .hb-ic{display:none}.vflow .note{white-space:normal}}
+
+  .vflow .hero-or{display:block!important;margin-top:10px}
+  .cmd.picked .vflow .hero-or{display:none!important}
+  .vflow .hero-or .ghostbtn{display:flex;align-items:center;justify-content:center;width:100%;height:56px!important;padding:0 20px!important;font-size:16px!important;font-weight:700;color:#f4f4f5!important;text-decoration:none!important;background:#1b1c20!important;border:1.5px solid #3a3b42!important;border-radius:12px}
+  .vflow .hero-or .ghostbtn:hover{border-color:#c6f432!important}
+</style>
+<style id="smooth">
+  html{scroll-behavior:smooth}
+  .lc,.sc,#drop,.hero-or .ghostbtn,#analyze,.vflow select,.vflow input{transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+  @media(hover:hover){.lc:hover,.sc:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.35)}#drop:hover{border-color:#c6f432}#analyze:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(198,244,50,.22)!important}}
+  .vflow,.liveprev{animation:rise .5s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
@@ -954,7 +1046,7 @@
     <a class="go cta" href="#top">Get clips free ✨</a>
   </section>
 
-  <footer><span>© Apksmok · made with ❤️ for creators</span><nav><a href="guide.html">Guide</a><a href="tools/">Free tools</a><a href="privacy.html">Privacy</a></nav></footer>
+  <footer><span>© Apksmok · made with ❤️ for creators</span><nav><a href="guide.html">Guide</a><a href="tools/">Free tools</a><a href="about.html">About</a><a href="disclaimer.html">Disclaimer</a><a href="privacy.html">Privacy</a></nav></footer>
 </div>
 
 <script type="module">
@@ -2023,6 +2115,62 @@ $('#len').addEventListener('change', () => $('#lenNote').classList.toggle('hidde
   window.__drawPrev = draw;
   document.addEventListener('change', () => draw()); document.addEventListener('input', () => draw());
   setInterval(() => { if (!document.hidden && !busy && cv.offsetParent !== null) { tick++; draw(); } }, 350); draw();
+})();
+</script>
+
+<script id="redesign-js">
+(() => {
+  const st = document.getElementById('settings');
+  const groups = [...st.querySelectorAll(':scope > .sgrp')];
+  const by = t => groups.find(g => g.querySelector('.slab').textContent.trim().toLowerCase().startsWith(t));
+  const set = (g, title, hint) => { g.querySelector('.slab').innerHTML = title + '<span class="hint">' + hint + '</span>'; };
+  const lay = by('pick a layout'), lang = by('caption language'), look = by('caption look'), many = by('how many'), name = by('name your'), yt = by('upload to youtube'), qs = by('quick style');
+  set(lay, 'Layout', 'How the video sits on the screen');
+  set(lang, 'Caption language', 'Words shown on the clip');
+  set(look, 'Caption style', 'How the words look');
+  set(many, 'Clips', 'How long and how many');
+  set(name, 'Name and title', 'Optional');
+  set(yt, 'YouTube', 'Optional');
+  qs.classList.add('qsgrp');
+  const more = st.querySelector(':scope > .more');
+  [lay, lang, look, many, name].forEach(g => st.insertBefore(g, qs));
+  st.insertBefore(more, qs); st.insertBefore(yt, qs);
+  const pane = document.getElementById('paneFile'), box = document.createElement('div');
+  box.className = 'vstep'; box.style.marginBottom = '12px';
+  box.innerHTML = '<div class="vlab"><span class="vn">1</span><b>Your video</b><span class="hint">Choose a file or paste a link</span></div><div></div>';
+  const body = box.lastElementChild;
+  body.append(document.getElementById('drop'), pane.querySelector('.hero-or'), document.getElementById('mobNote'));
+  pane.insertBefore(box, st);
+  st.style.setProperty('counter-reset', 'st 1', 'important');
+  const h = document.querySelector('.hero h1'); h.textContent = 'Turn a long video into short clips';
+  document.getElementById('analyze').textContent = 'Make my clips';
+})();
+</script>
+
+<script id="redesign-v2">
+(() => {
+  const st = document.getElementById('settings'), pane = document.getElementById('paneFile');
+  const groups = [...st.querySelectorAll(':scope > .sgrp')];
+  const by = t => groups.find(g => g.querySelector('.slab').textContent.trim().startsWith(t));
+  const title = (g, t) => { g.querySelector('.slab').textContent = t; };
+  const lay = by('Layout'), lang = by('Caption language'), look = by('Caption style'), many = by('Clips'), name = by('Name and title'), yt = by('YouTube'), qs = st.querySelector('.qsgrp');
+  const sub = t => { const d = document.createElement('div'); d.className = 'sub'; d.textContent = t; return d; };
+  const stack = g => { const d = document.createElement('div'); d.append(...[...g.children].filter(c => !c.classList.contains('slab'))); g.append(d); return d; };
+  const cap = stack(lang), lk = stack(look);
+  cap.prepend(sub('Language')); cap.firstChild.style.marginTop = '0';
+  cap.append(sub('Style'), ...lk.children); look.remove(); title(lang, 'Captions');
+  const cl = stack(many), nm = stack(name); cl.append(...nm.children); name.remove(); title(many, 'Clips');
+  const more = st.querySelector(':scope > .more');
+  more.querySelector('summary').textContent = 'More options';
+  more.append(...stack(yt).children); yt.remove();
+  const flow = document.createElement('div'); flow.className = 'vflow';
+  const first = pane.querySelector(':scope > .vstep');
+  pane.insertBefore(flow, first); flow.append(first, st);
+  const foot = document.createElement('div'); foot.className = 'vfoot';
+  foot.append(document.getElementById('analyze'), st.querySelector('.autoopt'));
+  flow.after(foot);
+  document.getElementById('goLink').textContent = 'Paste a video link instead';
+  if (innerWidth < 700) document.getElementById('dropTitle').textContent = 'No video yet';
 })();
 </script>
 </body>
