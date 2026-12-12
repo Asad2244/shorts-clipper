@@ -2011,7 +2011,7 @@ $('#len').addEventListener('change', () => $('#lenNote').classList.toggle('hidde
   }
   window.__drawPrev = draw;
   document.addEventListener('change', () => draw()); document.addEventListener('input', () => draw());
-  setInterval(() => { if (!document.hidden && !busy && cv.offsetParent !== null) { tick++; draw(); } }, 700); draw();
+  setInterval(() => { if (!document.hidden && !busy && cv.offsetParent !== null) { tick++; draw(); } }, 350); draw();
 })();
 </script>
 </body>
