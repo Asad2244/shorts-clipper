@@ -1479,8 +1479,8 @@ async function makeClip(i, langOverride) {
     args.push('-t', dur.toFixed(2));
     const FILT = FILTERS[$('#filt').value] || '';
     const nf = Math.max(1, Math.round(dur * 30)), zm = $('#zoom').value;
-    const zoomFor = (w, h) => zm === 'slow' ? `,zoompan=z='1+0.12*on/${nf}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${w}x${h}:fps=30`
-      : zm === 'punch' ? `,zoompan=z='if(lt(mod(on,180),90),1,1.14)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${w}x${h}:fps=30` : '';
+    const zoomFor = (w, h) => zm === 'slow' ? `,fps=30,zoompan=z='1+0.12*on/${nf}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${w}x${h}:fps=30`
+      : zm === 'punch' ? `,fps=30,zoompan=z='if(lt(mod(on,180),90),1,1.14)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=${w}x${h}:fps=30` : '';
     let afDone = false;
     const ovs = [];   // pictures laid over the clip: channel badge, title, captions
     if (ci) ovs.push([ci, '0:0']); if (ti) ovs.push([ti, '0:0']); if (li) ovs.push([li, '0:0']); if (capIdx) ovs.push([capIdx, '0:' + capY]);
@@ -1502,7 +1502,7 @@ async function makeClip(i, langOverride) {
             xe = `'${e}'`; c.faced = true;
           }
         }
-        vf = `crop=${cw}:${sh}:${xe}:0,scale=${W}:${H}:flags=lanczos${ENH},setsar=1`;
+        vf = `crop=${cw}:${sh}:${xe}:0,scale=${W}:${H}:flags=lanczos${H > sh * 1.6 ? ',unsharp=5:5:0.6' : ''}${ENH},setsar=1`;
       }
       else vf = `scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}${ENH},setsar=1`;
       args.push('-filter_complex', `[0:v]${vf}${FILT}${zoomFor(W, H)}${out}${logo}`, '-map', '[v]', '-map', '0:a?');
@@ -1534,7 +1534,7 @@ async function makeClip(i, langOverride) {
         '-map', '[v]', '-map', '0:a?');
     }
     if (enh && !afDone) args.push('-af', 'dynaudnorm');
-    args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', hd ? '24' : '26', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-y', 'clip.mp4');
+    args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', hd ? '22' : '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', '-y', 'clip.mp4');
     const t0 = performance.now();
     onProg = (pr, t) => { const f = Math.min(0.97, t > 0 ? (t / 1e6) / dur : pr); setBar(f); btn.textContent = 'Making… ' + Math.round(f * 100) + '%'; status('Clip ' + (i + 1) + ' of ' + clips.length + ' · ' + (lang !== 'off' ? 'Step 3 of 3: ' : '') + 'making your clip 🎬 ' + Math.round(f * 100) + '%'); };
     lastLog = [];
