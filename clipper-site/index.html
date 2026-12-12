@@ -2004,7 +2004,7 @@ $('#len').addEventListener('change', () => $('#lenNote').classList.toggle('hidde
     const yc = mode === 'black' && vTop > 70 ? (40 + vTop) / 2 : H * .15; g.globalAlpha = ttl ? 1 : .5; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = '#fff';
     lines.forEach((l, k) => { const y = yc + (k - (lines.length - 1) / 2) * 23; g.strokeText(l, W / 2, y); g.fillText(l, W / 2, y); }); g.globalAlpha = 1;
     if (mode === 'stack') { [[$('#lblTop').value || 'Video A', H / 2 - 22, '#c6f432'], [$('#lblBot').value || 'Video B', H - 22, '#ff6b6b']].forEach(([t, y, c]) => { g.font = '800 10px Arial'; const w = g.measureText(t).width + 24; g.fillStyle = 'rgba(0,0,0,.65)'; g.beginPath(); g.roundRect(10, y - 9, w, 18, 9); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(19, y, 3, 0, 7); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(t, 27, y + .5); }); }
-    const L = $('#capLang').value, txt = L === 'urdu' ? ['ہر', 'لفظ', 'چمکاؤ'] : L === 'roman' ? ['Har', 'lafz', 'chamkao'] : ['Make', 'every', 'word'];
+    const L = $('#capLang').value, txt = ['Make', 'every', 'word'];
     const words = txt.map((w, i) => ({ w, s: i * .5, e: i * .5 + .5 })), keep = lib.peekStyle();
     lib.setCapStyle($('#capStyle').value, mode === 'stack' ? 'middle' : $('#capPos').value, $('#capHl').value, $('#capSize').value);
     lib.drawCaption(g, W, H, { s: 0, e: 1.5, words }, .25 + (tick % 3) * .5); lib.restoreStyle(keep[0], keep[1]);
