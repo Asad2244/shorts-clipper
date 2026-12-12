@@ -103,6 +103,64 @@ function groq_key() {
   return $k ?: '';
 }
 
+// Gemini writes much better Urdu than Whisper on fast or noisy speech, but its word times are not reliable.
+// So: words from Gemini, times from Whisper. Optional: without gemini_key.txt (next to groq_key.txt) nothing changes.
+function gemini_key() {
+  $k = getenv('GEMINI_API_KEY');
+  if (!$k) { $f = dirname(__DIR__, 2) . '/gemini_key.txt'; if (is_readable($f)) $k = trim(str_replace("\xEF\xBB\xBF", '', file_get_contents($f))); }
+  return $k ?: '';
+}
+function geminiText($key, $path, $mime) {
+  global $ROM_DBG;
+  $ask = 'Write exactly what is said in this audio, in Urdu script with correct Urdu spelling. Do not translate, summarise or add anything. If a part cannot be made out, leave it out. Reply with the spoken words only.';
+  $body = json_encode(['contents' => [['parts' => [['text' => $ask], ['inline_data' => ['mime_type' => $mime, 'data' => base64_encode(file_get_contents($path))]]]]], 'generationConfig' => ['temperature' => 0]], JSON_UNESCAPED_UNICODE);
+  $end = time() + 30;   // the visitor's browser is waiting, so never spend longer than this
+  foreach (['gemini-flash-latest', 'gemini-flash-lite-latest'] as $model) {
+    $left = $end - time();
+    if ($left < 6) break;
+    $ch = curl_init('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent');
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => ['x-goog-api-key: ' . $key, 'Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_TIMEOUT => $left]);
+    $res = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($res === false || $code !== 200) { $ROM_DBG .= $model . ':' . $code . ' | '; continue; }
+    $j = json_decode($res, true); $text = '';
+    foreach (($j['candidates'][0]['content']['parts'] ?? []) as $part) $text .= $part['text'] ?? '';
+    $text = preg_replace('/\[[^\]]*\]/u', ' ', $text);
+    $out = [];
+    foreach (preg_split('/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY) as $t) {
+      $t = preg_replace("/[^\p{L}\p{M}\p{N}\x27\x{200C}\x{200D}\-]/u", '', $t);
+      if ($t !== '') $out[] = $t;
+    }
+    if (count($out)) return $out;
+  }
+  return null;
+}
+// Gives each Gemini word a time: words both engines agree on keep Whisper's time, the rest are spread between them.
+function alignWords($gem, $wh) {
+  $norm = function ($t) { return mb_strtolower(preg_replace('/[^\p{L}\p{N}]/u', '', $t)); };
+  $a = array_map($norm, $gem); $b = array_map(function ($w) use ($norm) { return $norm($w['w']); }, $wh);
+  $n = count($a); $m = count($b);
+  $L = array_fill(0, $n + 1, array_fill(0, $m + 1, 0));
+  for ($i = $n - 1; $i >= 0; $i--) for ($j = $m - 1; $j >= 0; $j--) $L[$i][$j] = $a[$i] === $b[$j] ? $L[$i + 1][$j + 1] + 1 : max($L[$i + 1][$j], $L[$i][$j + 1]);
+  $anchor = [];
+  for ($i = 0, $j = 0; $i < $n && $j < $m;) {
+    if ($a[$i] === $b[$j]) { $anchor[$i] = $j; $i++; $j++; }
+    elseif ($L[$i + 1][$j] >= $L[$i][$j + 1]) $i++; else $j++;
+  }
+  $out = []; $prevEnd = $wh[0]['s'];
+  for ($i = 0; $i < $n;) {
+    if (isset($anchor[$i])) { $w = $wh[$anchor[$i]]; $out[] = ['w' => $gem[$i], 's' => $w['s'], 'e' => $w['e']]; $prevEnd = $w['e']; $i++; continue; }
+    $k = $i; while ($k < $n && !isset($anchor[$k])) $k++;
+    $to = $k < $n ? $wh[$anchor[$k]]['s'] : $wh[$m - 1]['e'];
+    $to = max($to, $prevEnd + 0.15 * ($k - $i));
+    $total = 0; for ($x = $i; $x < $k; $x++) $total += mb_strlen($gem[$x]);
+    $t = $prevEnd;
+    for (; $i < $k; $i++) { $d = ($to - $prevEnd) * mb_strlen($gem[$i]) / max(1, $total); $out[] = ['w' => $gem[$i], 's' => round($t, 2), 'e' => round($t + $d, 2)]; $t += $d; }
+    $prevEnd = $to;
+  }
+  for ($i = 1; $i < count($out); $i++) { if ($out[$i]['s'] < $out[$i - 1]['s']) $out[$i]['s'] = $out[$i - 1]['s']; if ($out[$i]['e'] < $out[$i]['s']) $out[$i]['e'] = $out[$i]['s'] + 0.15; }
+  return $out;
+}
+
 // only our own pages may call this
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 if ($origin !== '') {
@@ -167,8 +225,14 @@ foreach (($j['words'] ?? []) as $w) {
   if ($t === '') continue;
   $words[] = ['w' => $t, 's' => round((float)$w['start'], 2), 'e' => round((float)$w['end'], 2)];
 }
-$fixed = false;
-if (count($words) > 0 && ($mode === 'roman' || $mode === 'urdu')) {
+$fixed = false; $engine = 'whisper';
+$isUrdu = $mode === 'urdu' || $mode === 'roman' || (($mode === '' || $mode === 'auto') && strtolower($j['language'] ?? '') === 'urdu');
+if ($isUrdu && count($words) > 0 && ($gkey = gemini_key()) !== '') {
+  $gem = geminiText($gkey, $_FILES['audio']['tmp_name'], $isWav ? 'audio/wav' : 'audio/mp4');
+  // a reply far shorter or longer than what Whisper heard is a failed one (cut off, or repeating itself)
+  if ($gem && count($gem) >= count($words) * 0.5 && count($gem) <= count($words) * 2) { $words = alignWords($gem, $words); $engine = 'gemini'; }
+}
+if (count($words) > 0 && ($mode === 'roman' || ($mode === 'urdu' && $engine === 'whisper'))) {
   $list = array_map(function ($w) { return $w['w']; }, $words);
   $new = llmWords($key, $list, $mode === 'roman' ? $SYS_ROMAN : $SYS_URDU);
   if ($new && $mode === 'urdu') {   // safety: if the model rewrote too much, keep the original
@@ -177,6 +241,6 @@ if (count($words) > 0 && ($mode === 'roman' || $mode === 'urdu')) {
   }
   if ($new) { foreach ($words as $i => $w) $words[$i]['w'] = $new[$i]; $fixed = true; }
 }
-$resp = ['words' => $words, 'lang' => $j['language'] ?? '', 'roman' => ($mode === 'roman' && $fixed && $ROM_FAILED === 0), 'fixed' => $fixed, 'failed_pieces' => $ROM_FAILED];
+$resp = ['words' => $words, 'lang' => $j['language'] ?? '', 'roman' => ($mode === 'roman' && $fixed && $ROM_FAILED === 0), 'fixed' => $fixed, 'engine' => $engine, 'failed_pieces' => $ROM_FAILED];
 if (($mode === 'roman' || $mode === 'urdu') && (!$fixed || $ROM_FAILED > 0)) { $resp['dbg'] = substr($ROM_DBG, 0, 600); }
 out(200, $resp);

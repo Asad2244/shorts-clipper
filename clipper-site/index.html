@@ -1688,7 +1688,7 @@ const TIPS = [
 
 /* ---------- captions (runs in the browser, nothing is uploaded) ---------- */
 let capMod = null;
-const capLib = async () => capMod || (capMod = await import('./captions.js?v=11'));
+const capLib = async () => capMod || (capMod = await import('./captions.js?v=12'));
 /* per clip: change caption language (remakes the clip) and download the .srt file */
 function capUI(i) {
   const c = clips[i], card = $('#clip' + i), box = card.querySelector('.info');

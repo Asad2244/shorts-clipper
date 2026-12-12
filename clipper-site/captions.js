@@ -47,7 +47,7 @@ export async function cloudReady() {
 }
 async function cloudWords(blob, lang) {
   const fd = new FormData(); fd.append('audio', blob, blob.type === 'audio/wav' ? 'clip.wav' : 'clip.m4a'); fd.append('lang', lang || 'auto');
-  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 75000);
   try {
     const r = await fetch('api/stt.php', { method: 'POST', body: fd, signal: ac.signal });
     if (!r.ok) return null;
