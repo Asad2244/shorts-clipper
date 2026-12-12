@@ -26,10 +26,10 @@ function out($code, $data) { http_response_code($code); echo json_encode($data, 
 // If it fails, the original words are used and the reason is kept in $ROM_DBG.
 $ROM_DBG = ''; $ROM_FAILED = 0; $DEAD_MODELS = [];
 $SYS_ROMAN = 'You turn speech-recognition output into clean Roman Urdu captions. The input is a JSON array of words from a spoken Urdu transcript (Urdu script; English words may appear in Urdu script or be misspelled). A machine recognised the speech, so some words are wrong. Step 1: using the whole sentence as context, replace a word ONLY when it is clearly a mistake or makes no sense, with the word that was most likely said (for example an English word like kitchen that was written as cushion). Step 2: write every word in Roman Urdu (Latin letters) the way people type it in chat: main, hai, kya, nahi, aap, zindagi, shukriya. English words stay in normal English spelling. Reply with JSON only: {"words":[...]} with EXACTLY the same number of items in the same order, one word for each input word, no punctuation.';
-$SYS_URDU = 'You fix speech-recognition mistakes in an Urdu transcript. The input is a JSON array of words in Urdu script. Using the whole sentence as context, replace a word ONLY when it is clearly wrong or makes no sense, with the word that was most likely said (this includes English words spoken inside Urdu that were misheard, for example the Urdu-script word for cushion when the story is about a kitchen with a stove: the speaker said kitchen, so write it as کچن). Do not rewrite, reorder, add or remove anything else. Keep Urdu script (English loanwords stay in Urdu script). Reply with JSON only: {"words":[...]} with EXACTLY the same number of items in the same order.';
+$SYS_URDU = 'You fix speech-recognition mistakes in an Urdu transcript. The input is a JSON array of words in Urdu script. Using the whole sentence as context, replace a word ONLY when it is clearly wrong or makes no sense, with the word that was most likely said (this includes English words spoken inside Urdu that were misheard, for example the Urdu-script word for cushion when the story is about a kitchen with a stove: the speaker said kitchen, so write it as کچن). Also correct every spelling mistake to standard Urdu spelling (for example مصبت must be مثبت, گلتی must be غلطی, دشمنہ must be دشمن). Do not rewrite, reorder, add or remove anything else. Keep Urdu script (English loanwords stay in Urdu script). Reply with JSON only: {"words":[...]} with EXACTLY the same number of items in the same order.';
 // Groq renames and retires models, so ask Groq which chat models exist (cached for 6 hours) instead of hard-coding names.
 function chatModels($key) {
-  $f = sys_get_temp_dir() . '/sc_chat_models.json';
+  $f = sys_get_temp_dir() . '/sc_chat_models_v2.json';
   if (is_file($f) && time() - filemtime($f) < 21600) { $c = json_decode(file_get_contents($f), true); if (is_array($c) && count($c)) return $c; }
   $ch = curl_init('https://api.groq.com/openai/v1/models');
   curl_setopt_array($ch, [CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key], CURLOPT_RETURNTRANSFER => true, CURLOPT_CONNECTTIMEOUT => 6, CURLOPT_TIMEOUT => 12]);
@@ -37,7 +37,7 @@ function chatModels($key) {
   $ids = [];
   if ($res !== false && $code === 200) { $j = json_decode($res, true); foreach (($j['data'] ?? []) as $m) { if (!empty($m['id'])) $ids[] = $m['id']; } }
   $skip = ['whisper', 'guard', 'tts', 'playai', 'orpheus', 'safeguard', 'embed', 'compound'];
-  $pref = ['llama-3.3-70b', 'llama-4', 'qwen', 'gpt-oss-20b', 'kimi', 'llama-3.1-8b', 'gpt-oss-120b', 'llama', 'gemma', 'mixtral'];
+  $pref = ['gpt-oss-120b', 'llama-3.3-70b', 'llama-4', 'qwen', 'kimi', 'gpt-oss-20b', 'llama-3.1-8b', 'llama', 'gemma', 'mixtral'];
   $out = [];
   foreach ($pref as $p) {
     foreach ($ids as $id) {
