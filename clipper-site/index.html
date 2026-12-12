@@ -926,7 +926,7 @@
     <div class="faq">
       <details><summary>Is it really free?</summary><p>Yes! 🎁 It is free. There is no watermark. You do not need an account. Your own phone or computer does the work, so we do not have to charge you.</p></details>
       <details><summary>How long does it take?</summary><p>About 1 to 3 minutes for each clip. ⏳ If you are in a hurry, pick "Fast 720p". Please stay on the page until it is done.</p></details>
-      <details><summary>Are the Urdu captions right?</summary><p>Mostly yes. 💬 We use a strong tool that understands Urdu and Hindi well. If it is busy, a smaller helper on your phone writes the words. It can make more mistakes. You can fix a clip with "Redo captions".</p></details>
+      <details><summary>Are the Urdu captions right?</summary><p>Mostly yes. 💬 We use a strong tool that understands Urdu and Hindi well. If it is busy, a smaller helper on your phone writes the words. It can make more mistakes. You can correct any word with "Fix the words" under a clip.</p></details>
       <details><summary>Does it work on my phone?</summary><p>Yes! 📱 Pick a video from your gallery. Videos under 500 MB work best.</p></details>
       <details><summary>Can I paste a YouTube link?</summary><p>Not on this website. A website is not allowed to save YouTube videos. Our free Windows app can do it. 💻 An Android app is coming soon.</p></details>
       <details><summary>Can I make a longer video?</summary><p>Yes. Choose a clip length up to 2 minutes. Or make a few clips, tick <b>Add to joined video</b> under the ones you like, and press <b>Join</b>. They are joined in order, with a smooth fade (you can turn it off). Longer videos take longer to make, and Fast 720p is the quickest.</p></details>
@@ -1444,6 +1444,7 @@ async function makeClip(i, langOverride) {
     }
     /* captions: listen to this clip's audio first, then draw them in the same ffmpeg pass (smooth, in sync) */
     const lang = langOverride || $('#capLang').value; let capY = -1; c.caps = null;
+    const keep = c.edit; c.edit = null;   // words the user corrected by hand: use them as they are, do not listen again
     if (lang !== 'off') {
       const tag = 'Clip ' + (i + 1) + ' of ' + clips.length + ' · '; status(tag + 'Step 1 of 3: listening 👂'); btn.textContent = 'Listening…';
       lastLog = [];
@@ -1459,7 +1460,8 @@ async function makeClip(i, langOverride) {
         return lib.transcribe(new Blob([wv.buffer], { type: 'audio/wav' }), lang, t2 => status(tag + 'Step 2 of 3: writing the words ✍️'));
       };
       let gs = [];
-      if (stk && !seq && bottomAudio && sndSel === 'bottom') gs = lib.groups(await hear(srcBot, dur));          // only the bottom voice is heard: caption that one
+      if (keep) gs = keep;
+      else if (stk && !seq && bottomAudio && sndSel === 'bottom') gs = lib.groups(await hear(srcBot, dur));          // only the bottom voice is heard: caption that one
       else {
         gs = lib.groups(await hear(srcMain, seq ? half : dur));
         if (seq && bottomAudio) {                                                                                  // one after another: the bottom voice speaks in the second half
@@ -1695,6 +1697,23 @@ function capUI(i) {
   wrap.innerHTML = `<select class="cl" aria-label="Caption language"><option value="auto">Auto language</option><option value="english">English</option><option value="urdu">Urdu</option><option value="roman">Roman Urdu</option><option value="hindi">Hindi</option></select>
     <button class="ghostbtn solid capgo">${c.caps ? 'Redo captions' : 'Add captions'}</button><div class="capout"></div>`;
   box.after(wrap);
+  if (c.caps) {   // one caption per line; the user can correct any word, then the clip is made again
+    const ed = document.createElement('details'); ed.className = 'capedit';
+    ed.innerHTML = '<summary>✏️ Fix the words</summary><p style="margin:6px 0;font-size:13px;opacity:.75">One line is one caption. Correct the words, keep the lines in order. An empty line removes that caption.</p><textarea dir="auto" rows="8" aria-label="Caption words" style="width:100%;box-sizing:border-box;font:inherit;line-height:1.9;padding:8px;border-radius:10px;background:transparent;color:inherit;border:1px solid rgba(128,128,128,.45)"></textarea><button class="ghostbtn solid" type="button">Save words and remake</button>';
+    const ta = ed.querySelector('textarea');
+    ta.value = c.caps.map(g => g.words.map(w => w.w).join(' ')).join('\n');
+    ed.querySelector('button').onclick = () => {
+      if (busy) { ed.querySelector('p').textContent = 'Please wait until the current clip is finished, then press the button again.'; return; }
+      const lines = ta.value.split('\n'), old = c.caps;
+      if (lines.length !== old.length) { status('Please keep ' + old.length + ' lines (one per caption). You now have ' + lines.length + '.'); ed.querySelector('p').textContent = 'Please keep ' + old.length + ' lines, you now have ' + lines.length + '.'; return; }
+      c.edit = old.map((g, k) => {
+        const t = lines[k].trim().split(/\s+/).filter(Boolean), step = (g.e - g.s) / (t.length || 1);
+        return t.length && { s: g.s, e: g.e, words: t.map((w, j) => t.length === g.words.length ? { ...g.words[j], w } : { w, s: g.s + j * step, e: g.s + (j + 1) * step }) };
+      }).filter(Boolean);
+      makeClip(i, c.capLang);
+    };
+    wrap.appendChild(ed);
+  }
   const pre = c.capLang || $('#capLang').value; if (pre !== 'off') wrap.querySelector('.cl').value = pre;
   if (c.caps) capMod && (wrap.querySelector('.capout').innerHTML = `<a class="dl" href="${URL.createObjectURL(new Blob([capMod.toSrt(c.caps)], { type: 'text/plain' }))}" download="${c.base}_clip${i + 1}.srt">⬇ Captions file (.srt)</a>`);
   wrap.querySelector('.capgo').onclick = () => makeClip(i, wrap.querySelector('.cl').value);
